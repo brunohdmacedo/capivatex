@@ -1,0 +1,159 @@
+//! Detecção dos motores: Tectonic embarcado (sidecar) e TeX do sistema (MiKTeX / TeX Live).
+use crate::proc::command;
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+use std::time::Duration;
+
+const VERSION_TIMEOUT: Duration = Duration::from_secs(15);
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum EngineId {
+    Tectonic,
+    Pdflatex,
+    Xelatex,
+    Lualatex,
+}
+
+impl EngineId {
+    pub fn binary(self) -> &'static str {
+        match self {
+            EngineId::Tectonic => "tectonic",
+            EngineId::Pdflatex => "pdflatex",
+            EngineId::Xelatex => "xelatex",
+            EngineId::Lualatex => "lualatex",
+        }
+    }
+    fn label(self) -> &'static str {
+        match self {
+            EngineId::Tectonic => "Tectonic (XeTeX)",
+            EngineId::Pdflatex => "pdfLaTeX",
+            EngineId::Xelatex => "XeLaTeX",
+            EngineId::Lualatex => "LuaLaTeX",
+        }
+    }
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct EngineInfo {
+    pub id: EngineId,
+    pub label: &'static str,
+    pub source: &'static str,
+    pub available: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub distribution: Option<String>,
+}
+
+/// Caminho do Tectonic embarcado: o Tauri copia o sidecar ao lado do executável.
+pub fn bundled_tectonic() -> Option<PathBuf> {
+    let dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
+    let path = dir.join(format!("tectonic{}", std::env::consts::EXE_SUFFIX));
+    path.is_file().then_some(path)
+}
+
+/// Resolve o executável de um motor (embarcado tem prioridade para o Tectonic).
+pub fn resolve(id: EngineId) -> Option<(PathBuf, &'static str)> {
+    if id == EngineId::Tectonic {
+        if let Some(p) = bundled_tectonic() {
+            return Some((p, "bundled"));
+        }
+    }
+    which::which(id.binary()).ok().map(|p| (p, "system"))
+}
+
+/// latexmk só é útil se houver Perl (no Windows, o MiKTeX não traz Perl por padrão).
+pub fn latexmk() -> Option<PathBuf> {
+    let path = which::which("latexmk").ok()?;
+    if cfg!(windows) && which::which("perl").is_err() {
+        return None;
+    }
+    Some(path)
+}
+
+pub fn distribution_from_version(text: &str) -> Option<String> {
+    if text.contains("MiKTeX") {
+        Some("MiKTeX".into())
+    } else if text.contains("TeX Live") {
+        Some("TeX Live".into())
+    } else {
+        None
+    }
+}
+
+async fn version_of(path: &PathBuf) -> Option<String> {
+    let run = command(path).arg("--version").output();
+    let out = tokio::time::timeout(VERSION_TIMEOUT, run)
+        .await
+        .ok()?
+        .ok()?;
+    let text = String::from_utf8_lossy(&out.stdout);
+    Some(text.lines().next().unwrap_or_default().trim().to_string())
+}
+
+async fn detect_one(id: EngineId) -> EngineInfo {
+    let resolved = resolve(id);
+    let version = match &resolved {
+        Some((p, _)) => version_of(p).await,
+        None => None,
+    };
+    EngineInfo {
+        id,
+        label: id.label(),
+        source: resolved.as_ref().map(|(_, s)| *s).unwrap_or("system"),
+        available: resolved.is_some(),
+        distribution: version.as_deref().and_then(distribution_from_version),
+        version,
+        path: resolved.map(|(p, _)| p.to_string_lossy().into_owned()),
+    }
+}
+
+#[tauri::command]
+pub async fn detect_engines() -> Vec<EngineInfo> {
+    let ids = [
+        EngineId::Tectonic,
+        EngineId::Pdflatex,
+        EngineId::Xelatex,
+        EngineId::Lualatex,
+    ];
+    let tasks = ids.map(|id| tokio::spawn(detect_one(id)));
+    let mut out = Vec::with_capacity(ids.len());
+    for task in tasks {
+        if let Ok(info) = task.await {
+            out.push(info);
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detects_distribution() {
+        assert_eq!(
+            distribution_from_version("MiKTeX-pdfTeX 4.23 (MiKTeX 25.12)").as_deref(),
+            Some("MiKTeX")
+        );
+        assert_eq!(
+            distribution_from_version("pdfTeX 3.14 (TeX Live 2026)").as_deref(),
+            Some("TeX Live")
+        );
+        assert_eq!(distribution_from_version("Tectonic 0.17.0"), None);
+    }
+
+    #[test]
+    fn engine_ids_serialize_lowercase() {
+        assert_eq!(
+            serde_json::to_string(&EngineId::Pdflatex).unwrap(),
+            "\"pdflatex\""
+        );
+        let id: EngineId = serde_json::from_str("\"tectonic\"").unwrap();
+        assert_eq!(id, EngineId::Tectonic);
+    }
+}

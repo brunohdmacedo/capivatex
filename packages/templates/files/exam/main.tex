@@ -1,0 +1,52 @@
+\documentclass[addpoints,a4paper,12pt]{exam}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+
+% Descomente para gerar o gabarito:
+% \printanswers
+
+\pagestyle{headandfoot}
+\firstpageheader{Disciplina}{Prova 1}{\today}
+\runningheader{Disciplina}{Prova 1}{Página \thepage\ de \numpages}
+\firstpagefooter{}{}{}
+\runningfooter{}{}{}
+
+\begin{document}
+
+\noindent Nome: \enspace\hrulefill \quad Turma: \hrulefill
+
+\vspace{1ex}
+\begin{center}
+  \gradetable[h][questions]
+\end{center}
+
+\begin{questions}
+  \question[3] Calcule $\displaystyle \int_0^1 x\,dx$.
+  \begin{solution}
+    $\tfrac{1}{2}$.
+  \end{solution}
+
+  \question[4] Responda:
+  \begin{parts}
+    \part[2] Qual é a derivada de $x^2$?
+    \begin{solution} $2x$. \end{solution}
+    \part[2] Qual é a derivada de $\sin x$?
+    \begin{solution} $\cos x$. \end{solution}
+  \end{parts}
+
+  \question[3] Marque a alternativa correta: $2+2=$
+  \begin{choices}
+    \choice 3
+    \CorrectChoice 4
+    \choice 5
+  \end{choices}
+\end{questions}
+
+\end{document}

@@ -1,0 +1,36 @@
+{
+  "name": "capivatex",
+  "private": true,
+  "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "packageManager": "pnpm@12.29.0",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter capivatex-desktop tauri dev",
+    "dev:web": "pnpm --filter capivatex-web dev",
+    "build": "turbo run build",
+    "build:desktop": "pnpm --filter capivatex-desktop tauri build",
+    "typecheck": "turbo run typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:rust": "cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml",
+    "e2e:desktop": "node scripts/e2e-desktop.mjs",
+    "e2e:web": "node scripts/e2e-web.mjs",
+    "e2e:collab": "node scripts/e2e-collab.mjs",
+    "fetch:busytex": "node scripts/fetch-busytex.mjs",
+    "fetch:tectonic": "node scripts/fetch-tectonic.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "fflate": "^0.8.4",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.2",
+    "tar": "^7.5.24",
+    "turbo": "^2.11.14",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "ws": "^8.23.2"
+  }
+}

@@ -1,0 +1,35 @@
+\documentclass[journal=jacsat,manuscript=article]{achemso}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[version=4]{mhchem}
+
+\author{Seu Nome}
+\email{voce@exemplo.org}
+\affiliation{Departamento de Química, Universidade, Cidade, País}
+
+\title[Modelo ACS]{Modelo de artigo para periódicos da ACS}
+\keywords{exemplo, química}
+
+\begin{document}
+
+\begin{abstract}
+Este modelo usa a classe \texttt{achemso} (American Chemical Society). Troque a opção
+\texttt{journal=} pelo periódico de destino.
+\end{abstract}
+
+\section{Introdução}
+A reação de neutralização é \ce{HCl + NaOH -> NaCl + H2O}~\cite{atkins}.
+
+\section{Métodos}
+Descreva aqui os materiais e métodos.
+
+\begin{acknowledgement}
+Agradecimentos.
+\end{acknowledgement}
+
+\bibliography{refs}
+
+\end{document}

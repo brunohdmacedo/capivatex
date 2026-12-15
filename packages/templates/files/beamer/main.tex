@@ -1,0 +1,59 @@
+% Modelo de apresentação (beamer).
+\documentclass[aspectratio=169]{beamer}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[brazilian]{babel}
+\usepackage{booktabs}
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\title{Título da Apresentação}
+\subtitle{Subtítulo}
+\author{Seu Nome}
+\institute{Instituição}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Sumário}
+  \tableofcontents
+\end{frame}
+
+\section{Introdução}
+\begin{frame}{Introdução}
+  \begin{itemize}
+    \item<1-> Primeiro ponto
+    \item<2-> Segundo ponto
+    \item<3-> Terceiro ponto
+  \end{itemize}
+\end{frame}
+
+\section{Resultados}
+\begin{frame}{Resultados}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \begin{block}{Equação}
+      \[ \sum_{k=1}^{n} k = \frac{n(n+1)}{2} \]
+    \end{block}
+    \column{0.5\textwidth}
+    \begin{tabular}{lr}
+      \toprule
+      Método & Erro \\
+      \midrule
+      A & 0,12 \\
+      B & 0,08 \\
+      \bottomrule
+    \end{tabular}
+  \end{columns}
+\end{frame}
+
+\end{document}

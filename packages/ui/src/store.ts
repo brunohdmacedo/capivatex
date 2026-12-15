@@ -1,0 +1,595 @@
+import {
+  createRemoteActions,
+  INITIAL_REMOTE,
+  type RemoteActions,
+  type RemoteState,
+} from './remoteActions';
+import {
+  collabPushDocs,
+  createCollabActions,
+  INITIAL_COLLAB,
+  type CollabActions,
+  type CollabState,
+} from './collabActions';
+import { createStore, type StoreApi } from 'zustand/vanilla';
+import {
+  isProjectFile,
+  parseLatexLog,
+  parseSynctexGz,
+  forwardSearch,
+  inverseSearch,
+  type PdfRect,
+  type Synctex,
+  type CompileResult,
+  type EngineId,
+  type EngineInfo,
+  type FileNode,
+  type LogEntry,
+  type NewProjectFile,
+  type Platform,
+  type ProjectSummary,
+  MemoryKeyValue,
+  Vault,
+} from 'capivatex-core';
+import type { Locale } from './i18n';
+import {
+  createDriveActions,
+  INITIAL_DRIVE,
+  type DriveActions,
+  type DriveState,
+} from './driveActions';
+import { createExportActions, type ExportActions } from './exportActions';
+import { createFileActions, type FileActions } from './fileActions';
+import {
+  createAccountActions,
+  INITIAL_VAULT,
+  type AccountActions,
+  type VaultState,
+} from './accountActions';
+import { summarizeTree, type ProjectOverview } from './lib/overview';
+import {
+  createAppAccountActions,
+  INITIAL_APP_ACCOUNT,
+  SYNCED_SETTINGS,
+  type AppAccountActions,
+  type AppAccountState,
+} from './appAccountActions';
+import {
+  createReviewActions,
+  INITIAL_REVIEW,
+  type ReviewActions,
+  type ReviewState,
+} from './reviewActions';
+import { createHistoryActions, type HistoryActions } from './historyActions';
+import { createGitActions, INITIAL_GIT, type GitActions, type GitState } from './gitActions';
+import {
+  INITIAL_PACKAGES,
+  createPackageActions,
+  type PackageActions,
+  type PackagesState,
+} from './packageActions';
+import { guessMainFile, isTextFile } from './lib/files';
+import { createSerial } from './lib/serial';
+
+export type ThemeMode = 'light' | 'dark' | 'system';
+/** Área de trabalho: só o código, só o PDF ou os dois lado a lado. */
+export type ViewMode = 'code' | 'split' | 'pdf';
+export type SpellLang = 'off' | 'pt-BR' | 'en-US';
+
+export interface Settings {
+  theme: ThemeMode;
+  fontSize: number;
+  locale: Locale;
+  viewMode: ViewMode;
+  engine: EngineId;
+  autoCompile: boolean;
+  /** MiKTeX: instala pacotes faltantes durante a compilação. */
+  autoInstall: boolean;
+  /** Autor dos commits Git (fica só neste aparelho). */
+  gitName: string;
+  gitEmail: string;
+  /** Web: proxy CORS para push/pull. Vazio = desativado. */
+  gitCorsProxy: string;
+  /** Client ID OAuth do Google (sobrescreve o do build). */
+  driveClientId: string;
+  /** Client IDs OAuth (públicos) do GitHub e do OneDrive. */
+  githubClientId: string;
+  onedriveClientId: string;
+  /** Servidor de contas (Supabase): sobrescreve o do build. A chave anon é pública. */
+  accountUrl: string;
+  accountKey: string;
+  /** Correção ortográfica do navegador: desligada ou o idioma do texto. */
+  spellLang: SpellLang;
+}
+
+export interface OpenDoc {
+  content: string;
+  dirty: boolean;
+}
+
+export type CompileStatus = 'idle' | 'running' | 'success' | 'error';
+
+export interface Jump {
+  path: string;
+  line: number;
+  nonce: number;
+}
+
+export interface PdfHighlight {
+  rects: PdfRect[];
+  nonce: number;
+}
+
+export interface AppState
+  extends
+    FileActions,
+    PackageActions,
+    ExportActions,
+    GitActions,
+    DriveActions,
+    AccountActions,
+    AppAccountActions,
+    HistoryActions,
+    ReviewActions,
+    CollabActions,
+    RemoteActions {
+  settings: Settings;
+  projects: ProjectSummary[];
+  project: ProjectSummary | null;
+  tree: FileNode[];
+  mainFile: string | null;
+  activePath: string | null;
+  docs: Record<string, OpenDoc>;
+  engines: EngineInfo[];
+  compileStatus: CompileStatus;
+  compileActivity: string | null;
+  result: CompileResult | null;
+  entries: LogEntry[];
+  pdfData: Uint8Array | null;
+  synctex: Synctex | null;
+  pdfHighlight: PdfHighlight | null;
+  jump: Jump | null;
+  lastError: string | null;
+  /** Mensagem de sucesso (ex.: arquivo exportado), mostrada como aviso. */
+  lastNotice: string | null;
+  packages: PackagesState;
+  git: GitState;
+  drive: DriveState;
+  vault: VaultState;
+  app: AppAccountState;
+  review: ReviewState;
+  collab: CollabState;
+  remote: RemoteState;
+  platformKind: Platform['kind'];
+  /** Muda quando arquivos abertos são recarregados do disco (Git, Drive): o editor reabre. */
+  docsEpoch: number;
+
+  updateSettings(patch: Partial<Settings>, fromRemote?: boolean): void;
+  loadProjects(): Promise<void>;
+  /** Resumo de um projeto (arquivos, pastas) para a página inicial. */
+  projectOverview(root: string): Promise<ProjectOverview>;
+  createProject(name: string, files?: NewProjectFile[]): Promise<void>;
+  importZip(name: string, zip: Uint8Array): Promise<void>;
+  pickProjectFolder(): Promise<void>;
+  openProject(project: ProjectSummary): Promise<void>;
+  closeProject(): Promise<void>;
+  refreshTree(): Promise<void>;
+  openFile(path: string): Promise<void>;
+  editActive(content: string): void;
+  saveAll(): Promise<void>;
+  setMainFile(path: string): void;
+  detectEngines(): Promise<void>;
+  compile(): Promise<void>;
+  /** Código → PDF: destaca no PDF a linha do arquivo ativo. */
+  syncToPdf(line: number): void;
+  /** PDF → código: posição em pontos PDF (origem no topo). */
+  syncToSource(page: number, x: number, y: number): Promise<void>;
+  jumpTo(path: string | undefined, line: number | undefined): Promise<void>;
+  clearError(): void;
+  clearNotice(): void;
+  /** Relê do disco os arquivos abertos sem alterações pendentes e a árvore. */
+  reloadFromDisk(): Promise<void>;
+}
+
+const SETTINGS_KEY = 'capivatex.settings.v1';
+
+const DEFAULT_SETTINGS: Settings = {
+  theme: 'system',
+  fontSize: 14,
+  locale: 'pt-BR',
+  viewMode: 'split',
+  engine: 'tectonic',
+  autoCompile: true,
+  autoInstall: true,
+  gitName: '',
+  gitEmail: '',
+  gitCorsProxy: '',
+  driveClientId: '',
+  githubClientId: '',
+  onedriveClientId: '',
+  accountUrl: '',
+  accountKey: '',
+  spellLang: 'off',
+};
+
+function loadSettings(): Settings {
+  try {
+    const raw = globalThis.localStorage?.getItem(SETTINGS_KEY);
+    return raw
+      ? { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) }
+      : DEFAULT_SETTINGS;
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+}
+
+function persistSettings(settings: Settings): void {
+  try {
+    globalThis.localStorage?.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // Armazenamento indisponível (modo privado): as preferências ficam só na sessão.
+  }
+}
+
+function message(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
+/** Escolhe um motor disponível, preferindo o configurado. */
+export function pickEngine(preferred: EngineId, engines: EngineInfo[]): EngineId {
+  const available = engines.filter((e) => e.available);
+  if (available.some((e) => e.id === preferred)) return preferred;
+  return available[0]?.id ?? preferred;
+}
+
+export type AppStore = StoreApi<AppState>;
+
+export function createAppStore(platform: Platform): AppStore {
+  const vault = new Vault(globalThis.localStorage ?? new MemoryKeyValue());
+  const store = createStore<AppState>()((set, get) => {
+    const fail = (err: unknown) => set({ lastError: message(err) });
+    const serial = createSerial();
+    const writeDirty = async () => {
+      const { project, docs } = get();
+      if (!project) return;
+      const dirty = Object.entries(docs).filter(([, d]) => d.dirty);
+      if (dirty.length === 0) return;
+      try {
+        await Promise.all(dirty.map(([p, d]) => platform.fs.writeText(project.root, p, d.content)));
+        // Só marca como salvo se o conteúdo não mudou durante a escrita.
+        const current = get().docs;
+        const merged = { ...current };
+        for (const [p, d] of dirty) {
+          if (current[p]?.content === d.content) merged[p] = { content: d.content, dirty: false };
+        }
+        set({ docs: merged });
+      } catch (err) {
+        fail(err);
+      }
+    };
+    // SyncTeX ausente ou corrompido não é erro de compilação: só desativa a sincronização.
+    const loadSynctex = async (path: string | undefined): Promise<Synctex | null> => {
+      if (!path) return null;
+      try {
+        return parseSynctexGz(await platform.fs.readBinaryAbsolute(path));
+      } catch {
+        return null;
+      }
+    };
+    // Pedido de compilação feito durante outra compilação: roda uma vez ao terminar.
+    let compileQueued = false;
+    // Só a abertura de arquivo mais recente pode definir o arquivo ativo.
+    let openRequest = 0;
+
+    return {
+      settings: loadSettings(),
+      projects: [],
+      project: null,
+      tree: [],
+      mainFile: null,
+      activePath: null,
+      docs: {},
+      engines: [],
+      compileStatus: 'idle',
+      compileActivity: null,
+      result: null,
+      entries: [],
+      pdfData: null,
+      synctex: null,
+      pdfHighlight: null,
+      jump: null,
+      lastError: null,
+      lastNotice: null,
+      packages: INITIAL_PACKAGES,
+      git: INITIAL_GIT,
+      drive: INITIAL_DRIVE,
+      vault: { ...INITIAL_VAULT, exists: vault.exists() },
+      app: INITIAL_APP_ACCOUNT,
+      review: INITIAL_REVIEW,
+      collab: INITIAL_COLLAB,
+      remote: INITIAL_REMOTE,
+      platformKind: platform.kind,
+      docsEpoch: 0,
+      ...createFileActions(platform, set, get, fail, serial, writeDirty),
+      ...createPackageActions(platform, set, get, fail),
+      ...createExportActions(platform, set, get, fail, () => get().saveAll()),
+      ...createGitActions(platform, set, get, fail),
+      ...createDriveActions(platform, vault, set, get, fail),
+      ...createAccountActions(platform, vault, set, get, fail),
+      ...createAppAccountActions(platform, vault, set, get, fail),
+      ...createHistoryActions(platform, set, get, fail),
+      ...createReviewActions(platform, set, get, fail),
+      ...createCollabActions(platform, set, get, fail),
+      ...createRemoteActions(platform, set, get, fail),
+
+      projectOverview: async (root) => summarizeTree(await platform.fs.listTree(root)),
+
+      updateSettings(patch, fromRemote = false) {
+        const settings = { ...get().settings, ...patch };
+        persistSettings(settings);
+        set({ settings });
+        // Preferência da conta mudou por ação do usuário: envia depois de uma pausa.
+        if (!fromRemote && SYNCED_SETTINGS.some((k) => k in patch)) get().appScheduleSync();
+      },
+
+      async loadProjects() {
+        try {
+          set({ projects: await platform.fs.listProjects() });
+        } catch (err) {
+          fail(err);
+        }
+      },
+
+      async importZip(name, zip) {
+        try {
+          const { skipped, ...project } = await platform.fs.importZip(name, zip);
+          await get().loadProjects();
+          await get().openProject(project);
+          if (skipped?.length) {
+            const list = skipped.slice(0, 5).join(', ') + (skipped.length > 5 ? ', …' : '');
+            fail(new Error(`${skipped.length} item(ns) do ZIP ignorado(s): ${list}`));
+          }
+        } catch (err) {
+          fail(err);
+        }
+      },
+
+      async createProject(name, files) {
+        try {
+          const project = await platform.fs.createProject(name, files);
+          await get().loadProjects();
+          await get().openProject(project);
+        } catch (err) {
+          fail(err);
+        }
+      },
+
+      async pickProjectFolder() {
+        try {
+          const project = await platform.fs.pickProjectFolder();
+          if (project) await get().openProject(project);
+        } catch (err) {
+          fail(err);
+        }
+      },
+
+      async openProject(project) {
+        try {
+          if (project.root !== get().project?.root) get().collabStop();
+          await get().saveAll();
+          compileQueued = false;
+          const tree = await platform.fs.listTree(project.root);
+          const mainFile = guessMainFile(tree);
+          set({
+            project,
+            tree,
+            mainFile,
+            docs: {},
+            activePath: null,
+            result: null,
+            entries: [],
+            pdfData: null,
+            synctex: null,
+            pdfHighlight: null,
+            compileStatus: 'idle',
+            git: { ...INITIAL_GIT, hasCredentials: get().git.hasCredentials },
+          });
+          get().loadDrive();
+          if (mainFile) await get().openFile(mainFile);
+          if (mainFile && get().settings.autoCompile) void get().compile();
+        } catch (err) {
+          fail(err);
+        }
+      },
+
+      async closeProject() {
+        get().collabStop();
+        await get().saveAll();
+        compileQueued = false;
+        set({
+          project: null,
+          tree: [],
+          docs: {},
+          activePath: null,
+          pdfData: null,
+          synctex: null,
+          pdfHighlight: null,
+          result: null,
+          entries: [],
+          git: { ...INITIAL_GIT, hasCredentials: get().git.hasCredentials },
+        });
+        get().loadDrive();
+        void get().loadProjects();
+      },
+
+      async refreshTree() {
+        const { project } = get();
+        if (!project) return;
+        try {
+          set({ tree: await platform.fs.listTree(project.root) });
+        } catch (err) {
+          fail(err);
+        }
+      },
+
+      async openFile(path) {
+        const { project, docs } = get();
+        if (!project) return;
+        const request = ++openRequest;
+        if (docs[path] || !isTextFile(path)) {
+          set({ activePath: path });
+          return;
+        }
+        try {
+          const content = await platform.fs.readText(project.root, path);
+          if (request !== openRequest || get().project?.root !== project.root) return;
+          set({ activePath: path, docs: { ...get().docs, [path]: { content, dirty: false } } });
+        } catch (err) {
+          fail(err);
+        }
+      },
+
+      editActive(content) {
+        const { activePath, docs } = get();
+        if (!activePath) return;
+        set({ docs: { ...docs, [activePath]: { content, dirty: true } } });
+      },
+
+      saveAll() {
+        // Na fila: nunca cruza uma renomeação/exclusão (que regravaria o caminho antigo).
+        return serial(writeDirty);
+      },
+
+      setMainFile(path) {
+        set({ mainFile: path });
+      },
+
+      async detectEngines() {
+        try {
+          const engines = await platform.compiler.detectEngines();
+          const engine = pickEngine(get().settings.engine, engines);
+          set({ engines });
+          if (engine !== get().settings.engine) get().updateSettings({ engine });
+        } catch (err) {
+          fail(err);
+        }
+      },
+
+      async compile() {
+        const { project, mainFile, compileStatus } = get();
+        if (!project || !mainFile) return;
+        if (compileStatus === 'running') {
+          // Salva já (não perde digitação) e recompila quando a atual terminar.
+          compileQueued = true;
+          await get().saveAll();
+          return;
+        }
+        // Marca como em andamento antes de qualquer await, para não entrar duas vezes.
+        set({ compileStatus: 'running', compileActivity: null });
+        const stillCurrent = () => get().project?.root === project.root;
+        try {
+          await get().saveAll();
+          void get().historyAutoSnapshot();
+          const result = await platform.compiler.compile(
+            {
+              projectRoot: project.root,
+              mainFile,
+              engine: get().settings.engine,
+              autoInstall: get().settings.autoInstall,
+            },
+            (p) => {
+              if (!stillCurrent()) return;
+              if (p.kind === 'download') set({ compileActivity: p.item });
+              else if (p.kind === 'stage') set({ compileActivity: p.stage });
+            },
+          );
+          const pdfData = result.pdfPath
+            ? await platform.fs.readBinaryAbsolute(result.pdfPath)
+            : get().pdfData;
+          const synctex = result.pdfPath ? await loadSynctex(result.synctexPath) : get().synctex;
+          if (!stillCurrent()) return; // o usuário trocou de projeto: descarta
+          set({
+            result,
+            entries: parseLatexLog(result.log),
+            pdfData,
+            synctex,
+            compileStatus: result.success ? 'success' : 'error',
+            compileActivity: null,
+          });
+        } catch (err) {
+          if (!stillCurrent()) return;
+          set({ compileStatus: 'error', compileActivity: null });
+          fail(err);
+        } finally {
+          // Se o projeto mudou, o estado já pertence a outro projeto: não mexe nele.
+          if (stillCurrent() && get().compileStatus === 'running') {
+            set({ compileStatus: 'idle', compileActivity: null });
+          }
+          if (compileQueued && stillCurrent()) {
+            compileQueued = false;
+            void get().compile();
+          }
+        }
+      },
+
+      syncToPdf(line) {
+        const { synctex, project, activePath } = get();
+        if (!synctex || !project || !activePath) return;
+        const rects = forwardSearch(synctex, project.root, activePath, line);
+        if (rects.length > 0) set({ pdfHighlight: { rects, nonce: Date.now() } });
+      },
+
+      async syncToSource(page, x, y) {
+        const { synctex, project } = get();
+        if (!synctex || !project) return;
+        const hit = inverseSearch(synctex, project.root, page, x, y);
+        if (hit) await get().jumpTo(hit.file, hit.line);
+      },
+
+      async jumpTo(path, line) {
+        // Arquivos do sistema (ex.: babel.sty) não são navegáveis.
+        if (!line || !isProjectFile(path)) return;
+        const target = path ?? get().mainFile;
+        if (!target) return;
+        await get().openFile(target);
+        set({ jump: { path: target, line, nonce: Date.now() } });
+      },
+
+      clearError() {
+        set({ lastError: null });
+      },
+      clearNotice() {
+        set({ lastNotice: null });
+      },
+
+      async reloadFromDisk() {
+        const { project } = get();
+        if (!project) return;
+        await get().refreshTree();
+        const docs: Record<string, OpenDoc> = {};
+        for (const [path, doc] of Object.entries(get().docs)) {
+          if (doc.dirty) {
+            docs[path] = doc;
+            continue;
+          }
+          try {
+            docs[path] = { content: await platform.fs.readText(project.root, path), dirty: false };
+          } catch {
+            // O arquivo deixou de existir: fecha.
+          }
+        }
+        const activePath = get().activePath;
+        set({
+          docs,
+          activePath: activePath && docs[activePath] ? activePath : null,
+          docsEpoch: get().docsEpoch + 1,
+        });
+      },
+    };
+  });
+  // Mudanças fora do editor (restaurar versão, aceitar sugestão…) vão para os colegas, se houver sessão.
+  store.subscribe((state, prev) => {
+    if (state.docs !== prev.docs) collabPushDocs(state.docs);
+  });
+  return store;
+}

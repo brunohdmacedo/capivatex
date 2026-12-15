@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CapivaTeX · Editor LaTeX livre, offline e multiplataforma</title>
+    <meta
+      name="description"
+      content="CapivaTeX: editor LaTeX de código aberto para desktop e web, que compila offline, com modelos, Git, colaboração e histórico."
+    />
+    <link rel="icon" href="logo.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        --bg: #fbfaf7;
+        --fg: #1f2933;
+        --muted: #5b6770;
+        --card: #ffffff;
+        --line: #e4e0d6;
+        --brand: #7a4a21;
+        --brand-2: #2f7d5b;
+        --code: #f1ede4;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #15181a;
+          --fg: #e8e6e1;
+          --muted: #9aa4ab;
+          --card: #1d2124;
+          --line: #2d3338;
+          --brand: #e0a066;
+          --brand-2: #62c297;
+          --code: #23282b;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.65 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      a {
+        color: var(--brand-2);
+      }
+      header.top {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+      }
+      nav {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0.6rem 1.2rem;
+        display: flex;
+        gap: 1.1rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      nav img {
+        height: 28px;
+      }
+      nav a {
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 0.93rem;
+      }
+      nav a:hover {
+        color: var(--fg);
+      }
+      nav .brand {
+        margin-right: auto;
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        color: var(--fg);
+        font-weight: 650;
+      }
+      main {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0 1.2rem 4rem;
+      }
+      .hero {
+        padding: 4.5rem 0 3rem;
+        text-align: center;
+      }
+      .hero img {
+        width: 96px;
+        height: 96px;
+      }
+      .hero h1 {
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        line-height: 1.15;
+        margin: 1rem 0 0.6rem;
+      }
+      .hero p.lead {
+        max-width: 680px;
+        margin: 0 auto 1.6rem;
+        color: var(--muted);
+        font-size: 1.15rem;
+      }
+      .btn {
+        display: inline-block;
+        padding: 0.65rem 1.2rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        background: var(--brand-2);
+        color: #fff;
+        margin: 0.25rem;
+      }
+      .btn.alt {
+        background: transparent;
+        color: var(--fg);
+        border: 1px solid var(--line);
+      }
+      section {
+        padding: 2.6rem 0 0.5rem;
+      }
+      h2 {
+        font-size: 1.7rem;
+        margin: 0 0 0.4rem;
+      }
+      h3 {
+        margin: 1.6rem 0 0.4rem;
+        font-size: 1.15rem;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 0 0 1.4rem;
+      }
+      .grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 1.1rem 1.2rem;
+      }
+      .card h3 {
+        margin-top: 0;
+      }
+      .card p {
+        margin: 0.3rem 0 0;
+        color: var(--muted);
+        font-size: 0.96rem;
+      }
+      code,
+      kbd {
+        background: var(--code);
+        border-radius: 5px;
+        padding: 0.1em 0.4em;
+        font-size: 0.9em;
+      }
+      kbd {
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+      }
+      pre {
+        background: var(--code);
+        border-radius: 10px;
+        padding: 0.9rem 1rem;
+        overflow-x: auto;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+      pre code {
+        padding: 0;
+        background: none;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+        font-size: 0.95rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.6rem 0.8rem;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        background: var(--code);
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      details {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0.2rem 1.1rem;
+        margin: 0.7rem 0;
+      }
+      details[open] {
+        padding-bottom: 0.9rem;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        padding: 0.75rem 0;
+      }
+      ol,
+      ul {
+        padding-left: 1.3rem;
+      }
+      li {
+        margin: 0.25rem 0;
+      }
+      .note {
+        border-left: 4px solid var(--brand);
+        background: var(--card);
+        padding: 0.7rem 1rem;
+        border-radius: 0 10px 10px 0;
+        margin: 1rem 0;
+        font-size: 0.95rem;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.75rem;
+        padding: 0.05rem 0.5rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        vertical-align: middle;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        text-align: center;
+        color: var(--muted);
+        padding: 1.6rem 1rem;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <nav>
+        <a class="brand" href="#topo"><img src="logo.svg" alt="" /> CapivaTeX</a>
+        <a href="#por-que">Por que usar</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#comecar">Começar</a>
+        <a href="#tutoriais">Tutoriais</a>
+        <a href="#dicas">Dicas</a>
+        <a href="#faq">Dúvidas</a>
+      </nav>
+    </header>
+
+    <main id="topo">
+      <div class="hero">
+        <img src="logo.svg" alt="Logo do CapivaTeX, uma capivara" />
+        <h1>Escreva LaTeX no seu ritmo, com ou sem internet</h1>
+        <p class="lead">
+          O CapivaTeX é um editor LaTeX livre para desktop e navegador. Tem o conforto do Overleaf
+          (PDF ao lado, erros clicáveis, modelos, colaboração), mas os arquivos ficam no seu
+          computador.
+        </p>
+        <a class="btn" href="#comecar">Começar agora</a>
+        <a class="btn alt" href="#tutoriais">Ver tutoriais</a>
+      </div>
+
+      <section id="por-que">
+        <h2>Por que usar o CapivaTeX</h2>
+        <p class="sub">O que ele resolve na prática.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>Funciona offline</h3>
+            <p>
+              No desktop, o Tectonic já vem dentro do app. Na web, o TeX Live roda em WebAssembly e,
+              depois da primeira compilação, não precisa de rede. Bom para viagem, ônibus e
+              laboratório com Wi-Fi ruim.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Seus arquivos são seus</h3>
+            <p>
+              Projetos são pastas comuns. Abra no Explorador, use o Git do sistema, faça backup como
+              quiser. Nada fica preso numa conta.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Grátis e aberto</h3>
+            <p>
+              Licença AGPL-3.0. Histórico de versões, comentários, ortografia e colaboração não
+              dependem de plano pago.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Privacidade por padrão</h3>
+            <p>
+              Sem telemetria. Tokens de GitHub, Drive e Overleaf ficam num cofre cifrado com
+              AES-256-GCM, protegido por uma senha mestra que só você sabe.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Modelos que já compilam</h3>
+            <p>
+              ABNT, IEEE, ACM, Elsevier, ACS, AMS, tese, relatório, Beamer, pôster, currículo, carta
+              e prova. Cada um foi compilado nos testes.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Ponte com o Overleaf e o GitHub</h3>
+            <p>
+              Importe ZIPs do Overleaf, baixe repositórios do GitHub (inclusive privados) e
+              sincronize por Git.
+            </p>
+          </div>
+        </div>
+
+        <h3>Comparando com as alternativas</h3>
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>CapivaTeX</th>
+              <th>Overleaf</th>
+              <th>Editor + TeX Live</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Compila offline</td>
+              <td>Sim</td>
+              <td>Não</td>
+              <td>Sim</td>
+            </tr>
+            <tr>
+              <td>Nada para instalar além do app</td>
+              <td>Sim (Tectonic embarcado)</td>
+              <td>Sim (navegador)</td>
+              <td>Não (instalar TeX Live/MiKTeX)</td>
+            </tr>
+            <tr>
+              <td>Colaboração em tempo real</td>
+              <td>Sim (ponto a ponto)</td>
+              <td>Sim (servidor deles)</td>
+              <td>Não</td>
+            </tr>
+            <tr>
+              <td>Histórico e comentários grátis</td>
+              <td>Sim</td>
+              <td>Parte é paga</td>
+              <td>Depende do editor</td>
+            </tr>
+            <tr>
+              <td>Arquivos em pasta local</td>
+              <td>Sim</td>
+              <td>Não (exportar ZIP)</td>
+              <td>Sim</td>
+            </tr>
+            <tr>
+              <td>Maturidade</td>
+              <td>Projeto novo</td>
+              <td>Muito madura</td>
+              <td>Muito madura</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="note">
+          Seja realista: o CapivaTeX é um projeto novo. Se você precisa de dezenas de pessoas
+          editando juntas num servidor sempre disponível, o Overleaf continua sendo a escolha mais
+          robusta.
+        </div>
+      </section>
+
+      <section id="recursos">
+        <h2>O que o programa faz</h2>
+        <p class="sub">Tudo o que existe hoje.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>Editor</h3>
+            <p>
+              CodeMirror 6 com autocompletar de comandos, ambientes e citações, snippets,
+              multicursor, comentar linha e barra de formatação. Passe o mouse numa fórmula para ver
+              a prévia.
+            </p>
+          </div>
+          <div class="card">
+            <h3>PDF ao lado</h3>
+            <p>
+              Zoom, busca e SyncTeX: vá do código para o PDF e do PDF para o código com um duplo
+              clique. Três modos de visão: só código, dividido e só PDF.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Erros que levam à linha</h3>
+            <p>
+              O log do LaTeX vira uma lista de erros e avisos. Clique e o cursor vai direto ao
+              problema.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Vários motores</h3>
+            <p>
+              Tectonic (XeTeX) embarcado. Com MiKTeX ou TeX Live instalados: pdfLaTeX, XeLaTeX,
+              LuaLaTeX, BibTeX e Biber. Na web, TeX Live 2026 em WASM.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Pacotes</h3>
+            <p>
+              Lista, busca, instala e remove pacotes. Quando falta um <code>.sty</code>, o log
+              oferece instalar o pacote certo.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Histórico de versões</h3>
+            <p>
+              Versões automáticas e nomeadas, diff linha a linha e restauração do projeto ou de um
+              arquivo. O estado atual é guardado antes de restaurar.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Comentários e sugestões</h3>
+            <p>
+              Selecione um trecho, comente ou sugira uma troca. Aceitar aplica a mudança no texto.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Colaboração</h3>
+            <p>
+              Edição simultânea com cursores dos colegas, direto entre os computadores (WebRTC).
+              Você gera um convite e passa para quem vai colaborar.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Git, GitHub, Drive, Overleaf</h3>
+            <p>
+              Commit, histórico, push e pull; lista de repositórios do GitHub; sincronização com uma
+              pasta do Google Drive; importação e exportação de ZIP.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Início e contas</h3>
+            <p>
+              Página inicial com seus projetos, modelos pesquisáveis e as contas guardadas no cofre.
+              A conta CapivaTeX (opcional) só sincroniza preferências.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="comecar">
+        <h2>Começar em 5 minutos</h2>
+        <p class="sub">Escolha como quer usar.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>Windows <span class="tag">instalador</span></h3>
+            <p>
+              Baixe o <code>.exe</code> (ou o <code>.msi</code>) na aba
+              <a href="https://github.com/brunohdmacedo/capivatex/releases"
+                ><strong>Releases</strong></a
+              >
+              do repositório e instale. Como o instalador não é assinado, o SmartScreen pode avisar:
+              use "Mais informações → Executar assim mesmo".
+            </p>
+          </div>
+          <div class="card">
+            <h3>macOS <span class="tag">compilar</span></h3>
+            <p>
+              Ainda não há <code>.dmg</code> pronto. Compile no seu Mac (Xcode Command Line Tools,
+              Rust, Node) com <code>pnpm tauri build</code>. Passo a passo no guia técnico.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Navegador <span class="tag">PWA</span></h3>
+            <p>
+              Sirva a versão web e instale como app pelo menu do navegador. A primeira compilação
+              baixa o motor (de ~125 MB a ~375 MB, conforme os pacotes) e guarda para uso offline.
+            </p>
+          </div>
+        </div>
+        <h3>Rodando a partir do código</h3>
+        <pre><code>git clone https://github.com/brunohdmacedo/capivatex.git
+cd capivatex
+pnpm install
+pnpm fetch:tectonic   # baixa o Tectonic (uma vez)
+pnpm dev              # abre o app desktop</code></pre>
+        <p>
+          Precisa de Node 24+, pnpm, Rust e, no Windows, o Visual Studio Build Tools com
+          "Desenvolvimento para desktop com C++".
+        </p>
+      </section>
+
+      <section id="tutoriais">
+        <h2>Tutoriais</h2>
+        <p class="sub">Clique para abrir cada passo a passo.</p>
+
+        <details open>
+          <summary>1. Criar e compilar seu primeiro documento</summary>
+          <ol>
+            <li>Na página inicial, clique em <strong>Novo projeto</strong>.</li>
+            <li>
+              Escolha um modelo (por exemplo, <em>Artigo</em>) e dê um nome. Use a busca para achar
+              modelos de revistas e universidades.
+            </li>
+            <li>O arquivo principal abre no editor. Edite o texto.</li>
+            <li>
+              Aperte <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Enter</kbd> no Mac) para
+              compilar. O PDF aparece ao lado.
+            </li>
+            <li>Se algo der errado, abra a lista de erros e clique na linha indicada.</li>
+          </ol>
+          <p>
+            Para compilar sozinho ao salvar, ative a opção de compilação automática nas
+            configurações.
+          </p>
+        </details>
+
+        <details>
+          <summary>2. Ir do código para o PDF (e voltar)</summary>
+          <ol>
+            <li>
+              Com o cursor numa linha, use <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>J</kbd> ou o botão
+              "PDF". O PDF rola até o trecho.
+            </li>
+            <li>
+              No PDF, dê um <strong>duplo clique</strong> numa palavra: o editor vai para a linha
+              correspondente.
+            </li>
+          </ol>
+        </details>
+
+        <details>
+          <summary>3. Trazer um projeto do Overleaf</summary>
+          <p><strong>Pelo ZIP (qualquer plano):</strong></p>
+          <ol>
+            <li>No Overleaf: <em>Menu → Download → Source</em>.</li>
+            <li>
+              No CapivaTeX, na tela de projetos, use <strong>Importar .zip</strong> e escolha o
+              arquivo.
+            </li>
+          </ol>
+          <p><strong>Pelo Git (plano pago do Overleaf):</strong></p>
+          <ol>
+            <li>
+              Em <strong>Contas</strong>, crie o cofre (senha mestra) e salve o token pessoal do
+              Overleaf (usuário <code>git</code>).
+            </li>
+            <li>
+              Na página inicial, clique em <strong>GitHub / Overleaf</strong> → aba
+              <strong>Overleaf</strong>.
+            </li>
+            <li>
+              Cole o link do projeto (<code>overleaf.com/project/…</code>) e um nome. Ele fica
+              guardado só neste aparelho.
+            </li>
+            <li>Clique em <strong>Baixar</strong>. Depois, sincronize pelo botão Git.</li>
+          </ol>
+          <div class="note">
+            O Overleaf não deixa listar seus projetos por login. Por isso você cola o link de cada
+            projeto uma vez.
+          </div>
+        </details>
+
+        <details>
+          <summary>4. Usar o GitHub (inclusive repositórios privados)</summary>
+          <ol>
+            <li>
+              Em <strong>Contas</strong>, crie o cofre e conecte o GitHub. No desktop há login por
+              OAuth (se você configurar o Client ID); em qualquer lugar você pode colar um
+              <em>token pessoal</em> com acesso aos repositórios.
+            </li>
+            <li>
+              Na página inicial, abra <strong>GitHub / Overleaf</strong>. Seus repositórios
+              aparecem, com cadeado nos privados.
+            </li>
+            <li>
+              Filtre pelo nome e clique em <strong>Baixar</strong>: o app cria um projeto e o abre.
+            </li>
+            <li>
+              Para enviar alterações: botão <strong>Git</strong> → registrar alterações (commit) →
+              push. O token da conta é usado automaticamente, só para o GitHub, por HTTPS.
+            </li>
+          </ol>
+          <div class="note">
+            Na versão <strong>web</strong>, baixar e sincronizar por Git exige um
+            <em>proxy CORS</em> HTTPS seu ou de confiança (configuração do Git). No desktop não
+            precisa.
+          </div>
+        </details>
+
+        <details>
+          <summary>5. Guardar versões e voltar atrás</summary>
+          <ol>
+            <li>
+              Abra o <strong>Histórico</strong> (ícone de relógio). O app cria versões ao compilar
+              (no máximo uma a cada 5 min, e só se algo mudou).
+            </li>
+            <li>
+              Crie uma versão nomeada antes de mudanças grandes, como "Antes da revisão do
+              orientador".
+            </li>
+            <li>
+              Clique numa versão para ver o <em>diff</em>. Restaure o projeto inteiro ou só um
+              arquivo.
+            </li>
+          </ol>
+        </details>
+
+        <details>
+          <summary>6. Escrever junto com outras pessoas</summary>
+          <ol>
+            <li>
+              Quem hospeda abre <strong>Colaborar</strong> e informa um servidor de sinalização
+              <code>wss://…</code> (só ajuda a se encontrarem; não vê seu texto).
+            </li>
+            <li>Gere o convite e envie o código para as pessoas.</li>
+            <li>
+              Elas colam o código em <strong>Colaborar → Entrar</strong>. Os arquivos de texto do
+              anfitrião aparecem para elas.
+            </li>
+            <li>Os cursores dos colegas aparecem no editor.</li>
+          </ol>
+          <div class="note">
+            Funciona só com arquivos de texto (imagens não sincronizam) e depende de uma rede que
+            permita WebRTC. Quem tem o convite pode editar, então envie-o só a quem confia.
+          </div>
+        </details>
+
+        <details>
+          <summary>7. Revisar um texto com comentários e sugestões</summary>
+          <ol>
+            <li>Selecione um trecho no editor.</li>
+            <li>
+              Escolha <strong>Comentar</strong> (para uma observação) ou
+              <strong>Sugerir</strong> (para propor uma troca).
+            </li>
+            <li>
+              No painel de revisão, responda, resolva ou, nas sugestões,
+              <strong>Aceite</strong> (aplica no texto) ou <strong>Rejeite</strong>.
+            </li>
+          </ol>
+        </details>
+
+        <details>
+          <summary>8. Usar na web e offline</summary>
+          <ol>
+            <li>Abra a versão web e instale pelo menu do navegador ("Instalar app").</li>
+            <li>
+              Compile um documento uma vez com internet: o motor e os pacotes necessários são
+              baixados e guardados.
+            </li>
+            <li>Depois disso, abrir, editar e compilar funcionam sem rede.</li>
+          </ol>
+          <p>
+            Projetos da web ficam no armazenamento do navegador. Exporte um ZIP de vez em quando
+            para ter backup.
+          </p>
+        </details>
+
+        <details>
+          <summary>9. Sincronizar com o Google Drive</summary>
+          <ol>
+            <li>
+              Crie um cliente OAuth no Google Cloud Console (o app não traz credenciais) e informe o
+              ID no painel do Drive.
+            </li>
+            <li>
+              Conecte a conta e ligue o projeto a uma pasta. A sincronização roda a cada 30 s com o
+              projeto aberto.
+            </li>
+            <li>
+              Se os dois lados mudarem o mesmo arquivo, nada se perde: a versão do Drive vira
+              <code>arquivo (conflito Drive).tex</code>.
+            </li>
+          </ol>
+        </details>
+      </section>
+
+      <section id="dicas">
+        <h2>Dicas</h2>
+        <p class="sub">Atalhos e hábitos que poupam tempo.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Ação</th>
+              <th>Atalho</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Compilar</td>
+              <td><kbd>Ctrl/⌘</kbd>+<kbd>Enter</kbd></td>
+            </tr>
+            <tr>
+              <td>Salvar</td>
+              <td><kbd>Ctrl/⌘</kbd>+<kbd>S</kbd></td>
+            </tr>
+            <tr>
+              <td>Negrito / itálico</td>
+              <td><kbd>Ctrl/⌘</kbd>+<kbd>B</kbd> / <kbd>I</kbd></td>
+            </tr>
+            <tr>
+              <td>Comentar linha</td>
+              <td><kbd>Ctrl/⌘</kbd>+<kbd>/</kbd></td>
+            </tr>
+            <tr>
+              <td>Buscar / substituir</td>
+              <td><kbd>Ctrl/⌘</kbd>+<kbd>F</kbd></td>
+            </tr>
+            <tr>
+              <td>Multicursor</td>
+              <td><kbd>Alt</kbd>+clique ou <kbd>Ctrl/⌘</kbd>+<kbd>D</kbd></td>
+            </tr>
+            <tr>
+              <td>Código → PDF</td>
+              <td><kbd>Ctrl/⌘</kbd>+<kbd>Alt</kbd>+<kbd>J</kbd></td>
+            </tr>
+            <tr>
+              <td>PDF → código</td>
+              <td>duplo clique no PDF</td>
+            </tr>
+            <tr>
+              <td>Renomear / excluir arquivo</td>
+              <td><kbd>F2</kbd> / <kbd>Delete</kbd></td>
+            </tr>
+          </tbody>
+        </table>
+        <ul>
+          <li>
+            <strong>Projeto grande?</strong> Divida em capítulos com <code>\input{}</code> ou
+            <code>\include{}</code> e mantenha um arquivo principal curto.
+          </li>
+          <li>
+            <strong>Referências:</strong> use um <code>.bib</code> e <code>\cite{}</code>. Com
+            biblatex, o Biber é rodado automaticamente.
+          </li>
+          <li>
+            <strong>Erro estranho?</strong> Corrija sempre o <em>primeiro</em> erro da lista: os
+            outros costumam ser consequência dele.
+          </li>
+          <li>
+            <strong>Acentos e idioma:</strong> prefira UTF-8 e, para português, o pacote
+            <code>babel</code> com <code>brazilian</code>. Para fontes do sistema, use XeLaTeX (o
+            Tectonic já é XeTeX).
+          </li>
+          <li>
+            <strong>Antes de entregar:</strong> crie uma versão nomeada e exporte o ZIP e o PDF.
+          </li>
+          <li>
+            <strong>Backup:</strong> no desktop, a pasta do projeto é sua. Ligue-a ao Git ou ao
+            Drive para ter cópia fora do computador.
+          </li>
+          <li>
+            <strong>Projetos de terceiros:</strong> abra só o que vier de fonte conhecida. Um
+            documento LaTeX pode ler arquivos da sua máquina.
+          </li>
+          <li>
+            <strong>Pôster e Beamer:</strong> os modelos já trazem o essencial; mude cores e tema em
+            poucas linhas.
+          </li>
+        </ul>
+      </section>
+
+      <section id="limites">
+        <h2>O que ainda não existe ou não foi testado</h2>
+        <ul>
+          <li>macOS, iOS e Android em aparelho nunca foram executados pelos autores.</li>
+          <li>
+            GitHub, Overleaf, Google Drive e Supabase foram testados com servidores simulados, não
+            com os serviços reais.
+          </li>
+          <li>O OneDrive guarda a conta, mas não sincroniza projetos.</li>
+          <li>Git: sem SSH, submódulos, LFS ou resolução visual de conflitos.</li>
+          <li>
+            O Tectonic só implementa XeTeX; para pdfLaTeX/LuaLaTeX é preciso MiKTeX ou TeX Live (ou
+            usar a versão web).
+          </li>
+          <li>Na web não há <code>minted</code> nem <code>\write18</code>.</li>
+          <li>Instaladores ainda sem assinatura digital.</li>
+        </ul>
+        <p>A lista completa está no <a href="DESENVOLVIMENTO.md">guia técnico</a>.</p>
+      </section>
+
+      <section id="faq">
+        <h2>Dúvidas frequentes</h2>
+        <details>
+          <summary>Preciso instalar o LaTeX?</summary>
+          <p>
+            Não. O desktop traz o Tectonic, que baixa os pacotes sozinho. Só instale MiKTeX ou TeX
+            Live se quiser pdfLaTeX, LuaLaTeX ou <code>latexmk</code>.
+          </p>
+        </details>
+        <details>
+          <summary>Meus dados são enviados para algum servidor?</summary>
+          <p>
+            Não há telemetria. O app só usa a rede quando você pede (Git, Drive, colaboração,
+            download de pacotes). A conta CapivaTeX é opcional e só sincroniza preferências, nunca
+            projetos nem tokens.
+          </p>
+        </details>
+        <details>
+          <summary>E se eu esquecer a senha mestra do cofre?</summary>
+          <p>
+            Ela não é guardada nem recuperável. O cofre é apagado e você reconecta as contas. Seus
+            projetos não são afetados.
+          </p>
+        </details>
+        <details>
+          <summary>Posso abrir um projeto que já tenho numa pasta?</summary>
+          <p>Sim, no desktop: use "Abrir pasta" e escolha a pasta do projeto.</p>
+        </details>
+        <details>
+          <summary>Por que a primeira compilação na web demora?</summary>
+          <p>
+            Ela baixa o motor e os pacotes necessários. Depois ficam guardados e o uso é rápido e
+            offline.
+          </p>
+        </details>
+        <details>
+          <summary>Posso contribuir?</summary>
+          <p>
+            Sim. O código está no repositório; rode <code>pnpm test</code> e
+            <code>pnpm typecheck</code> antes de enviar alterações. O projeto é AGPL-3.0, então
+            modificações oferecidas como serviço em rede devem ter o código disponível.
+          </p>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <a href="https://github.com/brunohdmacedo/capivatex">Código no GitHub</a> · CapivaTeX ·
+      software livre sob AGPL-3.0 · sem telemetria
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,54 @@
+% Modelo de artigo de conferência IEEE (IEEEtran).
+\documentclass[conference]{IEEEtran}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+\begin{document}
+
+\title{Paper Title}
+
+\author{\IEEEauthorblockN{First Author}
+\IEEEauthorblockA{\textit{Department} \\
+\textit{University}\\
+City, Country \\
+email@example.com}
+\and
+\IEEEauthorblockN{Second Author}
+\IEEEauthorblockA{\textit{Department} \\
+\textit{University}\\
+City, Country \\
+email@example.com}
+}
+
+\maketitle
+
+\begin{abstract}
+This document is a template for IEEE conference papers.
+\end{abstract}
+
+\begin{IEEEkeywords}
+template, \LaTeX, IEEE
+\end{IEEEkeywords}
+
+\section{Introduction}
+Write your introduction here and cite related work~\cite{lamport1994}.
+
+\section{Method}
+\begin{equation}
+  E = mc^2 \label{eq:energy}
+\end{equation}
+Equation~\eqref{eq:energy} is famous.
+
+\section{Conclusion}
+Summarize the contributions.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

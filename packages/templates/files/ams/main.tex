@@ -1,0 +1,64 @@
+\documentclass[11pt]{amsart}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[brazilian]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+
+\newtheorem{theorem}{Teorema}[section]
+\newtheorem{lemma}[theorem]{Lema}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definição}
+
+\title{Um resultado de exemplo}
+\author{Seu Nome}
+\address{Departamento, Universidade, Cidade, País}
+\email{voce@exemplo.org}
+\date{\today}
+\subjclass[2020]{Primary 11A41; Secondary 11N05}
+\keywords{números primos, exemplo}
+
+\begin{document}
+
+\begin{abstract}
+Este modelo usa a classe \texttt{amsart} da American Mathematical Society, com
+teoremas numerados por seção e bibliografia incluída no próprio arquivo.
+\end{abstract}
+
+\maketitle
+
+\section{Introdução}
+Seja $\pi(x)$ a quantidade de primos menores ou iguais a $x$. Veja~\cite{hardy}.
+
+\begin{definition}
+Um inteiro $p>1$ é \emph{primo} se seus únicos divisores positivos são $1$ e $p$.
+\end{definition}
+
+\begin{lemma}\label{lem:euclides}
+Se $p$ é primo e $p \mid ab$, então $p \mid a$ ou $p \mid b$.
+\end{lemma}
+
+\begin{theorem}[Euclides]\label{thm:infinitos}
+Existem infinitos números primos.
+\end{theorem}
+
+\begin{proof}
+Se $p_1,\dots,p_n$ fossem todos os primos, o número $N = p_1\cdots p_n + 1$ teria um
+divisor primo fora da lista, o que é absurdo. Use o Lema~\ref{lem:euclides} se precisar.
+\end{proof}
+
+\begin{equation}
+  \sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}.
+\end{equation}
+
+\begin{thebibliography}{9}
+\bibitem{hardy} G.~H. Hardy and E.~M. Wright, \emph{An Introduction to the Theory of
+Numbers}, Oxford University Press, 2008.
+\end{thebibliography}
+
+\end{document}

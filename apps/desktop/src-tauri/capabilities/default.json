@@ -1,0 +1,40 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permiss\u00f5es da janela principal",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "http:default",
+      "allow": [
+        {
+          "url": "https://*"
+        },
+        {
+          "url": "https://*/**"
+        },
+        {
+          "url": "https://*:*/**"
+        }
+      ]
+    },
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://accounts.google.com/*"
+        },
+        {
+          "url": "https://www.overleaf.com/*"
+        },
+        {
+          "url": "https://github.com/login/oauth/*"
+        },
+        {
+          "url": "https://login.microsoftonline.com/*"
+        }
+      ]
+    }
+  ]
+}

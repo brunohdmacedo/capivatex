@@ -1,0 +1,57 @@
+mod compile;
+mod engines;
+mod envpath;
+mod error;
+mod export;
+mod fsops;
+mod oauth;
+mod packages;
+mod proc;
+mod project;
+mod rawfs;
+mod template;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    envpath::fix_path_for_gui_apps();
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_http::init())
+        .plugin(tauri_plugin_opener::init())
+        .manage(oauth::OAuthListener::default())
+        .manage(project::Roots::default())
+        .manage(compile::CompileLock::default())
+        .invoke_handler(tauri::generate_handler![
+            project::list_projects,
+            project::create_project,
+            project::pick_project_folder,
+            project::list_tree,
+            project::read_text,
+            project::write_text,
+            project::read_binary,
+            engines::detect_engines,
+            compile::compile,
+            fsops::create_file,
+            fsops::create_dir,
+            fsops::rename_path,
+            fsops::delete_path,
+            fsops::write_binary,
+            fsops::import_zip,
+            packages::package_manager,
+            packages::list_packages,
+            packages::install_package,
+            packages::remove_package,
+            packages::find_package_for_file,
+            export::save_file,
+            oauth::oauth_bind,
+            oauth::oauth_wait,
+            rawfs::raw_stat,
+            rawfs::raw_readdir,
+            rawfs::raw_read,
+            rawfs::raw_write,
+            rawfs::raw_mkdir,
+            rawfs::raw_remove,
+        ])
+        .run(tauri::generate_context!())
+        .expect("erro ao iniciar o CapivaTeX");
+}

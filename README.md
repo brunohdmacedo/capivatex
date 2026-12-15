@@ -1,2 +1,105 @@
-# capivatex
-Capivatex o seu compilador de LaTeX local/Online.
+<p align="center"><img src="assets/brand/capivatex-wordmark.svg" alt="CapivaTeX" width="420"></p>
+
+<p align="center">
+  <strong>Editor LaTeX que funciona no computador, no navegador e sem internet.</strong><br>
+  Código livre (AGPL-3.0) · sem telemetria · seus arquivos ficam com você
+</p>
+
+<p align="center">
+  <a href="docs/index.html">Página de apresentação e tutoriais</a> ·
+  <a href="docs/DESENVOLVIMENTO.md">Guia técnico</a> ·
+  <a href="LICENSE">Licença</a>
+</p>
+
+---
+
+## O que é
+
+O **CapivaTeX** é um editor de documentos LaTeX com a comodidade do Overleaf (editor, PDF ao lado, erros clicáveis, modelos, colaboração), mas que **roda na sua máquina**: abre projetos em pastas normais, compila offline e só usa a rede para o que você pedir (Git, Google Drive, colaboração).
+
+- **Desktop** (Windows, macOS, Linux) com [Tauri 2](https://tauri.app).
+- **Web (PWA)**, instalável, com o TeX Live compilado em WebAssembly: compila no navegador, inclusive offline depois da primeira vez.
+- **Android** (experimental, ainda sem teste em aparelho).
+
+## Por que usar
+
+| Você quer…                 | No CapivaTeX                                                                                  |
+| -------------------------- | --------------------------------------------------------------------------------------------- |
+| Trabalhar sem internet     | Tectonic embarcado (desktop) e TeX Live em WASM (web) compilam offline                        |
+| Não depender de plano pago | Tudo é gratuito e de código aberto; histórico, revisão e colaboração incluídos                |
+| Ficar dono dos arquivos    | Projetos são pastas comuns no disco; Git real (`.git`) compatível com o `git` do sistema      |
+| Privacidade                | Sem telemetria; tokens num cofre cifrado (AES-256-GCM); colaboração direta entre pessoas      |
+| Modelos prontos            | ABNT, IEEE, ACM, Elsevier, ACS, AMS, tese, relatório, Beamer, pôster, currículo, carta, prova |
+| Trazer e levar projetos    | Importa/exporta ZIP do Overleaf; baixa repositórios do GitHub (privados também) e do Overleaf |
+
+## Recursos
+
+- **Editor** CodeMirror 6: autocompletar, snippets, atalhos estilo Overleaf, multicursor, barra de formatação e prévia de fórmulas.
+- **PDF** com zoom, busca e **SyncTeX nos dois sentidos** (código ↔ PDF). Modos _Só código_, _Dividido_ e _Só PDF_.
+- **Erros clicáveis**: o log vira lista de erros/avisos que levam à linha.
+- **Motores:** Tectonic embarcado; pdfLaTeX, XeLaTeX e LuaLaTeX com MiKTeX/TeX Live; BibTeX e Biber.
+- **Pacotes:** gerenciador de pacotes (MiKTeX/TeX Live) e oferta de instalar o pacote que falta.
+- **Histórico de versões** com diff linha a linha e restauração; **comentários e sugestões**; **ortografia** pt-BR/en-US.
+- **Colaboração em tempo real** ponto a ponto (Yjs + WebRTC), com cursores dos colegas.
+- **Sincronização:** Git (isomorphic-git), Google Drive, exportação ZIP/PDF, Overleaf (ZIP e Git).
+- **Contas** com cofre criptografado (Google Drive, GitHub, OneDrive\*, Overleaf) e **página inicial** com projetos, modelos e busca.
+- **Português e inglês**, temas claro/escuro.
+
+\* A conta do OneDrive fica guardada, mas a sincronização com ele ainda não existe.
+
+## Começando
+
+### Usar
+
+- **Windows:** instale o `.exe` ou o `.msi` da aba [**Releases**](https://github.com/brunohdmacedo/capivatex/releases) (sem assinatura digital: o Windows pode mostrar um aviso do SmartScreen).
+- **macOS:** gere o `.dmg` na sua máquina (veja [macOS](docs/DESENVOLVIMENTO.md#macos)) ou pelo workflow `release.yml`.
+- **Web:** `pnpm --filter capivatex-web build` e sirva `apps/web/dist` (precisa do motor, veja o guia técnico).
+
+Abra o app, clique em **Novo projeto**, escolha um modelo e aperte `Ctrl+Enter` para compilar. Passo a passo completo em [`docs/index.html`](docs/index.html).
+
+### Desenvolver
+
+Pré-requisitos: Node 24+, pnpm, Rust estável e, no Windows, o Visual Studio Build Tools (C++).
+
+```powershell
+git clone https://github.com/brunohdmacedo/capivatex.git
+cd capivatex
+pnpm install
+pnpm fetch:tectonic   # baixa o Tectonic (sidecar)
+pnpm dev              # abre o app desktop
+```
+
+Outros comandos: `pnpm dev:web`, `pnpm test`, `pnpm typecheck`, `pnpm build:desktop`. Todos estão no [guia técnico](docs/DESENVOLVIMENTO.md).
+
+## Estrutura do repositório
+
+```
+apps/
+  desktop/    App Tauri 2 (Rust + shell React)
+  web/        PWA com motor LaTeX em WebAssembly
+  site/       Páginas de cadastro/login da conta CapivaTeX (Supabase)
+packages/
+  core/       Contrato de plataforma, parser de log, SyncTeX, ZIP, cofre
+  editor/     CodeMirror 6 (LaTeX, colaboração)
+  compiler/   Backends de compilação
+  sync/       Git, Drive, listas do GitHub/Overleaf
+  templates/  Modelos de projeto
+  ui/         Interface React compartilhada
+docs/         Página de apresentação, tutoriais e guia técnico
+scripts/      Download de motores, testes E2E, verificação de modelos
+supabase/     Esquema do banco da conta opcional
+.github/      CI e workflow de release
+```
+
+## Qualidade e estado atual
+
+- Testes unitários (Vitest e Cargo) e E2E com Playwright (web, desktop, colaboração e site) rodam no CI.
+- **Não testado:** macOS, Android em aparelho/iOS, GitHub/Overleaf/Google/Supabase reais (só servidores simulados), assinatura e notarização dos instaladores. A lista completa está em [Limitações conhecidas](docs/DESENVOLVIMENTO.md#limita%C3%A7%C3%B5es-conhecidas).
+
+## Privacidade e segurança
+
+Sem telemetria. O app só lê e grava dentro das pastas de projeto que você abriu, compila sem _shell-escape_ e ignora `latexmkrc`. Tokens ficam num cofre protegido por senha mestra e só são enviados ao serviço correspondente, por HTTPS. Detalhes em [Segurança e privacidade](docs/DESENVOLVIMENTO.md#seguran%C3%A7a-e-privacidade). Abra apenas projetos LaTeX de origem conhecida.
+
+## Licença
+
+**GNU AGPL-3.0 ou posterior** ([LICENSE](LICENSE)). A versão web usa o [texlyre-busytex](https://github.com/TeXlyre/texlyre-busytex) (AGPL-3.0). TeX Live e pacotes do CTAN mantêm suas licenças (em geral LPPL).

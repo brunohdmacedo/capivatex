@@ -1,0 +1,28 @@
+% Modelo de carta (KOMA-Script scrlttr2).
+\documentclass[paper=a4,fromalign=right,fromphone=true,fromemail=true]{scrlttr2}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[brazilian]{babel}
+
+\setkomavar{fromname}{Seu Nome}
+\setkomavar{fromaddress}{Rua Exemplo, 123\\Cidade -- UF}
+\setkomavar{fromphone}{+55 (11) 90000-0000}
+\setkomavar{fromemail}{voce@exemplo.com}
+\setkomavar{place}{Cidade}
+\setkomavar{date}{\today}
+\setkomavar{subject}{Assunto da carta}
+
+\begin{document}
+\begin{letter}{Destinatário\\Empresa Exemplo\\Avenida Central, 1000\\Cidade -- UF}
+\opening{Prezado(a) Senhor(a),}
+
+Escreva aqui o conteúdo da carta.
+
+\closing{Atenciosamente,}
+\end{letter}
+\end{document}
