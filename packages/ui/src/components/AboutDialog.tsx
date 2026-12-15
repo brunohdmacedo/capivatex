@@ -4,6 +4,7 @@ import { useApp } from '../context';
 import { Dialog } from './ui/dialog';
 
 const SITE = 'https://brunohdmacedo.tech/capivatex';
+const RELEASES = 'https://github.com/brunohdmacedo/capivatex/releases/latest';
 const LINKS: [string, string][] = [
   ['brunohdmacedo.tech', 'https://brunohdmacedo.tech/'],
   ['Capivatech', 'https://capivatech.github.io/'],
@@ -57,7 +58,10 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
       </section>
       <p className="mt-4 text-xs text-muted-foreground">
         © {new Date().getFullYear()} Capivatech por Bruno H. D. Macedo · código livre sob AGPL-3.0 ·
-        sem telemetria · {link('site do CapivaTeX', SITE)}
+        sem telemetria · {link('site do CapivaTeX', SITE)} · {link('baixar', RELEASES)}
+      </p>
+      <p className="mt-3 text-sm" data-testid="app-version">
+        Versão ativa: <strong>{CHANGELOG[0]?.version}</strong> · {CHANGELOG[0]?.date}
       </p>
       <h3 className="mb-2 mt-6 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         Novidades

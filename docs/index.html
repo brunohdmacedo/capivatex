@@ -767,6 +767,35 @@
       .scopes {
         margin: 0.4rem 0 0;
       }
+      .card.os.rec {
+        border-color: var(--a);
+        box-shadow: 0 0 30px rgba(94, 234, 212, 0.12);
+      }
+      .dl {
+        display: block;
+        margin-top: 0.6rem;
+        padding: 0.6rem 0.9rem;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--fg);
+        text-decoration: none;
+        min-height: 48px;
+        transition:
+          border-color 0.2s,
+          transform 0.2s;
+      }
+      .dl:hover,
+      .dl:focus-visible {
+        border-color: var(--a);
+        transform: translateY(-2px);
+      }
+      .dl small {
+        display: block;
+        color: var(--muted);
+        font-size: 0.78rem;
+        overflow-wrap: anywhere;
+      }
       .foot nav {
         display: block;
         max-width: none;
@@ -992,6 +1021,7 @@
         <a href="#fisica">Equações</a>
         <a href="#por-que">Por que usar</a>
         <a href="#recursos">Recursos</a>
+        <a href="#baixar">Baixar</a>
         <a href="#comecar">Começar</a>
         <a href="#tutoriais">Tutoriais</a>
         <a href="#latex">LaTeX básico</a>
@@ -1012,7 +1042,8 @@
             (PDF ao lado, erros clicáveis, modelos, colaboração), mas os arquivos ficam no seu
             computador.
           </p>
-          <a class="btn" href="#comecar">Começar agora</a>
+          <a class="btn" href="#baixar">Baixar</a>
+          <a class="btn alt" href="#comecar">Começar agora</a>
           <a class="btn alt" href="#tutoriais">Ver tutoriais</a>
           <a class="btn alt" href="https://github.com/brunohdmacedo/capivatex">GitHub</a>
         </div>
@@ -1350,6 +1381,83 @@
             </p>
           </div>
         </div>
+      </section>
+
+      <section id="baixar" data-downloads>
+        <h2>Baixar</h2>
+        <p class="sub">
+          Instaladores gratuitos para Windows, macOS e Linux, gerados no GitHub a cada versão.
+        </p>
+        <div class="grid">
+          <div class="card os" data-os="windows">
+            <h3>Windows</h3>
+            <p>Windows 10 ou 11 (64 bits).</p>
+            <a
+              class="dl"
+              href="https://github.com/brunohdmacedo/capivatex/releases/latest"
+              rel="noopener"
+              data-match="setup\.exe$"
+              ><strong>Instalador (.exe)</strong><small>última versão</small></a
+            >
+            <a
+              class="dl"
+              href="https://github.com/brunohdmacedo/capivatex/releases/latest"
+              rel="noopener"
+              data-match="\.msi$"
+              ><strong>Pacote MSI (.msi)</strong><small>última versão</small></a
+            >
+          </div>
+          <div class="card os" data-os="macos">
+            <h3>macOS</h3>
+            <p>Apple Silicon (M1 a M5) e Intel.</p>
+            <a
+              class="dl"
+              href="https://github.com/brunohdmacedo/capivatex/releases/latest"
+              rel="noopener"
+              data-match="(aarch64|arm64).*\.dmg$"
+              ><strong>Apple Silicon (.dmg)</strong><small>última versão</small></a
+            >
+            <a
+              class="dl"
+              href="https://github.com/brunohdmacedo/capivatex/releases/latest"
+              rel="noopener"
+              data-match="(x64|x86_64).*\.dmg$"
+              ><strong>Intel (.dmg)</strong><small>última versão</small></a
+            >
+          </div>
+          <div class="card os" data-os="linux">
+            <h3>Linux</h3>
+            <p>Qualquer distribuição (AppImage) ou Debian/Ubuntu (.deb).</p>
+            <a
+              class="dl"
+              href="https://github.com/brunohdmacedo/capivatex/releases/latest"
+              rel="noopener"
+              data-match="\.AppImage$"
+              ><strong>AppImage</strong><small>última versão</small></a
+            >
+            <a
+              class="dl"
+              href="https://github.com/brunohdmacedo/capivatex/releases/latest"
+              rel="noopener"
+              data-match="\.deb$"
+              ><strong>Pacote Debian (.deb)</strong><small>última versão</small></a
+            >
+          </div>
+        </div>
+        <p class="note"><strong data-current-version>Versão ativa: …</strong></p>
+        <p class="note" data-dl-status role="status">Procurando a última versão…</p>
+        <p>
+          <a href="https://github.com/brunohdmacedo/capivatex/releases"
+            >Todas as versões e notas de cada release</a
+          >
+          · <a href="https://github.com/brunohdmacedo/capivatex">Código-fonte</a> ·
+          <a href="#comecar">Como instalar</a>
+        </p>
+        <p class="sub">
+          Os instaladores ainda não são assinados: o Windows pode mostrar o aviso do SmartScreen
+          (Mais informações → Executar assim mesmo) e o macOS pede para liberar em Ajustes do
+          Sistema → Privacidade e Segurança.
+        </p>
       </section>
 
       <section id="comecar">
@@ -2021,6 +2129,7 @@ Segundo \cite{einstein1905}, \dots
           <h4>Programa</h4>
           <ul>
             <li><a href="#recursos">Recursos</a></li>
+            <li><a href="#baixar">Baixar</a></li>
             <li><a href="#comecar">Começar</a></li>
             <li><a href="#tutoriais">Tutoriais</a></li>
             <li><a href="#latex">LaTeX básico</a></li>
@@ -2343,5 +2452,6 @@ Segundo \cite{einstein1905}, \dots
       })();
     </script>
     <script src="changelog.js"></script>
+    <script src="downloads.js"></script>
   </body>
 </html>

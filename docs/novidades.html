@@ -182,6 +182,7 @@
     </header>
     <main>
       <h1>Novidades</h1>
+      <p><strong data-current-version>Versão ativa: …</strong></p>
       <p class="sub">
         Registro das atualizações do aplicativo (Windows, macOS, Linux e web) e do site. A lista é
         carregada de <a href="changelog.json">changelog.json</a>, a mesma fonte usada dentro do
@@ -195,6 +196,16 @@
       <a href="https://brunohdmacedo.tech/">Bruno H. D. Macedo</a>. Código livre sob AGPL-3.0.
     </footer>
     <script src="changelog.js"></script>
+    <script>
+      fetch('changelog.json')
+        .then((r) => r.json())
+        .then((d) => {
+          const e = d.entries[0];
+          document.querySelector('[data-current-version]').textContent =
+            'Versão ativa: ' + e.version + ' · ' + e.date;
+        })
+        .catch(() => {});
+    </script>
     <script>
       document.getElementById('ano').textContent = new Date().getFullYear();
     </script>

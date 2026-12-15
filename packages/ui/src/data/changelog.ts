@@ -9,6 +9,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.5',
+    date: '2026-12-15',
+    title: 'Downloads dos aplicativos',
+    scope: ['app', 'site'],
+    items: [
+      'Site: nova seção "Baixar" com os instaladores de Windows (.exe e .msi), macOS (Apple Silicon e Intel) e Linux (AppImage e .deb), ligada aos releases do GitHub.',
+      'Site: destaca o sistema do visitante e mostra a versão e o tamanho de cada arquivo quando há release publicado.',
+      'App: link "Baixar" no rodapé da página inicial e na janela "Sobre e novidades".',
+    ],
+  },
+  {
     version: 'v1.4',
     date: '2026-12-15',
     title: 'IA opcional, Home nova, site responsivo e esta página',

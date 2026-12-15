@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useApp, useT } from '../context';
 import { cn } from '../lib/cn';
 import { AccountsPage } from './AccountsPage';
+import { CHANGELOG } from '../data/changelog';
 import { AboutDialog } from './AboutDialog';
 import { HomeAccount } from './HomeAccount';
 import { HomeBackground } from './HomeBackground';
@@ -185,13 +186,20 @@ export function Home() {
           GitHub
         </ExternalLink>
         <span aria-hidden="true">·</span>
+        <ExternalLink
+          href="https://github.com/brunohdmacedo/capivatex/releases/latest"
+          open={openExternal}
+        >
+          Baixar
+        </ExternalLink>
+        <span aria-hidden="true">·</span>
         <button
           type="button"
           onClick={() => setAboutOpen(true)}
           data-testid="open-about"
           className="underline-offset-2 hover:text-primary hover:underline"
         >
-          Sobre e novidades
+          Sobre e novidades · {CHANGELOG[0]?.version}
         </button>
         <span aria-hidden="true">·</span>
         <span>AGPL-3.0 · sem telemetria</span>
