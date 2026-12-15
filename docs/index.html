@@ -8,60 +8,84 @@
       name="description"
       content="CapivaTeX: editor LaTeX de código aberto para desktop e web, que compila offline, com modelos, Git, colaboração e histórico."
     />
+    <meta name="theme-color" content="#070b14" />
     <link rel="icon" href="logo.svg" type="image/svg+xml" />
     <style>
       :root {
-        --bg: #fbfaf7;
-        --fg: #1f2933;
-        --muted: #5b6770;
-        --card: #ffffff;
-        --line: #e4e0d6;
-        --brand: #7a4a21;
-        --brand-2: #2f7d5b;
-        --code: #f1ede4;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #15181a;
-          --fg: #e8e6e1;
-          --muted: #9aa4ab;
-          --card: #1d2124;
-          --line: #2d3338;
-          --brand: #e0a066;
-          --brand-2: #62c297;
-          --code: #23282b;
-        }
+        --bg: #070b14;
+        --bg2: #0b1220;
+        --fg: #e6edf7;
+        --muted: #93a4bd;
+        --line: rgba(140, 170, 220, 0.18);
+        --glass: rgba(14, 22, 40, 0.62);
+        --code: rgba(10, 16, 30, 0.85);
+        --a: #5eead4;
+        --b: #fbbf24;
+        --c: #818cf8;
+        --danger: #f87171;
+        --mx: 50%;
+        --my: 20%;
       }
       * {
         box-sizing: border-box;
       }
       html {
         scroll-behavior: smooth;
+        color-scheme: dark;
       }
       body {
         margin: 0;
         font:
-          16px/1.65 system-ui,
+          16px/1.7 'Segoe UI',
+          system-ui,
           -apple-system,
-          'Segoe UI',
           Roboto,
           sans-serif;
-        background: var(--bg);
         color: var(--fg);
+        background:
+          radial-gradient(
+            1200px 700px at var(--mx) var(--my),
+            rgba(94, 234, 212, 0.1),
+            transparent 60%
+          ),
+          radial-gradient(900px 600px at 85% 10%, rgba(129, 140, 248, 0.12), transparent 60%),
+          var(--bg);
+        background-attachment: fixed;
+        overflow-x: hidden;
+      }
+      #bg {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+      header.top,
+      main,
+      footer {
+        position: relative;
+        z-index: 1;
       }
       a {
-        color: var(--brand-2);
+        color: var(--a);
+      }
+      .mono,
+      code,
+      kbd,
+      pre {
+        font-family: 'Cascadia Code', 'Fira Code', Consolas, 'SFMono-Regular', monospace;
       }
       header.top {
         position: sticky;
         top: 0;
-        z-index: 5;
-        background: color-mix(in srgb, var(--bg) 92%, transparent);
-        backdrop-filter: blur(8px);
+        z-index: 10;
+        background: rgba(7, 11, 20, 0.72);
+        backdrop-filter: blur(10px);
         border-bottom: 1px solid var(--line);
       }
       nav {
-        max-width: 1040px;
+        max-width: 1080px;
         margin: 0 auto;
         padding: 0.6rem 1.2rem;
         display: flex;
@@ -75,10 +99,12 @@
       nav a {
         text-decoration: none;
         color: var(--muted);
-        font-size: 0.93rem;
+        font-size: 0.92rem;
+        transition: color 0.2s;
       }
-      nav a:hover {
-        color: var(--fg);
+      nav a:hover,
+      nav a.on {
+        color: var(--a);
       }
       nav .brand {
         margin-right: auto;
@@ -86,61 +112,256 @@
         gap: 0.5rem;
         align-items: center;
         color: var(--fg);
-        font-weight: 650;
+        font-weight: 700;
+        letter-spacing: 0.02em;
       }
       main {
-        max-width: 1040px;
+        max-width: 1080px;
         margin: 0 auto;
         padding: 0 1.2rem 4rem;
       }
+
       .hero {
-        padding: 4.5rem 0 3rem;
-        text-align: center;
-      }
-      .hero img {
-        width: 96px;
-        height: 96px;
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 2.2rem;
+        align-items: center;
+        padding: 4.2rem 0 2.6rem;
       }
       .hero h1 {
-        font-size: clamp(2rem, 5vw, 3.2rem);
-        line-height: 1.15;
-        margin: 1rem 0 0.6rem;
+        font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+        line-height: 1.1;
+        margin: 0.8rem 0 0.9rem;
+        letter-spacing: -0.02em;
       }
-      .hero p.lead {
-        max-width: 680px;
-        margin: 0 auto 1.6rem;
+      .hero h1 em {
+        font-style: normal;
+        background: linear-gradient(90deg, var(--a), var(--c) 55%, var(--b));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .lead {
         color: var(--muted);
-        font-size: 1.15rem;
+        font-size: 1.12rem;
+        max-width: 34rem;
+      }
+      .eyebrow {
+        display: inline-flex;
+        gap: 0.5rem;
+        align-items: center;
+        font-size: 0.8rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--a);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0.2rem 0.8rem;
+        background: var(--glass);
+      }
+      .eyebrow i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--a);
+        box-shadow: 0 0 10px var(--a);
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.3;
+        }
       }
       .btn {
         display: inline-block;
-        padding: 0.65rem 1.2rem;
-        border-radius: 8px;
+        padding: 0.7rem 1.25rem;
+        border-radius: 10px;
         text-decoration: none;
-        font-weight: 600;
-        background: var(--brand-2);
-        color: #fff;
-        margin: 0.25rem;
+        font-weight: 650;
+        margin: 0.3rem 0.5rem 0.3rem 0;
+        background: linear-gradient(135deg, var(--a), #38bdf8);
+        color: #04131a;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        box-shadow: 0 6px 24px rgba(94, 234, 212, 0.22);
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(94, 234, 212, 0.35);
       }
       .btn.alt {
         background: transparent;
         color: var(--fg);
         border: 1px solid var(--line);
+        box-shadow: none;
       }
+      .btn.alt:hover {
+        border-color: var(--a);
+      }
+
+      .lab {
+        background: var(--glass);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        overflow: hidden;
+        backdrop-filter: blur(8px);
+        box-shadow:
+          0 30px 80px rgba(0, 0, 0, 0.45),
+          0 0 0 1px rgba(94, 234, 212, 0.05);
+      }
+      .lab .bar {
+        display: flex;
+        gap: 0.4rem;
+        align-items: center;
+        padding: 0.55rem 0.8rem;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .lab .bar span {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #f87171;
+      }
+      .lab .bar span:nth-child(2) {
+        background: #fbbf24;
+      }
+      .lab .bar span:nth-child(3) {
+        background: #4ade80;
+      }
+      .lab .bar b {
+        margin-left: 0.6rem;
+        font:
+          600 0.78rem/1 'Cascadia Code',
+          Consolas,
+          monospace;
+        color: var(--muted);
+      }
+      .lab pre {
+        margin: 0;
+        border-radius: 0;
+        border: 0;
+        background: var(--code);
+        min-height: 7.2rem;
+        padding: 1rem 1.1rem;
+        font-size: 0.88rem;
+        color: #c7d6ee;
+        white-space: pre-wrap;
+      }
+      .lab pre .k {
+        color: var(--c);
+      }
+      .lab pre .s {
+        color: var(--b);
+      }
+      .lab pre .m {
+        color: var(--a);
+      }
+      .caret {
+        display: inline-block;
+        width: 0.55ch;
+        background: var(--a);
+        animation: pulse 1s steps(1) infinite;
+        margin-left: 1px;
+      }
+      .render {
+        padding: 1.1rem 1rem 1.2rem;
+        text-align: center;
+        min-height: 6.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      .render math {
+        font-size: 1.9rem;
+        color: #f4f7ff;
+      }
+      .render small {
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+      .tabs {
+        display: flex;
+        gap: 0.3rem;
+        flex-wrap: wrap;
+        padding: 0.55rem 0.8rem;
+        border-top: 1px solid var(--line);
+      }
+      .tabs button {
+        font:
+          600 0.78rem/1 'Segoe UI',
+          sans-serif;
+        color: var(--muted);
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0.4rem 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .tabs button:hover {
+        color: var(--fg);
+        border-color: var(--a);
+      }
+      .tabs button[aria-pressed='true'] {
+        color: #04131a;
+        background: var(--a);
+        border-color: var(--a);
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin: 0.5rem 0 1rem;
+      }
+      .stat {
+        background: var(--glass);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 1rem;
+        text-align: center;
+        backdrop-filter: blur(6px);
+      }
+      .stat b {
+        display: block;
+        font-size: 2rem;
+        line-height: 1.1;
+        background: linear-gradient(90deg, var(--a), var(--b));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .stat span {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
       section {
-        padding: 2.6rem 0 0.5rem;
+        padding: 3rem 0 0.5rem;
       }
       h2 {
-        font-size: 1.7rem;
-        margin: 0 0 0.4rem;
+        font-size: 1.8rem;
+        margin: 0 0 0.35rem;
+        letter-spacing: -0.01em;
+      }
+      h2::before {
+        content: '\\';
+        font-family: 'Cascadia Code', Consolas, monospace;
+        color: var(--a);
+        margin-right: 0.25rem;
+        opacity: 0.8;
       }
       h3 {
-        margin: 1.6rem 0 0.4rem;
-        font-size: 1.15rem;
+        margin: 1.5rem 0 0.4rem;
+        font-size: 1.12rem;
       }
       .sub {
         color: var(--muted);
-        margin: 0 0 1.4rem;
+        margin: 0 0 1.5rem;
       }
       .grid {
         display: grid;
@@ -148,10 +369,22 @@
         grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       }
       .card {
-        background: var(--card);
+        background: var(--glass);
         border: 1px solid var(--line);
-        border-radius: 12px;
-        padding: 1.1rem 1.2rem;
+        border-radius: 14px;
+        padding: 1.1rem 1.25rem;
+        backdrop-filter: blur(6px);
+        transition:
+          transform 0.25s,
+          border-color 0.25s,
+          box-shadow 0.25s;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(94, 234, 212, 0.5);
+        box-shadow:
+          0 14px 40px rgba(0, 0, 0, 0.4),
+          0 0 30px rgba(94, 234, 212, 0.07);
       }
       .card h3 {
         margin-top: 0;
@@ -163,122 +396,779 @@
       }
       code,
       kbd {
-        background: var(--code);
+        background: rgba(129, 140, 248, 0.14);
         border-radius: 5px;
         padding: 0.1em 0.4em;
-        font-size: 0.9em;
+        font-size: 0.88em;
+        color: #c9d3ff;
       }
       kbd {
         border: 1px solid var(--line);
         border-bottom-width: 2px;
+        color: var(--fg);
+        background: rgba(255, 255, 255, 0.05);
       }
       pre {
         background: var(--code);
-        border-radius: 10px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
         padding: 0.9rem 1rem;
         overflow-x: auto;
-        font-size: 0.9rem;
-        line-height: 1.5;
+        font-size: 0.88rem;
+        line-height: 1.55;
       }
       pre code {
-        padding: 0;
         background: none;
+        padding: 0;
+        color: #c7d6ee;
       }
       table {
         width: 100%;
         border-collapse: collapse;
-        background: var(--card);
+        background: var(--glass);
         border: 1px solid var(--line);
-        border-radius: 10px;
+        border-radius: 12px;
         overflow: hidden;
-        font-size: 0.95rem;
+        font-size: 0.94rem;
       }
       th,
       td {
         text-align: left;
-        padding: 0.6rem 0.8rem;
+        padding: 0.65rem 0.85rem;
         border-bottom: 1px solid var(--line);
         vertical-align: top;
       }
       th {
-        background: var(--code);
+        background: rgba(94, 234, 212, 0.07);
+        color: var(--a);
+        font-weight: 650;
       }
       tr:last-child td {
         border-bottom: 0;
       }
       details {
-        background: var(--card);
+        background: var(--glass);
         border: 1px solid var(--line);
-        border-radius: 12px;
+        border-radius: 14px;
         padding: 0.2rem 1.1rem;
         margin: 0.7rem 0;
+        backdrop-filter: blur(6px);
+        transition: border-color 0.2s;
       }
       details[open] {
         padding-bottom: 0.9rem;
+        border-color: rgba(94, 234, 212, 0.4);
       }
       summary {
         cursor: pointer;
-        font-weight: 600;
-        padding: 0.75rem 0;
+        font-weight: 650;
+        padding: 0.8rem 0;
+      }
+      summary:hover {
+        color: var(--a);
       }
       ol,
       ul {
         padding-left: 1.3rem;
       }
       li {
-        margin: 0.25rem 0;
+        margin: 0.28rem 0;
       }
       .note {
-        border-left: 4px solid var(--brand);
-        background: var(--card);
+        border-left: 3px solid var(--b);
+        background: rgba(251, 191, 36, 0.06);
         padding: 0.7rem 1rem;
         border-radius: 0 10px 10px 0;
         margin: 1rem 0;
-        font-size: 0.95rem;
+        font-size: 0.94rem;
       }
       .tag {
         display: inline-block;
-        font-size: 0.75rem;
-        padding: 0.05rem 0.5rem;
+        font-size: 0.72rem;
+        padding: 0.05rem 0.55rem;
         border-radius: 999px;
         border: 1px solid var(--line);
-        color: var(--muted);
+        color: var(--a);
         vertical-align: middle;
+      }
+
+      .eqs {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      }
+      .eq {
+        position: relative;
+        background: var(--glass);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 1.2rem 1.2rem 1rem;
+        cursor: pointer;
+        backdrop-filter: blur(6px);
+        transition:
+          transform 0.25s,
+          border-color 0.25s;
+        text-align: left;
+        font: inherit;
+        color: inherit;
+        width: 100%;
+      }
+      .eq:hover,
+      .eq:focus-visible {
+        transform: translateY(-4px) rotate(-0.3deg);
+        border-color: var(--b);
+        outline: 0;
+      }
+      .eq h3 {
+        margin: 0 0 0.1rem;
+        font-size: 0.95rem;
+        color: var(--b);
+      }
+      .eq .where {
+        color: var(--muted);
+        font-size: 0.82rem;
+        margin-bottom: 0.4rem;
+        display: block;
+      }
+      .eq math {
+        font-size: 1.45rem;
+        display: block;
+        text-align: center;
+        margin: 0.7rem 0;
+        color: #f4f7ff;
+      }
+      .eq code {
+        display: block;
+        white-space: pre-wrap;
+        word-break: break-all;
+        font-size: 0.74rem;
+        opacity: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: all 0.3s;
+      }
+      .eq:hover code,
+      .eq:focus-visible code,
+      .eq.copied code {
+        opacity: 1;
+        max-height: 6rem;
+        margin-top: 0.3rem;
+      }
+      .eq .hint {
+        position: absolute;
+        top: 0.9rem;
+        right: 1rem;
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+      .eq.copied .hint {
+        color: var(--a);
+      }
+
+      .log {
+        position: relative;
+        margin: 1rem 0 0;
+        padding-left: 1.6rem;
+        border-left: 2px solid var(--line);
+      }
+      .log article {
+        position: relative;
+        margin: 0 0 1.4rem;
+        background: var(--glass);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 1rem 1.2rem;
+        backdrop-filter: blur(6px);
+      }
+      .log article::before {
+        content: '';
+        position: absolute;
+        left: -2.05rem;
+        top: 1.25rem;
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: var(--bg);
+        border: 3px solid var(--a);
+        box-shadow: 0 0 14px var(--a);
+      }
+      .log h3 {
+        margin: 0;
+        display: flex;
+        gap: 0.6rem;
+        align-items: baseline;
+        flex-wrap: wrap;
+      }
+      .log time {
+        font:
+          600 0.78rem/1 'Cascadia Code',
+          Consolas,
+          monospace;
+        color: var(--b);
+      }
+      .log ul {
+        margin: 0.5rem 0 0;
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(22px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+      .reveal.in {
+        opacity: 1;
+        transform: none;
       }
       footer {
         border-top: 1px solid var(--line);
         text-align: center;
         color: var(--muted);
-        padding: 1.6rem 1rem;
+        padding: 1.8rem 1rem;
         font-size: 0.9rem;
+        background: rgba(7, 11, 20, 0.7);
+      }
+      footer .eqline {
+        font-size: 1.1rem;
+        color: var(--fg);
+        margin-bottom: 0.4rem;
+      }
+
+      /* ----- LaTeX básico, autor e rodapé ----- */
+      .tip-grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+      }
+      .tip {
+        min-width: 0;
+        background: var(--glass);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 1rem 1.2rem;
+        backdrop-filter: blur(6px);
+      }
+      .tip h3 {
+        margin-top: 0;
+      }
+      .tip p {
+        margin: 0.3rem 0 0.6rem;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .tip pre {
+        margin: 0.4rem 0 0;
+      }
+      .note {
+        border-left: 3px solid var(--b);
+        background: rgba(251, 191, 36, 0.06);
+        border-radius: 0 10px 10px 0;
+        padding: 0.6rem 0.9rem;
+        font-size: 0.92rem;
+        color: var(--fg);
+        margin: 1rem 0 0;
+      }
+      .author {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 1.4rem;
+        align-items: center;
+        background: var(--glass);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 1.4rem;
+        backdrop-filter: blur(6px);
+      }
+      .avatar {
+        width: 128px;
+        height: 128px;
+        border-radius: 18px;
+        object-fit: contain;
+        border: 1px solid var(--line);
+        box-shadow: 0 0 34px rgba(94, 234, 212, 0.25);
+      }
+      .author h3 {
+        margin: 0;
+        font-size: 1.35rem;
+      }
+      .author p {
+        margin: 0.35rem 0 0;
+        color: var(--muted);
+      }
+      .quote {
+        grid-column: 1 / -1;
+        margin: 0.4rem 0 0;
+        padding: 0.8rem 1rem;
+        border-left: 3px solid var(--a);
+        background: rgba(94, 234, 212, 0.05);
+        border-radius: 0 12px 12px 0;
+        font-style: italic;
+        color: #cfe3f5;
+        font-size: 0.95rem;
+      }
+      .quote cite {
+        display: block;
+        margin-top: 0.4rem;
+        font-style: normal;
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0.9rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-height: 40px;
+        padding: 0.35rem 0.85rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--fg);
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition:
+          border-color 0.2s,
+          color 0.2s,
+          transform 0.2s;
+      }
+      .links a:hover,
+      .links a:focus-visible {
+        border-color: var(--a);
+        color: var(--a);
+        transform: translateY(-2px);
+      }
+      footer {
+        text-align: left;
+      }
+      .foot {
+        max-width: 1080px;
+        margin: 0 auto;
+        display: grid;
+        gap: 1.6rem 2rem;
+        grid-template-columns: 1.4fr repeat(3, 1fr);
+      }
+      .chip {
+        display: inline-block;
+        font-size: 0.72rem;
+        padding: 0.05rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        margin-right: 0.35rem;
+      }
+      .scopes {
+        margin: 0.4rem 0 0;
+      }
+      .foot nav {
+        display: block;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+      }
+      .foot h4 {
+        margin: 0 0 0.5rem;
+        color: var(--fg);
+        font-size: 0.8rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .foot ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 0.35rem;
+      }
+      .foot a {
+        text-decoration: none;
+        color: var(--muted);
+      }
+      .foot a:hover {
+        color: var(--a);
+      }
+      .foot .brandline {
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+        color: var(--fg);
+        font-weight: 700;
+      }
+      .foot .brandline img {
+        height: 30px;
+      }
+      .foot p {
+        margin: 0.5rem 0 0;
+        font-size: 0.86rem;
+      }
+      .legal {
+        max-width: 1080px;
+        margin: 1.6rem auto 0;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.4rem 1rem;
+        font-size: 0.84rem;
+      }
+      .legal a {
+        color: var(--a);
+      }
+      .skip {
+        position: absolute;
+        left: -999px;
+        top: 0;
+        background: var(--a);
+        color: var(--bg);
+        padding: 0.5rem 0.9rem;
+        z-index: 100;
+      }
+      .skip:focus {
+        left: 0.5rem;
+        top: 0.5rem;
+      }
+
+      /* ----- Responsivo: celular, tablet e telas grandes ----- */
+      img,
+      svg,
+      video,
+      canvas {
+        max-width: 100%;
+      }
+      body {
+        overflow-wrap: anywhere;
+        -webkit-text-size-adjust: 100%;
+      }
+      main > *,
+      .hero > *,
+      .grid > *,
+      .card,
+      details {
+        min-width: 0;
+      }
+      header.top,
+      main,
+      footer {
+        padding-left: max(1.2rem, env(safe-area-inset-left));
+        padding-right: max(1.2rem, env(safe-area-inset-right));
+      }
+      main {
+        padding-left: max(1.2rem, env(safe-area-inset-left));
+      }
+      @media (min-width: 1500px) {
+        nav,
+        main,
+        .foot,
+        .legal {
+          max-width: 1240px;
+        }
+        body {
+          font-size: 17px;
+        }
+      }
+      @media (max-width: 1024px) {
+        .foot {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 760px) {
+        nav {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          gap: 0.9rem;
+          scrollbar-width: none;
+          -webkit-overflow-scrolling: touch;
+        }
+        nav::-webkit-scrollbar {
+          display: none;
+        }
+        nav a {
+          white-space: nowrap;
+          padding: 0.45rem 0;
+        }
+        nav .brand {
+          margin-right: 0.4rem;
+          position: sticky;
+          left: 0;
+          z-index: 1;
+          padding-right: 0.7rem;
+          background: #0a101c;
+        }
+        section {
+          padding-top: 2.2rem;
+        }
+        h2 {
+          font-size: 1.5rem;
+        }
+        table {
+          display: block;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        .author {
+          grid-template-columns: 1fr;
+          text-align: center;
+          justify-items: center;
+        }
+        .links {
+          justify-content: center;
+        }
+        .btn {
+          display: block;
+          text-align: center;
+          margin: 0.5rem 0 0;
+        }
+      }
+      @media (max-width: 520px) {
+        .foot {
+          grid-template-columns: 1fr;
+        }
+        .legal {
+          flex-direction: column;
+        }
+        pre {
+          font-size: 0.8rem;
+          padding: 0.7rem 0.8rem;
+        }
+        .hero {
+          padding-top: 1.8rem;
+        }
+        .log {
+          padding-left: 1.1rem;
+        }
+        .log article::before {
+          left: -1.6rem;
+        }
+      }
+      @media (hover: none) {
+        .card:hover {
+          transform: none;
+        }
+      }
+      @media (max-width: 860px) {
+        .hero {
+          grid-template-columns: 1fr;
+          padding-top: 2.6rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+        .reveal {
+          opacity: 1;
+          transform: none;
+        }
+        html {
+          scroll-behavior: auto;
+        }
       }
     </style>
+    <noscript
+      ><style>
+        .reveal {
+          opacity: 1;
+          transform: none;
+        }
+      </style></noscript
+    >
   </head>
   <body>
+    <a class="skip" href="#topo">Ir para o conteúdo</a>
+    <canvas id="bg" aria-hidden="true"></canvas>
     <header class="top">
       <nav>
         <a class="brand" href="#topo"><img src="logo.svg" alt="" /> CapivaTeX</a>
+        <a href="#fisica">Equações</a>
         <a href="#por-que">Por que usar</a>
         <a href="#recursos">Recursos</a>
         <a href="#comecar">Começar</a>
         <a href="#tutoriais">Tutoriais</a>
+        <a href="#latex">LaTeX básico</a>
         <a href="#dicas">Dicas</a>
+        <a href="#novidades">Novidades</a>
         <a href="#faq">Dúvidas</a>
+        <a href="#autor">Autor</a>
       </nav>
     </header>
 
     <main id="topo">
       <div class="hero">
-        <img src="logo.svg" alt="Logo do CapivaTeX, uma capivara" />
-        <h1>Escreva LaTeX no seu ritmo, com ou sem internet</h1>
-        <p class="lead">
-          O CapivaTeX é um editor LaTeX livre para desktop e navegador. Tem o conforto do Overleaf
-          (PDF ao lado, erros clicáveis, modelos, colaboração), mas os arquivos ficam no seu
-          computador.
-        </p>
-        <a class="btn" href="#comecar">Começar agora</a>
-        <a class="btn alt" href="#tutoriais">Ver tutoriais</a>
+        <div>
+          <span class="eyebrow"><i></i> software livre · AGPL-3.0</span>
+          <h1>Escreva ciência em <em>LaTeX</em>, com ou sem internet</h1>
+          <p class="lead">
+            O CapivaTeX é um editor LaTeX livre para desktop e navegador. Tem o conforto do Overleaf
+            (PDF ao lado, erros clicáveis, modelos, colaboração), mas os arquivos ficam no seu
+            computador.
+          </p>
+          <a class="btn" href="#comecar">Começar agora</a>
+          <a class="btn alt" href="#tutoriais">Ver tutoriais</a>
+          <a class="btn alt" href="https://github.com/brunohdmacedo/capivatex">GitHub</a>
+        </div>
+        <div
+          class="lab"
+          role="img"
+          aria-label="Demonstração: código LaTeX sendo digitado e a equação renderizada"
+        >
+          <div class="bar"><span></span><span></span><span></span><b>main.tex</b></div>
+          <pre id="demo-code" aria-hidden="true"></pre>
+          <div class="render">
+            <math display="block" id="demo-math"></math><small id="demo-name"></small>
+          </div>
+          <div class="tabs" id="demo-tabs" role="group" aria-label="Escolher equação"></div>
+        </div>
       </div>
+
+      <div class="stats reveal">
+        <div class="stat"><b data-count="14">0</b><span>modelos prontos</span></div>
+        <div class="stat"><b data-count="253">0</b><span>testes unitários</span></div>
+        <div class="stat"><b data-count="0">0</b><span>linhas de telemetria</span></div>
+        <div class="stat">
+          <b data-count="3">0</b><span>plataformas: desktop, web, Android</span>
+        </div>
+      </div>
+
+      <section id="fisica">
+        <h2>Feito para quem escreve ciência</h2>
+        <p class="sub">
+          Física, matemática e engenharia pedem equações. Estas são renderizadas direto pelo
+          navegador (MathML); clique numa para copiar o código LaTeX que você digitaria no
+          CapivaTeX.
+        </p>
+        <div class="eqs">
+          <button
+            class="eq reveal"
+            type="button"
+            data-tex="i\hbar\frac{\partial}{\partial t}\ket{\psi}=\hat{H}\ket{\psi}"
+            aria-label="Equação de Schrödinger: copiar o código LaTeX"
+          >
+            <span class="hint">clique para copiar</span>
+            <h3>Equação de Schrödinger</h3>
+            <span class="where">Mecânica quântica</span>
+            <math display="block"
+              ><mrow
+                ><mi>i</mi><mi>ℏ</mi
+                ><mfrac
+                  ><mo>∂</mo><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac
+                ><mo>|</mo><mi>ψ</mi><mo>⟩</mo><mo>=</mo><mover><mi>H</mi><mo>^</mo></mover
+                ><mo>|</mo><mi>ψ</mi><mo>⟩</mo></mrow
+              ></math
+            ><code>i\hbar\frac{\partial}{\partial t}\ket{\psi}=\hat{H}\ket{\psi}</code></button
+          ><button
+            class="eq reveal"
+            type="button"
+            data-tex="\nabla\times\mathbf{E}=-\frac{\partial\mathbf{B}}{\partial t}"
+            aria-label="Lei de Faraday: copiar o código LaTeX"
+          >
+            <span class="hint">clique para copiar</span>
+            <h3>Lei de Faraday</h3>
+            <span class="where">Eletromagnetismo</span>
+            <math display="block"
+              ><mrow
+                ><mo>∇</mo><mo>×</mo><mi mathvariant="bold">E</mi><mo>=</mo><mo>−</mo
+                ><mfrac
+                  ><mrow><mo>∂</mo><mi mathvariant="bold">B</mi></mrow
+                  ><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac
+                ></mrow
+              ></math
+            ><code>\nabla\times\mathbf{E}=-\frac{\partial\mathbf{B}}{\partial t}</code></button
+          ><button
+            class="eq reveal"
+            type="button"
+            data-tex="e^{i\pi}+1=0"
+            aria-label="Identidade de Euler: copiar o código LaTeX"
+          >
+            <span class="hint">clique para copiar</span>
+            <h3>Identidade de Euler</h3>
+            <span class="where">Matemática</span>
+            <math display="block"
+              ><mrow
+                ><msup
+                  ><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup
+                ><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow
+              ></math
+            ><code>e^{i\pi}+1=0</code></button
+          ><button
+            class="eq reveal"
+            type="button"
+            data-tex="G_{\mu\nu}+\Lambda g_{\mu\nu}=\frac{8\pi G}{c^{4}}T_{\mu\nu}"
+            aria-label="Equações de Einstein: copiar o código LaTeX"
+          >
+            <span class="hint">clique para copiar</span>
+            <h3>Equações de Einstein</h3>
+            <span class="where">Relatividade geral</span>
+            <math display="block"
+              ><mrow
+                ><msub
+                  ><mi>G</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub
+                ><mo>+</mo><mi>Λ</mi
+                ><msub
+                  ><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub
+                ><mo>=</mo
+                ><mfrac
+                  ><mrow><mn>8</mn><mi>π</mi><mi>G</mi></mrow
+                  ><msup><mi>c</mi><mn>4</mn></msup></mfrac
+                ><msub
+                  ><mi>T</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub
+                ></mrow
+              ></math
+            ><code>G_{\mu\nu}+\Lambda g_{\mu\nu}=\frac{8\pi G}{c^{4}}T_{\mu\nu}</code></button
+          ><button
+            class="eq reveal"
+            type="button"
+            data-tex="\hat f(\xi)=\int_{-\infty}^{\infty} f(x)\,e^{-2\pi i x\xi}\,dx"
+            aria-label="Transformada de Fourier: copiar o código LaTeX"
+          >
+            <span class="hint">clique para copiar</span>
+            <h3>Transformada de Fourier</h3>
+            <span class="where">Sinais e óptica</span>
+            <math display="block"
+              ><mrow
+                ><mover><mi>f</mi><mo>^</mo></mover
+                ><mo>(</mo><mi>ξ</mi><mo>)</mo><mo>=</mo
+                ><msubsup
+                  ><mo>∫</mo><mrow><mo>−</mo><mi>∞</mi></mrow
+                  ><mi>∞</mi></msubsup
+                ><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo
+                ><msup
+                  ><mi>e</mi
+                  ><mrow><mo>−</mo><mn>2</mn><mi>π</mi><mi>i</mi><mi>x</mi><mi>ξ</mi></mrow></msup
+                ><mi>d</mi><mi>x</mi></mrow
+              ></math
+            ><code>\hat f(\xi)=\int_{-\infty}^{\infty} f(x)\,e^{-2\pi i x\xi}\,dx</code></button
+          ><button
+            class="eq reveal"
+            type="button"
+            data-tex="S=k_{B}\ln\Omega"
+            aria-label="Entropia de Boltzmann: copiar o código LaTeX"
+          >
+            <span class="hint">clique para copiar</span>
+            <h3>Entropia de Boltzmann</h3>
+            <span class="where">Termodinâmica</span>
+            <math display="block"
+              ><mrow
+                ><mi>S</mi><mo>=</mo><msub><mi>k</mi><mi>B</mi></msub
+                ><mi>ln</mi><mi>Ω</mi></mrow
+              ></math
+            ><code>S=k_{B}\ln\Omega</code>
+          </button>
+        </div>
+        <div class="note">
+          O editor mostra a prévia de fórmulas ao passar o mouse e o PDF final sai com a tipografia
+          do LaTeX. As equações acima usam MathML só para ilustrar esta página.
+        </div>
+      </section>
 
       <section id="por-que">
         <h2>Por que usar o CapivaTeX</h2>
@@ -688,6 +1578,224 @@ pnpm dev              # abre o app desktop</code></pre>
             </li>
           </ol>
         </details>
+        <details>
+          <summary>10. Converter um documento do Word (.docx) em LaTeX</summary>
+          <ol>
+            <li>
+              Salve o arquivo no Word como <strong>.docx</strong> (o formato antigo
+              <code>.doc</code> não é aceito).
+            </li>
+            <li>
+              Na página inicial, clique em <strong>Importar Word</strong> e escolha o arquivo.
+            </li>
+            <li>
+              O CapivaTeX cria um projeto novo com um <code>main.tex</code> e as imagens na pasta
+              <code>figuras/</code>, e já abre.
+            </li>
+            <li>Compile com <kbd>Ctrl/⌘</kbd>+<kbd>Enter</kbd> e confira o PDF.</li>
+          </ol>
+          <p>
+            <strong>O que é convertido:</strong> títulos (Título 1, 2, 3…), negrito, itálico,
+            sublinhado, sobrescrito e subscrito, listas com marcadores e numeradas, tabelas, imagens
+            PNG/JPG, links, notas de rodapé e equações do Word (frações, potências, raízes,
+            somatórios, integrais, parênteses e funções).
+          </p>
+          <div class="note">
+            <strong>Revise sempre o resultado.</strong> Não são convertidos: caixas de texto,
+            imagens em EMF/WMF/GIF, células mescladas na vertical, estilos e formatação de página do
+            Word, sumário e bibliografia automáticos. O app avisa quando encontra algo assim. O
+            documento sai no estilo <em>article</em> (A4); depois você pode trocar por um modelo da
+            página inicial.
+          </div>
+        </details>
+        <details>
+          <summary>11. Ler uma foto do caderno (OCR) e virar LaTeX</summary>
+          <ol>
+            <li>
+              Tire a foto com boa luz, de frente para a página e sem sombra, e salve como PNG, JPG
+              ou WebP.
+            </li>
+            <li>Na página inicial, clique em <strong>Foto → LaTeX</strong> e escolha a imagem.</li>
+            <li>
+              Aguarde a leitura (a porcentagem aparece no botão). A imagem é processada no seu
+              computador e não é enviada a nenhum servidor.
+            </li>
+            <li>
+              Abre um projeto com o rascunho em <code>main.tex</code> e a foto original ao lado
+              (<code>foto-original.*</code>).
+            </li>
+            <li>
+              Procure por <code>REVISAR</code> no código: são as equações que o programa tentou
+              reconhecer.
+            </li>
+          </ol>
+          <div class="note">
+            <strong>Seja realista:</strong> funciona com texto <em>impresso</em>. Letra manuscrita e
+            fórmulas à mão (como num caderno de física)
+            <strong>não são lidas de forma útil</strong> por este recurso: o resultado sai quase
+            ilegível. Aceita foto (PNG, JPG, WebP) ou PDF de até 30 páginas.
+          </div>
+        </details>
+      </section>
+
+      <section id="latex">
+        <h2>LaTeX básico</h2>
+        <p class="sub">
+          O essencial para escrever seu primeiro trabalho: estrutura, capítulos, tabelas, figuras,
+          quadros e equações. Copie os trechos e cole no editor.
+        </p>
+        <div class="tip-grid">
+          <div class="tip">
+            <h3>Estrutura de um documento</h3>
+            <p>
+              Todo arquivo tem um <em>preâmbulo</em> (configurações) e o corpo entre
+              <code>\begin{document}</code> e <code>\end{document}</code>.
+            </p>
+            <pre><code>\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath, graphicx}
+
+\title{Meu primeiro artigo}
+\author{Seu Nome}
+\date{\today}
+
+\begin{document}
+\maketitle
+Olá, \textbf{mundo}! Texto em \textit{itálico}.
+\end{document}</code></pre>
+          </div>
+          <div class="tip">
+            <h3>Capítulos, seções e sumário</h3>
+            <p>
+              <code>\chapter</code> só existe nas classes <code>book</code> e <code>report</code>;
+              em <code>article</code> comece por <code>\section</code>. Compile duas vezes para o
+              sumário atualizar.
+            </p>
+            <pre><code>\documentclass{book}
+\begin{document}
+\tableofcontents
+
+\chapter{Introdução}
+\section{Motivação}
+\subsection{Contexto}
+Texto do capítulo.
+
+\chapter{Métodos}
+\label{cap:metodos}
+Veja o Capítulo~\ref{cap:metodos}.
+\end{document}</code></pre>
+          </div>
+          <div class="tip">
+            <h3>Tabelas</h3>
+            <p>
+              Colunas: <code>l</code> esquerda, <code>c</code> centro, <code>r</code> direita.
+              Separe colunas com <code>&amp;</code> e termine linhas com <code>\\</code>. O pacote
+              <code>booktabs</code> deixa a tabela com cara de artigo.
+            </p>
+            <pre><code>\usepackage{booktabs}   % no preâmbulo
+
+\begin{table}[htbp]
+  \centering
+  \caption{Resultados medidos.}
+  \label{tab:resultados}
+  \begin{tabular}{lcr}
+    \toprule
+    Amostra &amp; $T$ (K) &amp; $R$ ($\Omega$) \\
+    \midrule
+    A &amp; 300 &amp; 12{,}5 \\
+    B &amp; 77  &amp; 3{,}1  \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Veja a Tabela~\ref{tab:resultados}.</code></pre>
+          </div>
+          <div class="tip">
+            <h3>Figuras</h3>
+            <p>
+              Coloque a imagem (PNG, JPG ou PDF) na pasta do projeto. Prefira PDF ou SVG convertido
+              para gráficos de curvas: não pixelam.
+            </p>
+            <pre><code>\usepackage{graphicx}   % no preâmbulo
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figuras/grafico.pdf}
+  \caption{Corrente em função da tensão.}
+  \label{fig:iv}
+\end{figure}
+Como mostra a Figura~\ref{fig:iv}, \dots</code></pre>
+          </div>
+          <div class="tip">
+            <h3>Quadros e caixas de destaque</h3>
+            <p>
+              Para destacar um trecho use <code>tcolorbox</code> (o CapivaTeX baixa o pacote na
+              hora). Para só emoldurar, <code>\fbox</code> e <code>\boxed</code> bastam.
+            </p>
+            <pre><code>\usepackage{tcolorbox}  % no preâmbulo
+
+\begin{tcolorbox}[title=Definição]
+Um \emph{qubit} é um sistema quântico de dois níveis.
+\end{tcolorbox}
+
+\fbox{Texto emoldurado}
+\[ \boxed{E = mc^2} \]</code></pre>
+          </div>
+          <div class="tip">
+            <h3>Equações</h3>
+            <p>
+              No texto use <code>$ ... $</code>; em destaque, <code>\[ ... \]</code> (sem número) ou
+              <code>equation</code> (numerada, referenciável). Para várias linhas alinhadas,
+              <code>align</code>.
+            </p>
+            <pre><code>Energia: $E = h\nu$ no meio do texto.
+
+\begin{equation}
+  i\hbar \frac{\partial}{\partial t}\psi = \hat H \psi
+  \label{eq:schrodinger}
+\end{equation}
+
+\begin{align}
+  \nabla\cdot\mathbf{E} &amp;= \frac{\rho}{\varepsilon_0} \\
+  \nabla\times\mathbf{B} &amp;= \mu_0 \mathbf{J}
+\end{align}
+Veja a Eq.~\eqref{eq:schrodinger}.</code></pre>
+          </div>
+          <div class="tip">
+            <h3>Listas, citações e referências</h3>
+            <p>
+              Listas com <code>itemize</code> e <code>enumerate</code>. Referências: um arquivo
+              <code>.bib</code> e <code>\cite</code>.
+            </p>
+            <pre><code>\begin{itemize}
+  \item Primeiro item
+  \item Segundo item
+\end{itemize}
+\begin{enumerate}
+  \item Passo um
+  \item Passo dois
+\end{enumerate}
+
+Segundo \cite{einstein1905}, \dots
+\bibliographystyle{plain}
+\bibliography{referencias}  % referencias.bib</code></pre>
+          </div>
+          <div class="tip">
+            <h3>Erros comuns</h3>
+            <p>Mensagens do compilador aparecem clicáveis no painel de log do CapivaTeX.</p>
+            <pre><code>% "Missing $ inserted"        -&gt; símbolo matemático fora de $ $
+% "Undefined control sequence" -&gt; comando com erro de digitação
+%                                 ou pacote não carregado
+% "File not found"             -&gt; caminho da figura ou do .bib errado
+% Caracteres especiais: escreva \% \&amp; \_ \# \$ \{ \}
+% "Underfull/Overfull hbox"    -&gt; só aviso de formatação</code></pre>
+          </div>
+        </div>
+        <p class="note">
+          Dica: no CapivaTeX, clique em uma equação da galeria acima para copiar o código, ou use um
+          dos 14 modelos (artigo, tese, ABNT, IEEE, slides…) e só troque o texto.
+        </p>
       </section>
 
       <section id="dicas">
@@ -839,11 +1947,401 @@ pnpm dev              # abre o app desktop</code></pre>
           </p>
         </details>
       </section>
+
+      <section id="novidades">
+        <h2>Novidades</h2>
+        <p class="sub">Últimas atualizações do aplicativo e do site.</p>
+        <div data-changelog data-limit="3"><p class="sub">Carregando…</p></div>
+        <p><a href="novidades.html">Ver todas as atualizações →</a></p>
+      </section>
+      <section id="autor">
+        <h2>Sobre o autor</h2>
+        <p class="sub">Quem faz e mantém o CapivaTeX.</p>
+        <div class="author">
+          <img
+            class="avatar"
+            src="autor.png"
+            width="128"
+            height="128"
+            alt="Foto de Bruno H. D. Macedo (a mesma do GitHub)"
+            loading="lazy"
+          />
+          <div>
+            <h3>Bruno H. D. Macedo</h3>
+            <p>
+              Engenharia Física e mestrado em Física Aplicada · PPGFISA · Universidade Federal da
+              Integração Latino-Americana (UNILA) · Foz do Iguaçu, Brasil
+            </p>
+            <ul class="links" aria-label="Contato e redes">
+              <li><a href="mailto:brunohdmacedo@gmail.com">✉ brunohdmacedo@gmail.com</a></li>
+              <li>
+                <a href="https://brunohdmacedo.tech/" rel="me noopener">🌐 brunohdmacedo.tech</a>
+              </li>
+              <li><a href="https://capivatech.github.io/" rel="noopener">🦫 Capivatech</a></li>
+              <li><a href="http://lattes.cnpq.br/7842985016416991" rel="noopener">Lattes</a></li>
+              <li><a href="https://orcid.org/0000-0002-8152-0950" rel="noopener">ORCID</a></li>
+              <li>
+                <a
+                  href="https://scholar.google.com/citations?user=zl-LdTMAAAAJ&amp;hl=pt-BR"
+                  rel="noopener"
+                  >Google Scholar</a
+                >
+              </li>
+              <li><a href="https://bit.ly/47dlUt0" rel="noopener">GitHub</a></li>
+            </ul>
+          </div>
+          <blockquote class="quote" lang="la">
+            «Scientia, bonum commune generis humani, ab hominibus nata est ut universam naturam
+            describeret: quod ab omnibus creatur, omnibus reddendum est. Docere est liberare;
+            discere ius est, non privilegium. Ab unoquoque secundum facultates suas, unicuique
+            secundum necessitates suas — sic et scientia.»
+            <cite>— Bruno H. D. Macedo</cite>
+          </blockquote>
+        </div>
+      </section>
     </main>
 
     <footer>
-      <a href="https://github.com/brunohdmacedo/capivatex">Código no GitHub</a> · CapivaTeX ·
-      software livre sob AGPL-3.0 · sem telemetria
+      <div class="foot">
+        <div>
+          <div class="brandline"><img src="logo.svg" alt="" /> CapivaTeX</div>
+          <p>
+            Editor LaTeX livre, offline e multiplataforma (Windows, macOS, Linux e navegador). Sem
+            telemetria.
+          </p>
+          <div class="eqline" aria-hidden="true">
+            <math
+              ><msup
+                ><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup
+              ><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></math
+            >
+          </div>
+        </div>
+        <nav aria-label="Rodapé: o programa">
+          <h4>Programa</h4>
+          <ul>
+            <li><a href="#recursos">Recursos</a></li>
+            <li><a href="#comecar">Começar</a></li>
+            <li><a href="#tutoriais">Tutoriais</a></li>
+            <li><a href="#latex">LaTeX básico</a></li>
+            <li><a href="#faq">Dúvidas</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Rodapé: projeto">
+          <h4>Projeto</h4>
+          <ul>
+            <li><a href="https://github.com/brunohdmacedo/capivatex">Código no GitHub</a></li>
+            <li>
+              <a href="https://github.com/brunohdmacedo/capivatex/issues">Relatar um problema</a>
+            </li>
+            <li>
+              <a href="https://github.com/brunohdmacedo/capivatex/blob/main/LICENSE"
+                >Licença AGPL-3.0</a
+              >
+            </li>
+            <li><a href="novidades.html">Novidades (histórico completo)</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Rodapé: autor e contato">
+          <h4>Autor e contato</h4>
+          <ul>
+            <li><a href="https://brunohdmacedo.tech/">brunohdmacedo.tech</a></li>
+            <li><a href="https://capivatech.github.io/">capivatech.github.io</a></li>
+            <li><a href="mailto:brunohdmacedo@gmail.com">brunohdmacedo@gmail.com</a></li>
+            <li>
+              <a href="http://lattes.cnpq.br/7842985016416991">Lattes</a> ·
+              <a href="https://orcid.org/0000-0002-8152-0950">ORCID</a>
+            </li>
+            <li>
+              <a href="https://scholar.google.com/citations?user=zl-LdTMAAAAJ&amp;hl=pt-BR"
+                >Google Scholar</a
+              >
+              · <a href="https://bit.ly/47dlUt0">GitHub</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+      <div class="legal">
+        <span>
+          © <span id="ano">2026</span> <a href="https://capivatech.github.io/">Capivatech</a> por
+          <a href="https://brunohdmacedo.tech/">Bruno H. D. Macedo</a>. Código livre sob AGPL-3.0.
+        </span>
+        <span>CapivaTeX · <a href="novidades.html">novidades</a> · aplicativo e site</span>
+      </div>
     </footer>
+
+    <script>
+      document.getElementById('ano').textContent = new Date().getFullYear();
+      (() => {
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        /* ---------- Fundo: chuva de código LaTeX e símbolos de física ---------- */
+        const cv = document.getElementById('bg'),
+          cx = cv.getContext('2d');
+        const TOK = [
+          '\\nabla',
+          '\\hbar',
+          '\\psi',
+          '\\partial',
+          '\\int',
+          '\\sum',
+          '\\frac{a}{b}',
+          '\\begin{equation}',
+          '\\end{equation}',
+          '\\mathbf{E}',
+          '\\lambda',
+          '\\omega',
+          '\\Delta',
+          '\\theta',
+          '\\alpha',
+          'e^{i\\pi}',
+          '\\sqrt{x}',
+          '\\usepackage{amsmath}',
+          '\\documentclass',
+          '\\cite{ref}',
+          '\\label{eq}',
+          'E=mc^2',
+          '\\Omega',
+          '\\mu_0',
+          '\\infty',
+          '\\otimes',
+          '\\langle',
+          '\\rangle',
+          'ħ',
+          '∇',
+          '∂',
+          '∫',
+          'Σ',
+          'ψ',
+          'λ',
+          'ω',
+          'Δ',
+          '∞',
+          '⟨ ⟩',
+          'π',
+        ];
+        let W,
+          H,
+          cols = [],
+          DPR = Math.min(devicePixelRatio || 1, 2);
+        const FS = 15;
+        function size() {
+          W = innerWidth;
+          H = innerHeight;
+          cv.width = W * DPR;
+          cv.height = H * DPR;
+          cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+          const n = Math.ceil(W / 38);
+          cols = Array.from({ length: n }, (_, i) => ({
+            x: i * 38 + 6,
+            y: Math.random() * -H,
+            v: 0.35 + Math.random() * 0.9,
+            t: TOK[(Math.random() * TOK.length) | 0],
+            a: 0.05 + Math.random() * 0.14,
+            hue: Math.random() < 0.2 ? 'b' : Math.random() < 0.5 ? 'a' : 'c',
+          }));
+        }
+        const COLOR = { a: '94,234,212', b: '251,191,36', c: '129,140,248' };
+        let tt = 0;
+        function frame() {
+          cx.clearRect(0, 0, W, H);
+          cx.font = FS + 'px "Cascadia Code",Consolas,monospace';
+          for (const c of cols) {
+            cx.save();
+            cx.translate(c.x, c.y);
+            cx.rotate(Math.PI / 2);
+            cx.fillStyle = `rgba(${COLOR[c.hue]},${c.a})`;
+            cx.fillText(c.t, 0, 0);
+            cx.restore();
+            if (!reduce) {
+              c.y += c.v;
+              if (c.y - c.t.length * FS > H) {
+                c.y = -20;
+                c.t = TOK[(Math.random() * TOK.length) | 0];
+                c.v = 0.35 + Math.random() * 0.9;
+              }
+            }
+          }
+          /* Interferência de duas ondas, discreta, no rodapé da janela */
+          cx.lineWidth = 1.2;
+          for (let k = 0; k < 3; k++) {
+            cx.beginPath();
+            for (let x = 0; x <= W; x += 6) {
+              const y =
+                H - 70 - k * 16 + Math.sin(x / 90 + tt + k) * 14 + Math.sin(x / 37 - tt * 1.7) * 6;
+              x ? cx.lineTo(x, y) : cx.moveTo(x, y);
+            }
+            cx.strokeStyle = `rgba(${k === 1 ? COLOR.b : COLOR.a},${0.1 - k * 0.02})`;
+            cx.stroke();
+          }
+          if (!reduce) {
+            tt += 0.012;
+            raf = requestAnimationFrame(frame);
+          }
+        }
+        let raf;
+        size();
+        frame();
+        addEventListener('resize', () => {
+          size();
+          if (reduce) frame();
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) cancelAnimationFrame(raf);
+          else if (!reduce) {
+            cancelAnimationFrame(raf);
+            frame();
+          }
+        });
+        addEventListener(
+          'pointermove',
+          (e) => {
+            document.body.style.setProperty('--mx', (e.clientX / innerWidth) * 100 + '%');
+            document.body.style.setProperty('--my', (e.clientY / innerHeight) * 100 + '%');
+          },
+          { passive: true },
+        );
+
+        /* ---------- Demonstração: digita o código e mostra a equação ---------- */
+        const DEMO = [
+          {
+            n: 'Schrödinger',
+            tex: 'i\\hbar\\frac{\\partial}{\\partial t}\\ket{\\psi}=\\hat{H}\\ket{\\psi}',
+            ml: `<mi>i</mi><mi>ℏ</mi><mfrac><mo>∂</mo><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>|</mo><mi>ψ</mi><mo>⟩</mo><mo>=</mo><mover><mi>H</mi><mo>^</mo></mover><mo>|</mo><mi>ψ</mi><mo>⟩</mo>`,
+          },
+          {
+            n: 'Faraday',
+            tex: '\\nabla\\times\\mathbf{E}=-\\frac{\\partial\\mathbf{B}}{\\partial t}',
+            ml: `<mo>∇</mo><mo>×</mo><mi mathvariant="bold">E</mi><mo>=</mo><mo>−</mo><mfrac><mrow><mo>∂</mo><mi mathvariant="bold">B</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac>`,
+          },
+          {
+            n: 'Euler',
+            tex: 'e^{i\\pi}+1=0',
+            ml: `<msup><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn>`,
+          },
+          {
+            n: 'Einstein',
+            tex: 'G_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=\\frac{8\\pi G}{c^{4}}T_{\\mu\\nu}',
+            ml: `<msub><mi>G</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>+</mo><mi>Λ</mi><msub><mi>g</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>8</mn><mi>π</mi><mi>G</mi></mrow><msup><mi>c</mi><mn>4</mn></msup></mfrac><msub><mi>T</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub>`,
+          },
+        ];
+        const codeEl = document.getElementById('demo-code'),
+          mathEl = document.getElementById('demo-math'),
+          nameEl = document.getElementById('demo-name'),
+          tabs = document.getElementById('demo-tabs');
+        const html = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        let cur = 0,
+          timer = 0,
+          auto = true;
+        function paint(i, typed) {
+          const d = DEMO[i];
+          codeEl.innerHTML =
+            '<span class="k">\\documentclass</span>{article}\n<span class="k">\\begin</span>{document}\n<span class="k">\\begin</span>{equation}\n  <span class="m">' +
+            html(d.tex.slice(0, typed)) +
+            '</span><span class="caret">&nbsp;</span>';
+        }
+        function show(i, animate) {
+          clearTimeout(timer);
+          cur = i;
+          [...tabs.children].forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+          mathEl.innerHTML = '<mrow>' + DEMO[i].ml + '</mrow>';
+          nameEl.textContent = DEMO[i].n;
+          mathEl.style.opacity = 0;
+          if (!animate || reduce) {
+            paint(i, DEMO[i].tex.length);
+            mathEl.style.opacity = 1;
+            return;
+          }
+          let n = 0;
+          (function type() {
+            paint(i, n);
+            if (n++ < DEMO[i].tex.length) timer = setTimeout(type, 38);
+            else {
+              mathEl.style.transition = 'opacity .6s';
+              mathEl.style.opacity = 1;
+              if (auto) timer = setTimeout(() => show((cur + 1) % DEMO.length, true), 3800);
+            }
+          })();
+        }
+        DEMO.forEach((d, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = d.n;
+          b.onclick = () => {
+            auto = false;
+            show(i, true);
+          };
+          tabs.appendChild(b);
+        });
+        show(0, true);
+
+        /* ---------- Copiar o código das equações ---------- */
+        document.querySelectorAll('.eq').forEach((b) =>
+          b.addEventListener('click', async () => {
+            const hint = b.querySelector('.hint');
+            try {
+              await navigator.clipboard.writeText(b.dataset.tex);
+              hint.textContent = 'copiado!';
+            } catch {
+              hint.textContent = 'selecione o código abaixo';
+            }
+            b.classList.add('copied');
+            setTimeout(() => {
+              b.classList.remove('copied');
+              hint.textContent = 'clique para copiar';
+            }, 1800);
+          }),
+        );
+
+        /* ---------- Entrada suave e contadores ---------- */
+        document
+          .querySelectorAll(
+            'section > h2, section > .sub, .card, details, table, .stats, .log article, .eq',
+          )
+          .forEach((el) => el.classList.add('reveal'));
+        const count = (el) => {
+          const end = +el.dataset.count;
+          if (reduce || end === 0) {
+            el.textContent = end;
+            return;
+          }
+          const t0 = performance.now();
+          (function step(t) {
+            const p = Math.min((t - t0) / 1200, 1);
+            el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+            if (p < 1) requestAnimationFrame(step);
+          })(t0);
+        };
+        const io = new IntersectionObserver(
+          (es) =>
+            es.forEach((e) => {
+              if (!e.isIntersecting) return;
+              e.target.classList.add('in');
+              e.target.querySelectorAll?.('[data-count]').forEach(count);
+              io.unobserve(e.target);
+            }),
+          { threshold: 0.12 },
+        );
+        document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+        /* ---------- Destaca no menu a seção visível ---------- */
+        const links = [...document.querySelectorAll('nav a[href^="#"]:not(.brand)')];
+        const so = new IntersectionObserver(
+          (es) =>
+            es.forEach((e) => {
+              if (e.isIntersecting)
+                links.forEach((a) =>
+                  a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id),
+                );
+            }),
+          { rootMargin: '-40% 0px -55% 0px' },
+        );
+        links.forEach((a) => {
+          const s = document.querySelector(a.getAttribute('href'));
+          if (s) so.observe(s);
+        });
+      })();
+    </script>
+    <script src="changelog.js"></script>
   </body>
 </html>

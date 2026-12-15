@@ -4,6 +4,7 @@
 // Pré-requisitos: pnpm fetch:busytex && pnpm --filter capivatex-web build
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -613,6 +614,80 @@ async function homePage(page) {
     (await page.getByTestId('overleaf-list').locator('li').count()) === 0,
   );
   await page.keyboard.press('Escape');
+
+  // Importar Word: o .docx vira um projeto LaTeX com título, lista e equação.
+  {
+    const { zipSync } = createRequire(join(root, 'packages', 'core', 'package.json'))('fflate');
+    const W =
+      'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"';
+    const run = (t, r = '') => `<w:r>${r ? `<w:rPr>${r}</w:rPr>` : ''}<w:t>${t}</w:t></w:r>`;
+    const body =
+      `<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>${run('Capítulo Word')}</w:p>` +
+      `<w:p>${run('Texto ')}${run('forte', '<w:b/>')}</w:p>` +
+      `<w:p><m:oMath><m:f><m:num><m:r><m:t>a</m:t></m:r></m:num><m:den><m:r><m:t>b</m:t></m:r></m:den></m:f></m:oMath></w:p>`;
+    const enc = (t) => new TextEncoder().encode(t);
+    const docx = zipSync({
+      'word/document.xml': enc(`<w:document ${W}><w:body>${body}</w:body></w:document>`),
+      'word/styles.xml': enc(
+        `<w:styles ${W}><w:style w:styleId="Heading1"><w:name w:val="heading 1"/></w:style></w:styles>`,
+      ),
+    });
+    await page.getByTestId('docx-input').setInputFiles({
+      name: 'meu trabalho.docx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      buffer: Buffer.from(docx),
+    });
+    await page.waitForFunction(() =>
+      /Capítulo Word/.test(document.querySelector('.cm-content')?.textContent ?? ''),
+    );
+    const tex = await page.evaluate(() => document.querySelector('.cm-content')?.textContent ?? '');
+    check(
+      'importar Word cria o projeto com a conversão',
+      /\\section\{Capítulo Word\}/.test(tex) &&
+        /\\textbf\{forte\}/.test(tex) &&
+        /\\\[\\frac\{a\}\{b\}\\\]/.test(tex),
+    );
+    await page.reload();
+  }
+
+  // Foto → LaTeX: texto impresso desenhado num canvas passa pelo OCR local (Tesseract em WASM).
+  {
+    const dataUrl = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      c.width = 1800;
+      c.height = 600;
+      const g = c.getContext('2d');
+      g.fillStyle = '#f4f1e8';
+      g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = '#222';
+      g.font = '90px Arial, sans-serif';
+      g.fillText('A velocidade media e constante', 60, 220);
+      g.fillText('durante todo o experimento', 60, 380);
+      return c.toDataURL('image/png');
+    });
+    await page.getByTestId('photo-input').setInputFiles({
+      name: 'caderno.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(dataUrl.split(',')[1], 'base64'),
+    });
+    await page.waitForFunction(
+      () => /velocidade/i.test(document.querySelector('.cm-content')?.textContent ?? ''),
+      null,
+      { timeout: 180_000 },
+    );
+    const text = await page.evaluate(
+      () => document.querySelector('.cm-content')?.textContent ?? '',
+    );
+    check(
+      'Foto → LaTeX reconhece o texto da imagem',
+      /constante/i.test(text) && /experimento/i.test(text),
+    );
+    check(
+      'Foto → LaTeX guarda a foto original no projeto',
+      (await page.getByText('foto-original.png').count()) > 0,
+    );
+    await page.reload();
+  }
 
   // Clicar num modelo abre o diálogo já com ele escolhido.
   await page.getByTestId('home-search').fill('');

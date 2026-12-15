@@ -44,6 +44,7 @@ jobs:
             .cache
           key: busytex-${{ hashFiles('scripts/fetch-busytex.mjs') }}
       - run: pnpm fetch:busytex
+      - run: pnpm fetch:ocr
       - run: pnpm --filter capivatex-web build
       - run: pnpm --filter capivatex-site build
       # O servidor de contas (Supabase) é simulado: nenhum serviço real é usado.
@@ -81,6 +82,7 @@ jobs:
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm fetch:tectonic
+      - run: pnpm fetch:ocr
       - run: pnpm --filter capivatex-desktop build
       - run: cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
       # Garante que o aplicativo inteiro (Rust + front + sidecar) compila no macOS e no Windows.

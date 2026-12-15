@@ -18,6 +18,8 @@
     "e2e:web": "node scripts/e2e-web.mjs",
     "e2e:collab": "node scripts/e2e-collab.mjs",
     "fetch:busytex": "node scripts/fetch-busytex.mjs",
+    "fetch:ocr": "node scripts/fetch-ocr.mjs",
+    "sync:changelog": "node scripts/sync-changelog.mjs",
     "fetch:tectonic": "node scripts/fetch-tectonic.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

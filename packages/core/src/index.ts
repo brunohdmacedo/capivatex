@@ -15,3 +15,6 @@ export * from './history';
 export * from './review';
 export * from './prose';
 export * from './outline';
+export * from './docx/docx';
+export * from './ocr';
+export * from './vision';

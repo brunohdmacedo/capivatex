@@ -1,4 +1,10 @@
 import {
+  createPhotoActions,
+  INITIAL_PHOTO,
+  type PhotoActions,
+  type PhotoState,
+} from './photoActions';
+import {
   createRemoteActions,
   INITIAL_REMOTE,
   type RemoteActions,
@@ -30,6 +36,7 @@ import {
   type ProjectSummary,
   MemoryKeyValue,
   Vault,
+  docxToProjectZip,
 } from 'capivatex-core';
 import type { Locale } from './i18n';
 import {
@@ -100,6 +107,8 @@ export interface Settings {
   accountKey: string;
   /** Correção ortográfica do navegador: desligada ou o idioma do texto. */
   spellLang: SpellLang;
+  /** Leitura de manuscrito por IA na nuvem (envia as páginas à API). Desligada por padrão. */
+  cloudVision: boolean;
 }
 
 export interface OpenDoc {
@@ -132,7 +141,8 @@ export interface AppState
     HistoryActions,
     ReviewActions,
     CollabActions,
-    RemoteActions {
+    RemoteActions,
+    PhotoActions {
   settings: Settings;
   projects: ProjectSummary[];
   project: ProjectSummary | null;
@@ -160,7 +170,10 @@ export interface AppState
   review: ReviewState;
   collab: CollabState;
   remote: RemoteState;
+  photo: PhotoState;
   platformKind: Platform['kind'];
+  /** Abre um link no navegador do sistema (só http/https). */
+  openExternal: (url: string) => Promise<void>;
   /** Muda quando arquivos abertos são recarregados do disco (Git, Drive): o editor reabre. */
   docsEpoch: number;
 
@@ -170,6 +183,8 @@ export interface AppState
   projectOverview(root: string): Promise<ProjectOverview>;
   createProject(name: string, files?: NewProjectFile[]): Promise<void>;
   importZip(name: string, zip: Uint8Array): Promise<void>;
+  /** Converte um .docx do Word em projeto LaTeX (texto, títulos, listas, tabelas, figuras, equações). */
+  importDocx(name: string, docx: Uint8Array): Promise<void>;
   pickProjectFolder(): Promise<void>;
   openProject(project: ProjectSummary): Promise<void>;
   closeProject(): Promise<void>;
@@ -210,6 +225,7 @@ const DEFAULT_SETTINGS: Settings = {
   accountUrl: '',
   accountKey: '',
   spellLang: 'off',
+  cloudVision: false,
 };
 
 function loadSettings(): Settings {
@@ -308,7 +324,13 @@ export function createAppStore(platform: Platform): AppStore {
       review: INITIAL_REVIEW,
       collab: INITIAL_COLLAB,
       remote: INITIAL_REMOTE,
+      photo: INITIAL_PHOTO,
       platformKind: platform.kind,
+      openExternal: async (url) => {
+        if (!/^https?:\/\//i.test(url)) return;
+        if (platform.openExternal) await platform.openExternal(url);
+        else globalThis.open?.(url, '_blank', 'noopener,noreferrer');
+      },
       docsEpoch: 0,
       ...createFileActions(platform, set, get, fail, serial, writeDirty),
       ...createPackageActions(platform, set, get, fail),
@@ -321,6 +343,7 @@ export function createAppStore(platform: Platform): AppStore {
       ...createReviewActions(platform, set, get, fail),
       ...createCollabActions(platform, set, get, fail),
       ...createRemoteActions(platform, set, get, fail),
+      ...createPhotoActions(platform, set, get, fail),
 
       projectOverview: async (root) => summarizeTree(await platform.fs.listTree(root)),
 
@@ -348,6 +371,18 @@ export function createAppStore(platform: Platform): AppStore {
           if (skipped?.length) {
             const list = skipped.slice(0, 5).join(', ') + (skipped.length > 5 ? ', …' : '');
             fail(new Error(`${skipped.length} item(ns) do ZIP ignorado(s): ${list}`));
+          }
+        } catch (err) {
+          fail(err);
+        }
+      },
+
+      async importDocx(name, docx) {
+        try {
+          const { zip, warnings } = docxToProjectZip(docx);
+          await get().importZip(name, zip);
+          if (warnings.length) {
+            fail(new Error(`Word → LaTeX, revise: ${warnings.slice(0, 4).join(' ')}`));
           }
         } catch (err) {
           fail(err);

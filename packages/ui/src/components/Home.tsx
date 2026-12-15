@@ -5,7 +5,9 @@ import { useEffect, useState } from 'react';
 import { useApp, useT } from '../context';
 import { cn } from '../lib/cn';
 import { AccountsPage } from './AccountsPage';
+import { AboutDialog } from './AboutDialog';
 import { HomeAccount } from './HomeAccount';
+import { HomeBackground } from './HomeBackground';
 import { NewProjectDialog } from './NewProjectDialog';
 import { ProjectPicker } from './ProjectPicker';
 import { RemoteReposDialog } from './RemoteReposDialog';
@@ -13,16 +15,43 @@ import { TemplateGallery } from './TemplateGallery';
 
 type Page = 'home' | 'accounts';
 
+function ExternalLink({
+  href,
+  open,
+  children,
+}: {
+  href: string;
+  open: (url: string) => Promise<void>;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="underline-offset-2 hover:text-primary hover:underline"
+      onClick={(e) => {
+        e.preventDefault();
+        void open(href);
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
 /** Página inicial: projetos e pastas, e a página de contas (login nos serviços). */
 export function Home() {
   const t = useT();
   const kind = useApp((s) => s.platformKind);
   const vault = useApp((s) => s.vault);
   const appUser = useApp((s) => s.app.user);
+  const openExternal = useApp((s) => s.openExternal);
   const [page, setPage] = useState<Page>('home');
   const [query, setQuery] = useState('');
   const [creating, setCreating] = useState(false);
   const [remoteOpen, setRemoteOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [startTemplate, setStartTemplate] = useState<TemplateId>('article');
   const openNew = (id: TemplateId) => {
     setStartTemplate(id);
@@ -39,8 +68,9 @@ export function Home() {
   ];
 
   return (
-    <div className="flex h-full flex-col">
-      <header className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-border bg-panel px-4 py-2 sm:px-8">
+    <div className="dark relative flex h-full flex-col bg-background text-foreground">
+      <HomeBackground />
+      <header className="relative z-10 flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-border bg-panel/70 px-4 py-2 backdrop-blur sm:px-8">
         <div className="flex items-center gap-3">
           <img src={logo} alt="" className="size-9" draggable={false} />
           <div className="leading-tight">
@@ -80,7 +110,7 @@ export function Home() {
         </span>
       </header>
 
-      <main className="min-h-0 flex-1 overflow-auto p-4 sm:p-8">
+      <main className="relative z-10 min-h-0 flex-1 overflow-auto p-4 sm:p-8">
         <div className="mx-auto w-full max-w-6xl animate-fade-in">
           {page === 'home' ? (
             <>
@@ -132,6 +162,41 @@ export function Home() {
           )}
         </div>
       </main>
+      <footer
+        className="relative z-10 flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border bg-panel/70 px-4 py-2 text-center text-xs text-muted-foreground backdrop-blur"
+        data-testid="home-credits"
+      >
+        <span>
+          © {new Date().getFullYear()}{' '}
+          <ExternalLink href="https://capivatech.github.io/" open={openExternal}>
+            Capivatech
+          </ExternalLink>{' '}
+          por{' '}
+          <ExternalLink href="https://brunohdmacedo.tech/" open={openExternal}>
+            Bruno H. D. Macedo
+          </ExternalLink>
+        </span>
+        <span aria-hidden="true">·</span>
+        <ExternalLink href="https://brunohdmacedo.tech/capivatex" open={openExternal}>
+          Site do CapivaTeX
+        </ExternalLink>
+        <span aria-hidden="true">·</span>
+        <ExternalLink href="https://github.com/brunohdmacedo/capivatex" open={openExternal}>
+          GitHub
+        </ExternalLink>
+        <span aria-hidden="true">·</span>
+        <button
+          type="button"
+          onClick={() => setAboutOpen(true)}
+          data-testid="open-about"
+          className="underline-offset-2 hover:text-primary hover:underline"
+        >
+          Sobre e novidades
+        </button>
+        <span aria-hidden="true">·</span>
+        <span>AGPL-3.0 · sem telemetria</span>
+      </footer>
+      <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </div>
   );
 }

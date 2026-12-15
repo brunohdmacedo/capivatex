@@ -41,6 +41,10 @@ O **CapivaTeX** é um editor de documentos LaTeX com a comodidade do Overleaf (e
 - **Pacotes:** gerenciador de pacotes (MiKTeX/TeX Live) e oferta de instalar o pacote que falta.
 - **Histórico de versões** com diff linha a linha e restauração; **comentários e sugestões**; **ortografia** pt-BR/en-US.
 - **Colaboração em tempo real** ponto a ponto (Yjs + WebRTC), com cursores dos colegas.
+- **Importar Word (.docx):** converte títulos, formatação, listas, tabelas, figuras, links, notas de rodapé e equações em um projeto LaTeX, igual no Windows, macOS e web. A conversão é um ponto de partida: revise o resultado.
+- **Foto → LaTeX (OCR local):** lê uma foto de caderno ou página impressa com o Tesseract em WebAssembly e cria um rascunho LaTeX para revisar. A imagem não sai do aparelho. Aceita imagens e PDF. Funciona com texto impresso; **manuscrito e equações à mão não são lidos de forma útil** (testado com um caderno de física real).
+- **Sobre e novidades:** o rodapé da página inicial abre a janela com o autor e o histórico de atualizações. A mesma lista aparece em `docs/novidades.html`; a fonte única é `docs/changelog.json` (depois de editar, rode `pnpm sync:changelog`).
+- **Leitura de manuscrito por IA (opcional, desligada por padrão):** marque a caixa ao lado de _Foto → LaTeX_ e informe a **sua** chave da API da Anthropic. Aí as páginas **são enviadas** à API para transcrição; a chave fica só na memória e some ao fechar o app. Sem a opção, nada sai do aparelho.
 - **Sincronização:** Git (isomorphic-git), Google Drive, exportação ZIP/PDF, Overleaf (ZIP e Git).
 - **Contas** com cofre criptografado (Google Drive, GitHub, OneDrive\*, Overleaf) e **página inicial** com projetos, modelos e busca.
 - **Português e inglês**, temas claro/escuro.
@@ -66,6 +70,7 @@ git clone https://github.com/brunohdmacedo/capivatex.git
 cd capivatex
 pnpm install
 pnpm fetch:tectonic   # baixa o Tectonic (sidecar)
+pnpm fetch:ocr        # dados do OCR (Foto → LaTeX), ~18 MB
 pnpm dev              # abre o app desktop
 ```
 

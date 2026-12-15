@@ -1,14 +1,17 @@
-import { FileArchive, FileText, FolderOpen, GitBranch, Plus } from 'lucide-react';
+import { Camera, FileArchive, FileText, FolderOpen, GitBranch, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ProjectSummary } from 'capivatex-core';
 import { useApp, useT } from '../context';
 import type { ProjectOverview } from '../lib/overview';
 import { searchProjects } from '../lib/search';
+import { getVisionKey, setVisionKey } from '../lib/visionKey';
 import { Button } from './ui/button';
 
 /** Nome de projeto a partir do arquivo: "meu artigo (1).zip" → "meu artigo 1". */
 export function projectNameFromZip(fileName: string): string {
-  const base = fileName.replace(/\.zip$/i, '').replace(/[^\p{L}\p{N} _.-]+/gu, ' ');
+  const base = fileName
+    .replace(/\.(zip|docx|png|jpe?g|webp|pdf)$/i, '')
+    .replace(/[^\p{L}\p{N} _.-]+/gu, ' ');
   return (
     base
       .replace(/\s+/g, ' ')
@@ -103,9 +106,17 @@ export function ProjectPicker({
   const projects = useApp((s) => s.projects);
   const loadProjects = useApp((s) => s.loadProjects);
   const importZip = useApp((s) => s.importZip);
+  const importDocx = useApp((s) => s.importDocx);
+  const importPhoto = useApp((s) => s.importPhoto);
+  const photo = useApp((s) => s.photo);
+  const cloudVision = useApp((s) => s.settings.cloudVision);
+  const updateSettings = useApp((s) => s.updateSettings);
+  const [visionKey, setVisionKeyState] = useState(getVisionKey());
   const openProject = useApp((s) => s.openProject);
   const pickFolder = useApp((s) => s.pickProjectFolder);
   const zipInput = useRef<HTMLInputElement>(null);
+  const docxInput = useRef<HTMLInputElement>(null);
+  const photoInput = useRef<HTMLInputElement>(null);
   const shown = searchProjects(query, projects);
 
   useEffect(() => {
@@ -117,11 +128,25 @@ export function ProjectPicker({
     await importZip(projectNameFromZip(file.name), new Uint8Array(await file.arrayBuffer()));
   };
 
+  const onDocx = async (file: File | undefined) => {
+    if (!file) return;
+    await importDocx(projectNameFromZip(file.name), new Uint8Array(await file.arrayBuffer()));
+  };
+
+  const onPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    await importPhoto(
+      projectNameFromZip(file.name),
+      new Uint8Array(await file.arrayBuffer()),
+      file.type,
+    );
+  };
+
   return (
     <div data-testid="projects-page">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-medium">{t('projects')}</h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <input
             ref={zipInput}
             type="file"
@@ -133,6 +158,76 @@ export function ProjectPicker({
               e.target.value = '';
             }}
           />
+          <input
+            ref={docxInput}
+            type="file"
+            accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            hidden
+            data-testid="docx-input"
+            onChange={(e) => {
+              void onDocx(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+          <input
+            ref={photoInput}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,application/pdf"
+            hidden
+            data-testid="photo-input"
+            onChange={(e) => {
+              void onPhoto(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+          <Button
+            variant="outline"
+            disabled={photo.busy}
+            onClick={() => photoInput.current?.click()}
+            title={t('importPhotoHint')}
+            data-testid="import-photo"
+          >
+            <Camera />{' '}
+            {photo.busy
+              ? `${t('photoReading')} ${Math.round(photo.progress * 100)}%`
+              : t('importPhoto')}
+          </Button>
+          <div className="flex w-full flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <label className="inline-flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={cloudVision}
+                data-testid="cloud-vision"
+                onChange={(e) => updateSettings({ cloudVision: e.target.checked })}
+              />
+              {t('cloudVision')}
+            </label>
+            {cloudVision && (
+              <>
+                <input
+                  type="password"
+                  autoComplete="off"
+                  value={visionKey}
+                  placeholder={t('cloudVisionKey')}
+                  data-testid="cloud-vision-key"
+                  className="h-7 w-56 rounded border bg-background px-2 text-foreground"
+                  onChange={(e) => {
+                    setVisionKeyState(e.target.value);
+                    setVisionKey(e.target.value);
+                  }}
+                />
+                <span>{t('cloudVisionWarn')}</span>
+              </>
+            )}
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => docxInput.current?.click()}
+            title={t('importDocxHint')}
+            data-testid="import-docx"
+          >
+            <FileText /> {t('importDocx')}
+          </Button>
           <Button
             variant="outline"
             onClick={() => zipInput.current?.click()}

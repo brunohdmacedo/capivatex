@@ -3,7 +3,7 @@
 // do WebView2 e dirige a interface com Playwright via CDP.
 // Pré-requisito: pnpm --filter capivatex-desktop tauri build --debug --no-bundle
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { strToU8, zipSync } from 'fflate';
@@ -184,6 +184,65 @@ async function phase2(page) {
     check('gerenciador de pacotes', false, 'sem MiKTeX/TeX Live', true);
   }
   await page.keyboard.press('Escape');
+
+  // Importar Word (.docx): o conversor roda no app e o projeto é gravado em disco pelo Rust.
+  await backToProjects(page);
+  {
+    const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+    const docx = zipSync({
+      'word/document.xml': strToU8(
+        `<w:document ${W}><w:body><w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Do Word</w:t></w:r></w:p><w:p><w:r><w:t>Texto convertido.</w:t></w:r></w:p></w:body></w:document>`,
+      ),
+      'word/styles.xml': strToU8(
+        `<w:styles ${W}><w:style w:styleId="Heading1"><w:name w:val="heading 1"/></w:style></w:styles>`,
+      ),
+    });
+    await page.getByTestId('docx-input').setInputFiles({
+      name: 'Trabalho Word.docx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      buffer: Buffer.from(docx),
+    });
+    await page.getByTestId('code-editor').waitFor();
+    const tex = join(projectsDir, 'Trabalho Word', 'main.tex');
+    check(
+      'importar Word grava o projeto LaTeX em disco',
+      existsSync(tex) && /\\section\{Do Word\}/.test(readFileSync(tex, 'utf8')),
+    );
+  }
+
+  // Foto → LaTeX: OCR local (Tesseract em WASM dentro do WebView).
+  await backToProjects(page);
+  {
+    const dataUrl = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      c.width = 1800;
+      c.height = 600;
+      const g = c.getContext('2d');
+      g.fillStyle = '#f4f1e8';
+      g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = '#222';
+      g.font = '90px Arial, sans-serif';
+      g.fillText('A velocidade media e constante', 60, 220);
+      g.fillText('durante todo o experimento', 60, 380);
+      return c.toDataURL('image/png');
+    });
+    await page.getByTestId('photo-input').setInputFiles({
+      name: 'Caderno Foto.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(dataUrl.split(',')[1], 'base64'),
+    });
+    await page.getByTestId('code-editor').waitFor({ timeout: 180_000 });
+    const dir = join(projectsDir, 'Caderno Foto');
+    const tex = existsSync(join(dir, 'main.tex'))
+      ? readFileSync(join(dir, 'main.tex'), 'utf8')
+      : '';
+    check(
+      'Foto → LaTeX reconhece o texto e guarda a foto no disco',
+      /velocidade/i.test(tex) &&
+        /experimento/i.test(tex) &&
+        existsSync(join(dir, 'foto-original.png')),
+    );
+  }
 
   // Importar ZIP (estilo Overleaf: tudo dentro de uma pasta)
   await backToProjects(page);

@@ -190,6 +190,18 @@ const dict = {
     template: 'Modelo',
     importZip: 'Importar ZIP',
     importZipHint: 'Cria um projeto a partir de um .zip (ex.: baixado do Overleaf)',
+    importDocx: 'Importar Word',
+    importPhoto: 'Foto → LaTeX',
+    importPhotoHint:
+      'Lê uma foto de caderno ou página impressa (OCR local, a imagem não sai do aparelho) e cria um rascunho LaTeX para revisar',
+    photoReading: 'Lendo foto…',
+    cloudVision: 'Ler manuscrito com IA na nuvem (opcional)',
+    cloudVisionWarn:
+      'Atenção: as páginas são ENVIADAS à API da Anthropic com a sua chave. Desligado por padrão; a chave fica só na memória e some ao fechar.',
+    cloudVisionKey: 'Chave da API (sk-ant-…)',
+    cloudVisionNoKey: 'Informe a chave da API para usar a leitura por IA.',
+    importDocxHint:
+      'Converte um .docx do Word em projeto LaTeX (texto, títulos, listas, tabelas, figuras e equações)',
     newFileName: 'nome-do-arquivo.tex',
     newFolderName: 'nome-da-pasta',
     rename: 'Renomear',
@@ -485,6 +497,18 @@ const dict = {
     template: 'Template',
     importZip: 'Import ZIP',
     importZipHint: 'Creates a project from a .zip (e.g. downloaded from Overleaf)',
+    importDocx: 'Import Word',
+    importPhoto: 'Photo → LaTeX',
+    importPhotoHint:
+      'Reads a notebook photo or printed page (local OCR, the image never leaves your device) and creates a LaTeX draft to review',
+    photoReading: 'Reading photo…',
+    cloudVision: 'Read handwriting with cloud AI (optional)',
+    cloudVisionWarn:
+      'Note: pages are SENT to the Anthropic API with your key. Off by default; the key stays in memory only and is gone when you close the app.',
+    cloudVisionKey: 'API key (sk-ant-…)',
+    cloudVisionNoKey: 'Enter the API key to use AI reading.',
+    importDocxHint:
+      'Converts a Word .docx into a LaTeX project (text, headings, lists, tables, figures and equations)',
     newFileName: 'file-name.tex',
     newFolderName: 'folder-name',
     rename: 'Rename',
