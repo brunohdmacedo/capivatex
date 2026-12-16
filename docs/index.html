@@ -474,6 +474,53 @@
       li {
         margin: 0.28rem 0;
       }
+      .mac-warn {
+        margin: 1.4rem 0 0;
+        padding: 1.1rem 1.3rem;
+        border: 2px solid var(--b);
+        border-radius: 14px;
+        background: rgba(251, 191, 36, 0.09);
+        box-shadow: 0 0 28px rgba(251, 191, 36, 0.12);
+      }
+      .mac-warn h3 {
+        margin: 0 0 0.5rem;
+        color: var(--b);
+      }
+      .mac-warn p,
+      .mac-warn ol {
+        margin: 0.4rem 0;
+      }
+      .mac-warn .cmd {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        align-items: center;
+        margin: 0.6rem 0;
+      }
+      .mac-warn .cmd code {
+        flex: 1 1 280px;
+        padding: 0.6rem 0.8rem;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: rgba(0, 0, 0, 0.35);
+        font-size: 0.95rem;
+        overflow-wrap: anywhere;
+      }
+      .mac-warn .cmd button {
+        min-height: 42px;
+        padding: 0 1rem;
+        border-radius: 10px;
+        border: 1px solid var(--b);
+        background: transparent;
+        color: var(--b);
+        font: inherit;
+        cursor: pointer;
+      }
+      .mac-warn .cmd button:hover,
+      .mac-warn .cmd button:focus-visible {
+        background: var(--b);
+        color: #1a1200;
+      }
       .note {
         border-left: 3px solid var(--b);
         background: rgba(251, 191, 36, 0.06);
@@ -1475,11 +1522,7 @@
               data-match="(x64|x86_64).*\.dmg$"
               ><strong>Intel (.dmg)</strong><small>última versão</small></a
             >
-            <p class="note">
-              <strong>“CapivaTeX está danificado”?</strong> Não está: o app ainda não tem assinatura
-              da Apple. Arraste-o para Aplicativos e rode no Terminal:
-              <code>xattr -cr /Applications/CapivaTeX.app</code>
-            </p>
+            <p class="note"><strong>Importante:</strong> leia o aviso abaixo antes de abrir.</p>
           </div>
           <div class="card os" data-os="linux">
             <h3>Linux</h3>
@@ -1500,6 +1543,34 @@
             >
           </div>
         </div>
+        <aside class="mac-warn" id="macos-aviso" role="note" aria-labelledby="macos-aviso-t">
+          <h3 id="macos-aviso-t">⚠ Importante para quem usa Mac</h3>
+          <p>
+            Ao abrir o CapivaTeX pela primeira vez, o macOS pode dizer que o app
+            <strong>“está danificado e não pode ser aberto”</strong>.
+            <strong>Ele não está danificado</strong>: o aviso aparece porque o programa ainda não
+            tem a assinatura paga da Apple. Sem este passo, o app <strong>não abre</strong>.
+          </p>
+          <ol>
+            <li>
+              Abra o <code>.dmg</code> e arraste o CapivaTeX para a pasta
+              <strong>Aplicativos</strong>.
+            </li>
+            <li>
+              Abra o <strong>Terminal</strong> (Launchpad → Outros → Terminal) e cole o comando:
+            </li>
+          </ol>
+          <div class="cmd">
+            <code id="macos-cmd">xattr -cr /Applications/CapivaTeX.app</code>
+            <button type="button" data-copy="#macos-cmd">Copiar</button>
+          </div>
+          <ol start="3">
+            <li>
+              Aperte Enter e abra o CapivaTeX normalmente. Só é preciso fazer isso uma vez por
+              instalação.
+            </li>
+          </ol>
+        </aside>
         <p class="note"><strong data-current-version>Versão ativa: …</strong></p>
         <p class="note" data-dl-status role="status">Procurando a última versão…</p>
         <p>
@@ -1511,8 +1582,8 @@
         </p>
         <p class="sub">
           Os instaladores ainda não são assinados: o Windows pode mostrar o aviso do SmartScreen
-          (Mais informações → Executar assim mesmo) e o macOS pede para liberar em Ajustes do
-          Sistema → Privacidade e Segurança.
+          (Mais informações → Executar assim mesmo) e o macOS pode dizer que o app “está danificado”
+          (leia o <a href="#macos-aviso">aviso importante para Mac</a>).
         </p>
       </section>
 
@@ -1532,10 +1603,13 @@
             </p>
           </div>
           <div class="card">
-            <h3>macOS <span class="tag">compilar</span></h3>
+            <h3>macOS <span class="tag">instalador</span></h3>
             <p>
-              Ainda não há <code>.dmg</code> pronto. Compile no seu Mac (Xcode Command Line Tools,
-              Rust, Node) com <code>pnpm tauri build</code>. Passo a passo no guia técnico.
+              Baixe o <code>.dmg</code> na seção <a href="#baixar">Baixar</a>. Se o Mac disser que o
+              app “está danificado”, rode <code>xattr -cr /Applications/CapivaTeX.app</code> (<a
+                href="#macos-aviso"
+                >veja o passo a passo</a
+              >).
             </p>
           </div>
           <div class="card">
