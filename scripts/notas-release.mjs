@@ -23,7 +23,7 @@ console.log(`${mudou}
 
 **Windows:** baixe \`CapivaTeX_${v}_x64-setup.exe\` (instalador) ou o \`.msi\`. Como o programa ainda não tem assinatura digital, o SmartScreen pode avisar: *Mais informações → Executar assim mesmo*.
 
-**macOS:** baixe o \`.dmg\` do seu Mac (\`aarch64\` = Apple Silicon M1 a M5; \`x64\` = Intel), arraste o CapivaTeX para Aplicativos e, na primeira vez, abra com o botão direito → Abrir (sem assinatura da Apple ainda).
+**macOS:** baixe o \`.dmg\` do seu Mac (\`aarch64\` = Apple Silicon M1 a M5; \`x64\` = Intel) e arraste o CapivaTeX para Aplicativos. Como o programa ainda não tem assinatura da Apple, o macOS pode dizer que ele *está danificado*: não está. Rode no Terminal \`xattr -cr /Applications/CapivaTeX.app\` e abra de novo.
 
 **Linux:** baixe o \`.AppImage\` (\`chmod +x\` e execute) ou o \`.deb\` (\`sudo apt install ./arquivo.deb\`).
 

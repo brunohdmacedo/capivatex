@@ -225,7 +225,7 @@ O botão **GitHub / Overleaf** (ao lado de "Novo projeto") baixa projetos para o
 - **Aplicativo:** o workflow `release.yml` gera o `.dmg` para Apple Silicon e Intel (precisa de runner macOS: o GitHub Actions fornece, esta máquina Windows não). Requer macOS 11 ou mais novo.
 - **TeX do sistema:** aplicativos abertos pelo Finder não herdam o PATH do terminal; por isso o app acrescenta `/Library/TeX/texbin` (MacTeX/BasicTeX), `/opt/homebrew/bin` e `/usr/local/bin` ao PATH ao iniciar. O Tectonic embarcado funciona sem instalar nada.
 - **Atalhos:** o editor usa ⌘ no lugar de Ctrl (⌘S salvar, ⌘Enter compilar, ⌘B negrito…); os rótulos mudam sozinhos.
-- **Sem assinatura/notarização:** enquanto você não cadastrar os segredos da Apple (veja `release.yml`), o macOS bloqueia o app baixado ("desenvolvedor não identificado"). Para abrir mesmo assim: clique com o botão direito no app > Abrir, ou `xattr -dr com.apple.quarantine /Applications/CapivaTeX.app`.
+- **Sem assinatura/notarização:** enquanto você não cadastrar os segredos da Apple (veja `release.yml`), o macOS bloqueia o app baixado ("desenvolvedor não identificado" ou, em Mac com chip Apple, "está danificado"). Para abrir mesmo assim: `xattr -cr /Applications/CapivaTeX.app` e abra de novo. Só uma conta Apple Developer (paga) com notarização elimina o aviso.
 - **Não testado:** não há Mac disponível aqui. A lógica do PATH tem teste unitário, mas o build, o `.dmg` e a execução no macOS nunca foram rodados.
 
 ## Histórico, revisão, ortografia e edição
