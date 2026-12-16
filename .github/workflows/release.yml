@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       versao:
-        description: 'Versão a publicar (ex.: 1.5.0). Precisa ter uma seção v1.5 em docs/changelog.json.'
+        description: 'Versão a publicar (ex.: 1.6.0). O changelog (site e app) ganha a entrada v1.6.0 sozinho.'
         required: true
         type: string
       rascunho:
@@ -44,10 +44,14 @@ jobs:
         run: |
           git init -q --object-format=sha256 .
           git remote add origin "https://github.com/${{ github.repository }}.git"
+          # Histórico e tags completos: o changelog é montado com os commits desde o release anterior.
           git -c protocol.version=2 fetch -q origin "${{ github.sha }}"
+          git fetch -q --tags origin
           git checkout -q FETCH_HEAD
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 24 }
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
       - name: Conferir a versão, atualizar os arquivos e criar a tag
         id: v
         env:
@@ -61,7 +65,12 @@ jobs:
             if ! git diff --quiet; then
               echo "::error::A tag v$V aponta para arquivos em outra versão. Rode 'node scripts/versao.mjs $V', faça commit e crie a tag de novo, ou use Run workflow."; exit 1
             fi
-          else
+          fi
+          # O changelog (site e app) passa a ter a mesma versão do Release do GitHub.
+          node scripts/changelog-release.mjs "$V"
+          pnpm sync:changelog
+          pnpm exec prettier --write docs/changelog.json packages/ui/src/data/changelog.ts > /dev/null
+          if [ "$GITHUB_EVENT_NAME" != "push" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
             git remote set-url origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"

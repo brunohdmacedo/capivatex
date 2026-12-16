@@ -248,14 +248,24 @@
     </footer>
     <script src="changelog.js"></script>
     <script>
-      fetch('changelog.json')
-        .then((r) => r.json())
-        .then((d) => {
-          const e = d.entries[0];
-          document.querySelector('[data-current-version]').textContent =
-            'Versão ativa: ' + e.version + ' · ' + e.date;
+      // Versão ativa: a do último Release do GitHub; sem rede, a mais recente deste histórico.
+      const label = document.querySelector('[data-current-version]');
+      const fromChangelog = () =>
+        fetch('changelog.json')
+          .then((r) => r.json())
+          .then((d) => {
+            const e = d.entries[0];
+            label.textContent = 'Versão ativa: ' + e.version + ' · ' + e.date;
+          });
+      fetch('https://api.github.com/repos/brunohdmacedo/capivatex/releases/latest', {
+        headers: { Accept: 'application/vnd.github+json' },
+      })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((rel) => {
+          label.textContent =
+            'Versão ativa: ' + rel.tag_name + ' · ' + rel.published_at.slice(0, 10);
         })
-        .catch(() => {});
+        .catch(() => fromChangelog().catch(() => {}));
     </script>
     <script>
       document.getElementById('ano').textContent = new Date().getFullYear();

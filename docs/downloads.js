@@ -19,7 +19,7 @@
           : '';
   root.querySelector(`[data-os="${os}"]`)?.classList.add('rec');
 
-  // Versão ativa (a mais recente do histórico de novidades).
+  // Versão ativa: a do último Release do GitHub; sem rede, a mais recente das novidades.
   const current = root.querySelector('[data-current-version]');
   fetch('changelog.json', { cache: 'no-cache' })
     .then((r) => r.json())
@@ -40,6 +40,10 @@
       return r.json();
     })
     .then((rel) => {
+      if (current && rel.tag_name) {
+        const day = new Date(rel.published_at).toISOString().slice(0, 10);
+        current.textContent = `Versão ativa: ${rel.tag_name} · ${day}`;
+      }
       const assets = Array.isArray(rel.assets) ? rel.assets : [];
       let found = 0;
       root.querySelectorAll('[data-match]').forEach((a) => {
