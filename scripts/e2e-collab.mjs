@@ -10,7 +10,7 @@ import { chromium } from 'playwright';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const WEB = 4174;
 const SIGNAL = 4444;
-const BASE = `http://localhost:${WEB}/`;
+const BASE = `http://127.0.0.1:${WEB}/`;
 const require = createRequire(join(root, 'packages', 'ui', 'package.json'));
 const signalingScript = join(dirname(require.resolve('y-webrtc')), '..', 'bin', 'server.js');
 
@@ -20,26 +20,37 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
 };
 
-const web = spawn(`pnpm --filter capivatex-web exec vite preview --port ${WEB} --strictPort`, {
-  cwd: root,
-  shell: true,
-  stdio: 'ignore',
-});
+let webOutput = '';
+const web = spawn(
+  `pnpm --filter capivatex-web exec vite preview --port ${WEB} --strictPort --host 127.0.0.1`,
+  { cwd: root, shell: true, stdio: ['ignore', 'pipe', 'pipe'] },
+);
+for (const stream of [web.stdout, web.stderr]) {
+  stream.on('data', (chunk) => {
+    webOutput = (webOutput + chunk).slice(-4000);
+  });
+}
 const signaling = spawn(process.execPath, [signalingScript], {
   env: { ...process.env, PORT: String(SIGNAL), HOST: '127.0.0.1' },
   stdio: 'ignore',
 });
 
 async function waitUp(url) {
+  let last = 'sem resposta';
   for (let i = 0; i < 120; i++) {
     try {
-      if ((await fetch(url)).ok) return;
-    } catch {
-      /* ainda subindo */
+      const res = await fetch(url);
+      if (res.status < 500) return;
+      last = `HTTP ${res.status}`;
+    } catch (err) {
+      last =
+        err instanceof Error ? `${err.message} (${err.cause?.code ?? 'sem código'})` : String(err);
     }
     await new Promise((r) => setTimeout(r, 500));
   }
-  throw new Error(`servidor não respondeu: ${url}`);
+  throw new Error(
+    `servidor não respondeu: ${url} — ${last}\n--- saída do vite preview ---\n${webOutput}`,
+  );
 }
 
 // Texto do editor sem os rótulos dos cursores remotos (que são parte da tela, não do documento).
@@ -95,7 +106,7 @@ try {
     (await host.getByTestId('collab-invite').count()) === 0,
   );
 
-  await host.getByTestId('collab-signaling').fill(`ws://localhost:${SIGNAL}`);
+  await host.getByTestId('collab-signaling').fill(`ws://127.0.0.1:${SIGNAL}`);
   await host.getByTestId('collab-host').click();
   const invite = await host.getByTestId('collab-invite').inputValue();
   check('anfitrião recebe um convite', invite.startsWith('capivatex1.'));
