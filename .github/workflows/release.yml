@@ -129,15 +129,38 @@ jobs:
             digestAlgorithm = 'sha256'
             timestampUrl = 'http://timestamp.digicert.com'
           } } } | ConvertTo-Json -Depth 5 | Set-Content apps/desktop/src-tauri/tauri.windows.conf.json
+      - name: Conferir certificado da Apple (macOS)
+        id: apple
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          # Só assina/notariza se o .p12 dos secrets for válido; se estiver vazio ou
+          # inválido, gera o app sem assinatura em vez de derrubar a build inteira.
+          ok=false
+          if [ -n "$APPLE_CERTIFICATE" ]; then
+            p12="$RUNNER_TEMP/apple.p12"; kc="$RUNNER_TEMP/check.keychain-db"
+            if printf '%s' "$APPLE_CERTIFICATE" | base64 --decode > "$p12" 2>/dev/null \
+              && security create-keychain -p tmp "$kc" \
+              && security import "$p12" -k "$kc" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign >/dev/null 2>&1; then
+              ok=true
+            else
+              echo "::warning::Secret APPLE_CERTIFICATE inválido (precisa ser .p12 em base64 + senha correta). Build sem assinatura."
+            fi
+            rm -f "$p12"; security delete-keychain "$kc" 2>/dev/null || true
+          fi
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_CERTIFICATE: ${{ steps.apple.outputs.ok == 'true' && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ steps.apple.outputs.ok == 'true' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          APPLE_SIGNING_IDENTITY: ${{ steps.apple.outputs.ok == 'true' && secrets.APPLE_SIGNING_IDENTITY || '' }}
+          APPLE_ID: ${{ steps.apple.outputs.ok == 'true' && secrets.APPLE_ID || '' }}
+          APPLE_PASSWORD: ${{ steps.apple.outputs.ok == 'true' && secrets.APPLE_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ steps.apple.outputs.ok == 'true' && secrets.APPLE_TEAM_ID || '' }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
