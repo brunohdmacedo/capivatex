@@ -2,6 +2,23 @@
   "project": "CapivaTeX",
   "entries": [
     {
+      "version": "v1.6",
+      "date": "2026-12-16",
+      "title": "Sugestões estilo Overleaf, motores LaTeX e sincronização com o Overleaf",
+      "scope": ["app", "site"],
+      "items": [
+        "App: sugestões ao digitar, como no Overleaf — chaves do .bib em \\cite, rótulos em \\ref e \\eqref, imagens em \\includegraphics, arquivos em \\input e \\include, pacotes em \\usepackage.",
+        "App: comandos de matemática (\\frac, \\sum, \\int, matrizes, letras gregas) só aparecem dentro de fórmulas; blocos prontos de figura, tabela, equação, lista, teorema e seções.",
+        "App: seus próprios \\newcommand também entram nas sugestões; o índice do projeto se atualiza sozinho.",
+        "App (desktop): pdfLaTeX e XeLaTeX funcionam mesmo sem TeX instalado, usando o Tectonic embarcado.",
+        "App (desktop): botão \"Instalar LuaLaTeX\" baixa o TinyTeX do GitHub (com conferência de SHA-256) e ativa pdfLaTeX, XeLaTeX e LuaLaTeX nativos.",
+        "App: projetos do Overleaf (integração Git, plano pago) sincronizam sozinhos a cada 20 segundos, com indicador na barra do editor.",
+        "macOS: sem certificado da Apple, o app é assinado em modo ad-hoc; o aviso passa de \"danificado\" para \"desenvolvedor não identificado\".",
+        "Releases: fluxo \"Release (instaladores)\" com versão automática, notas geradas desta página e correções no CI.",
+        "Site: as atualizações agora abrem e fecham (a mais recente vem aberta) e há botões para expandir ou recolher tudo."
+      ]
+    },
+    {
       "version": "v1.5",
       "date": "2026-12-15",
       "title": "Downloads dos aplicativos",

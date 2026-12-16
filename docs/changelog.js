@@ -7,9 +7,12 @@
     if (text !== undefined) n.textContent = text;
     return n;
   };
-  const card = (e) => {
+  const card = (e, open) => {
     const art = el('article', 'reveal in');
     art.dataset.scope = e.scope.join(' ');
+    const box = el('details');
+    box.open = open;
+    const head = el('summary');
     const h = el('h3');
     h.append(el('span', 'tag', e.version), document.createTextNode(e.title));
     const t = el('time', null, e.date);
@@ -19,7 +22,9 @@
     for (const s of e.scope) sc.append(el('span', 'chip', SCOPE[s] ?? s));
     const ul = el('ul');
     for (const i of e.items) ul.append(el('li', null, i));
-    art.append(h, sc, ul);
+    head.append(h, sc);
+    box.append(head, ul);
+    art.append(box);
     return art;
   };
   const mount = async (root) => {
@@ -36,8 +41,23 @@
           .filter((e) => !q || JSON.stringify(e).toLowerCase().includes(q.toLowerCase()))
           .slice(0, limit);
         if (!f.length) list.append(el('p', 'sub', 'Nenhuma atualização encontrada.'));
-        for (const e of f) list.append(card(e));
+        // A mais recente vem aberta; as outras abrem com um clique.
+        f.forEach((e, i) => list.append(card(e, i === 0)));
       };
+      const setAll = (open) =>
+        list.querySelectorAll('details').forEach((d) => {
+          d.open = open;
+        });
+      const toggles = el('div', 'toggles');
+      for (const [label, open] of [
+        ['Expandir tudo', true],
+        ['Recolher tudo', false],
+      ]) {
+        const b = el('button', null, label);
+        b.type = 'button';
+        b.addEventListener('click', () => setAll(open));
+        toggles.append(b);
+      }
       if (root.dataset.controls !== undefined) {
         const bar = el('div', 'bar');
         const q = el('input');
@@ -59,8 +79,9 @@
         q.addEventListener('input', go);
         sel.addEventListener('change', go);
         bar.append(q, sel);
+        bar.append(toggles);
         root.replaceChildren(bar, list);
-      } else root.replaceChildren(list);
+      } else root.replaceChildren(toggles, list);
       render('', '');
     } catch {
       root.replaceChildren(

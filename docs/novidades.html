@@ -141,6 +141,57 @@
       .log ul {
         margin: 0.4rem 0 0;
       }
+
+      .log summary {
+        cursor: pointer;
+        list-style: none;
+        position: relative;
+        padding-right: 1.8rem;
+      }
+      .log summary::-webkit-details-marker {
+        display: none;
+      }
+      .log summary::after {
+        content: '+';
+        position: absolute;
+        right: 0;
+        top: 0;
+        font:
+          700 1.2rem/1 Consolas,
+          monospace;
+        color: var(--a);
+      }
+      .log details[open] > summary::after {
+        content: '\2212';
+      }
+      .log summary:focus-visible {
+        outline: 2px solid var(--a);
+        outline-offset: 4px;
+        border-radius: 6px;
+      }
+      .toggles {
+        display: flex;
+        gap: 0.5rem;
+        margin: 0.8rem 0 0;
+      }
+      .bar .toggles {
+        margin: 0;
+      }
+      .toggles button {
+        min-height: 38px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--glass);
+        color: var(--fg);
+        padding: 0 0.9rem;
+        font: inherit;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      .toggles button:hover {
+        border-color: var(--a);
+        color: var(--a);
+      }
       .tag,
       .chip {
         display: inline-block;
