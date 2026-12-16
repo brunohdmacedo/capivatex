@@ -9,7 +9,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: 'v1.6',
+    version: 'v1.6.0',
     date: '2026-12-16',
     title: 'Sugestões estilo Overleaf, motores LaTeX e sincronização com o Overleaf',
     scope: ['app', 'site'],
