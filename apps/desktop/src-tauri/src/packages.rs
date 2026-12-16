@@ -25,10 +25,10 @@ pub struct PackageInfo {
 }
 
 fn manager() -> (ManagerKind, Option<PathBuf>) {
-    if let Ok(p) = which::which("miktex") {
+    if let Some(p) = crate::tinytex::which("miktex") {
         return (ManagerKind::Miktex, Some(p));
     }
-    if let Ok(p) = which::which("tlmgr") {
+    if let Some(p) = crate::tinytex::which("tlmgr") {
         return (ManagerKind::Texlive, Some(p));
     }
     (ManagerKind::None, None)

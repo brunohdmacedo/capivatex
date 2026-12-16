@@ -259,7 +259,7 @@ async fn run_manual_pipeline(
     let outdir = root.join(outdir_rel);
     let (mut code, mut captured) = run_step(app, root, &first, deadline).await?;
     if let Some(tool) = bibliography_tool(&outdir, stem) {
-        if let Ok(tool_path) = which::which(tool) {
+        if let Some(tool_path) = crate::tinytex::which(tool) {
             // Roda na raiz para achar os .bib; aponta para o auxiliar no diretório de saída.
             let step = Step {
                 program: tool_path,

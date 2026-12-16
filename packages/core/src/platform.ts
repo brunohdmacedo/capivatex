@@ -59,6 +59,22 @@ export interface PackageBackend {
   findForFile(file: string): Promise<string | null>;
 }
 
+export interface TexInstallStatus {
+  supported: boolean;
+  installed: boolean;
+  /** Tamanho aproximado do download, em MB. */
+  sizeMb: number;
+}
+
+export type TexInstallProgress = { stage: string; percent: number | null };
+
+/** Instala por conta própria um TeX Live enxuto (TinyTeX), com pdfLaTeX, XeLaTeX e LuaLaTeX. */
+export interface TexInstaller {
+  status(): Promise<TexInstallStatus>;
+  install(onProgress?: (p: TexInstallProgress) => void): Promise<void>;
+  remove(): Promise<void>;
+}
+
 /** Abre o navegador para o usuário autorizar e devolve a query do redirecionamento. */
 export interface OAuthLauncher {
   /** Prepara o recebimento do redirecionamento; devolve o `redirect_uri` a usar. */
@@ -104,6 +120,7 @@ export interface Platform {
   fs: ProjectFs;
   compiler: CompilerBackend;
   packages?: PackageBackend;
+  texInstaller?: TexInstaller;
   updates?: AppUpdates;
   raw?: RawFs;
   oauth?: OAuthLauncher;

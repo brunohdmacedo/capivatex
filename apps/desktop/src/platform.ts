@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import { fetch as tauriFetch } from '@tauri-apps/plugin-http';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { TauriCompilerBackend } from 'capivatex-compiler';
@@ -12,6 +13,9 @@ import type {
   PackageManagerKind,
   Platform,
   ProjectFs,
+  TexInstaller,
+  TexInstallProgress,
+  TexInstallStatus,
   ProjectSummary,
 } from 'capivatex-core';
 
@@ -118,6 +122,25 @@ class TauriRawFs implements RawFs {
   }
 }
 
+class TauriTexInstaller implements TexInstaller {
+  async status(): Promise<TexInstallStatus> {
+    return invoke<TexInstallStatus>('tinytex_status');
+  }
+  async install(onProgress?: (p: TexInstallProgress) => void): Promise<void> {
+    const unlisten = await listen<TexInstallProgress>('tinytex://progress', (e) =>
+      onProgress?.(e.payload),
+    );
+    try {
+      await invoke('tinytex_install');
+    } finally {
+      unlisten();
+    }
+  }
+  remove(): Promise<void> {
+    return invoke('tinytex_remove');
+  }
+}
+
 const BUILD_CONFIG = {
   googleClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined,
   googleClientSecret: import.meta.env.VITE_GOOGLE_CLIENT_SECRET as string | undefined,
@@ -131,6 +154,7 @@ export function createTauriPlatform(): Platform {
     fs: new TauriProjectFs(),
     compiler: new TauriCompilerBackend(),
     packages: new TauriPackages(),
+    texInstaller: new TauriTexInstaller(),
     raw: new TauriRawFs(),
     config: BUILD_CONFIG,
     openExternal: (url) => openUrl(url),

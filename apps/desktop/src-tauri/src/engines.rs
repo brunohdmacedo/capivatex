@@ -74,13 +74,13 @@ pub fn resolve(id: EngineId) -> Option<(PathBuf, &'static str)> {
             return Some((p, "bundled"));
         }
     }
-    which::which(id.binary()).ok().map(|p| (p, "system"))
+    crate::tinytex::which(id.binary()).map(|p| (p, "system"))
 }
 
 /// latexmk só é útil se houver Perl (no Windows, o MiKTeX não traz Perl por padrão).
 pub fn latexmk() -> Option<PathBuf> {
-    let path = which::which("latexmk").ok()?;
-    if cfg!(windows) && which::which("perl").is_err() {
+    let path = crate::tinytex::which("latexmk")?;
+    if cfg!(windows) && crate::tinytex::which("perl").is_none() {
         return None;
     }
     Some(path)
@@ -129,9 +129,10 @@ async fn detect_one(id: EngineId) -> EngineInfo {
     };
     EngineInfo {
         id,
-        label: if resolved.as_ref().is_some_and(|(p, _)| {
-            id != EngineId::Tectonic && is_tectonic_path(p)
-        }) {
+        label: if resolved
+            .as_ref()
+            .is_some_and(|(p, _)| id != EngineId::Tectonic && is_tectonic_path(p))
+        {
             id.fallback_label()
         } else {
             id.label()

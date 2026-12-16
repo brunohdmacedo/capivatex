@@ -14,10 +14,12 @@ function Shell({ updates }: { updates?: AppUpdates }) {
   const lastNotice = useApp((s) => s.lastNotice);
   const clearNotice = useApp((s) => s.clearNotice);
   const detectEngines = useApp((s) => s.detectEngines);
+  const texInstallRefresh = useApp((s) => s.texInstallRefresh);
 
   useEffect(() => {
     void detectEngines();
-  }, [detectEngines]);
+    void texInstallRefresh();
+  }, [detectEngines, texInstallRefresh]);
 
   useEffect(() => {
     if (!lastNotice) return;

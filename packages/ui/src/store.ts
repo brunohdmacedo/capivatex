@@ -5,6 +5,12 @@ import {
   type PhotoState,
 } from './photoActions';
 import {
+  createTexInstallActions,
+  INITIAL_TEX_INSTALL,
+  type TexInstallActions,
+  type TexInstallState,
+} from './texInstallActions';
+import {
   createOverleafLiveActions,
   INITIAL_OVERLEAF_LIVE,
   type OverleafLiveActions,
@@ -152,6 +158,7 @@ export interface AppState
     CollabActions,
     RemoteActions,
     OverleafLiveActions,
+    TexInstallActions,
     PhotoActions {
   settings: Settings;
   projects: ProjectSummary[];
@@ -182,6 +189,7 @@ export interface AppState
   collab: CollabState;
   remote: RemoteState;
   overleafLive: OverleafLiveState;
+  texInstallState: TexInstallState;
   photo: PhotoState;
   platformKind: Platform['kind'];
   /** Abre um link no navegador do sistema (só http/https). */
@@ -342,6 +350,7 @@ export function createAppStore(platform: Platform): AppStore {
       collab: INITIAL_COLLAB,
       remote: INITIAL_REMOTE,
       overleafLive: INITIAL_OVERLEAF_LIVE,
+      texInstallState: INITIAL_TEX_INSTALL,
       photo: INITIAL_PHOTO,
       platformKind: platform.kind,
       openExternal: async (url) => {
@@ -362,6 +371,7 @@ export function createAppStore(platform: Platform): AppStore {
       ...createCollabActions(platform, set, get, fail),
       ...createRemoteActions(platform, set, get, fail),
       ...createOverleafLiveActions(platform, set, get),
+      ...createTexInstallActions(platform, set, get, fail),
       ...createPhotoActions(platform, set, get, fail),
 
       projectOverview: async (root) => summarizeTree(await platform.fs.listTree(root)),

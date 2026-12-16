@@ -45,6 +45,8 @@ export function Toolbar() {
   const project = useApp((s) => s.project);
   const settings = useApp((s) => s.settings);
   const engines = useApp((s) => s.engines);
+  const tex = useApp((s) => s.texInstallState);
+  const texInstall = useApp((s) => s.texInstall);
   const status = useApp((s) => s.compileStatus);
   const activity = useApp((s) => s.compileActivity);
   const compile = useApp((s) => s.compile);
@@ -126,6 +128,25 @@ export function Toolbar() {
             </option>
           ))}
         </select>
+        {tex.supported &&
+          !tex.installed &&
+          engines.some((e) => e.id === 'lualatex' && !e.available) && (
+            <Button
+              size="sm"
+              variant="subtle"
+              disabled={tex.busy}
+              onClick={() => void texInstall()}
+              title={`${t('texInstallHint')} (~${tex.sizeMb} MB)`}
+              data-testid="tex-install"
+            >
+              {tex.busy && <Loader2 className="animate-spin" />}
+              <span className="hidden lg:inline">
+                {tex.busy
+                  ? texStage(t, tex.progress)
+                  : `${t('texInstallButton')} (~${tex.sizeMb} MB)`}
+              </span>
+            </Button>
+          )}
         <Button
           variant="primary"
           onClick={() => void compile()}
@@ -231,4 +252,14 @@ export function Toolbar() {
       <PackagesDialog open={packagesOpen} onClose={() => setPackagesOpen(false)} />
     </header>
   );
+}
+
+function texStage(
+  t: ReturnType<typeof useT>,
+  progress: { stage: string; percent: number | null } | null,
+): string {
+  if (!progress) return t('texStagePackages');
+  if (progress.stage === 'extract') return t('texStageExtract');
+  if (progress.stage === 'packages') return t('texStagePackages');
+  return `${t('texStageDownload')} ${progress.percent ?? 0}%`;
 }

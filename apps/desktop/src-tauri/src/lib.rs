@@ -10,6 +10,7 @@ mod proc;
 mod project;
 mod rawfs;
 mod template;
+mod tinytex;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -18,6 +19,10 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            tinytex::init(app.handle());
+            Ok(())
+        })
         .manage(oauth::OAuthListener::default())
         .manage(project::Roots::default())
         .manage(compile::CompileLock::default())
@@ -30,6 +35,9 @@ pub fn run() {
             project::write_text,
             project::read_binary,
             engines::detect_engines,
+            tinytex::tinytex_status,
+            tinytex::tinytex_install,
+            tinytex::tinytex_remove,
             compile::compile,
             fsops::create_file,
             fsops::create_dir,
