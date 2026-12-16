@@ -1,7 +1,9 @@
 name: Release (instaladores)
 
-# Gera .msi/.exe (Windows), .dmg (macOS) e .AppImage/.deb (Linux) em tags v*.
-# Android/iOS e a PWA entram nas Fases 3 e 5.
+# PUBLICAR VERSÃO (como no BrUMaRe): Actions > "Release (instaladores)" > Run workflow > informe a versão
+# (ex.: 1.5.0). O fluxo põe a versão nos arquivos, cria a tag v1.5.0, compila Windows (.exe/.msi),
+# macOS (.dmg Apple Silicon e Intel) e Linux (.AppImage/.deb) e cria o Release com as notas de
+# docs/changelog.json. Também roda ao enviar uma tag v* (a tag precisa bater com a versão dos arquivos).
 #
 # ASSINATURA (opcional): sem os segredos abaixo o build sai sem assinar, como antes. Cadastre-os em
 # Settings > Secrets and variables > Actions. Nada é lido de arquivos do repositório.
@@ -10,12 +12,71 @@ name: Release (instaladores)
 #             APPLE_ID, APPLE_PASSWORD (senha de app), APPLE_TEAM_ID  (assina e notariza)
 #   Updater:  TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: 'Versão a publicar (ex.: 1.5.0). Precisa ter uma seção v1.5 em docs/changelog.json.'
+        required: true
+        type: string
+      rascunho:
+        description: 'Criar o Release como rascunho (para revisar antes de aparecer)'
+        type: boolean
+        default: false
   push:
     tags: ['v*']
-  workflow_dispatch:
+
+concurrency:
+  group: publicar-${{ github.event.inputs.versao || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      versao: ${{ steps.v.outputs.versao }}
+      tag: ${{ steps.v.outputs.tag }}
+      notas: ${{ steps.v.outputs.notas }}
+    steps:
+      - name: Checkout (repositório SHA-256; o actions/checkout só entende SHA-1)
+        shell: bash
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          git -c protocol.version=2 fetch -q origin "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Conferir a versão, atualizar os arquivos e criar a tag
+        id: v
+        env:
+          ENTRADA: ${{ github.event.inputs.versao }}
+          TOKEN: ${{ github.token }}
+        run: |
+          V="${ENTRADA:-$GITHUB_REF_NAME}"; V="${V#v}"; V="$(echo "$V" | tr -d '[:space:]')"
+          echo "### Publicando o CapivaTeX $V" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/versao.mjs "$V"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            if ! git diff --quiet; then
+              echo "::error::A tag v$V aponta para arquivos em outra versão. Rode 'node scripts/versao.mjs $V', faça commit e crie a tag de novo, ou use Run workflow."; exit 1
+            fi
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git remote set-url origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+            if ! git diff --quiet; then
+              git add -A && git commit -q -m "chore: versão $V"
+              git push origin "HEAD:${{ github.event.repository.default_branch }}"
+            fi
+            git tag -f "v$V"
+            git push -f origin "refs/tags/v$V"
+          fi
+          echo "versao=$V" >> "$GITHUB_OUTPUT"; echo "tag=v$V" >> "$GITHUB_OUTPUT"
+          { echo "notas<<FIM_NOTAS"; node scripts/notas-release.mjs "$V"; echo "FIM_NOTAS"; } >> "$GITHUB_OUTPUT"
+
   desktop:
+    needs: preparar
     strategy:
       fail-fast: false
       matrix:
@@ -28,11 +89,16 @@ jobs:
     permissions:
       contents: write
     env:
-      # Mapeados aqui porque `secrets` não pode ser usado direto em `if:`.
       WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
       WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout da tag (repositório SHA-256; o actions/checkout só entende SHA-1)
+        shell: bash
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          git -c protocol.version=2 fetch -q --depth=1 origin "refs/tags/${{ needs.preparar.outputs.tag }}"
+          git checkout -q FETCH_HEAD
       - name: Dependências do Tauri (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -77,6 +143,8 @@ jobs:
         with:
           projectPath: apps/desktop
           args: --target ${{ matrix.target }}
-          tagName: ${{ github.ref_name }}
-          releaseName: CapivaTeX ${{ github.ref_name }}
-          releaseDraft: true
+          tagName: ${{ needs.preparar.outputs.tag }}
+          releaseName: CapivaTeX ${{ needs.preparar.outputs.versao }}
+          releaseBody: ${{ needs.preparar.outputs.notas }}
+          releaseDraft: ${{ github.event.inputs.rascunho == 'true' }}
+          prerelease: ${{ contains(needs.preparar.outputs.versao, '-') }}
