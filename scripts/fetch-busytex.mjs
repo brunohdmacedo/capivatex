@@ -118,14 +118,26 @@ const publicDir = join(root, 'apps', 'web', 'public', 'busytex');
 const outDir = join(publicDir, BUSYTEX_VERSION);
 const force = process.argv.includes('--force');
 
+const ATTEMPTS = 5;
+
+// mirrors.ctan.org sorteia um espelho a cada pedido e alguns caem: tenta de novo com espera crescente.
 async function download(url, dest) {
   if (existsSync(dest)) return;
-  console.log(`Baixando ${url}`);
-  const res = await fetch(url, { redirect: 'follow' });
-  if (!res.ok || !res.body) throw new Error(`Falha ao baixar ${url}: HTTP ${res.status}`);
-  const tmp = `${dest}.part`;
-  await pipeline(Readable.fromWeb(res.body), createWriteStream(tmp));
-  await rename(tmp, dest);
+  for (let attempt = 1; ; attempt++) {
+    console.log(`Baixando ${url}${attempt > 1 ? ` (tentativa ${attempt}/${ATTEMPTS})` : ''}`);
+    try {
+      const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(120_000) });
+      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+      const tmp = `${dest}.part`;
+      await pipeline(Readable.fromWeb(res.body), createWriteStream(tmp));
+      await rename(tmp, dest);
+      return;
+    } catch (err) {
+      if (attempt >= ATTEMPTS)
+        throw new Error(`Falha ao baixar ${url}: ${err.cause?.message ?? err.message}`);
+      await new Promise((r) => setTimeout(r, 2000 * attempt));
+    }
+  }
 }
 
 async function sha256(path) {
