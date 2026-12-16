@@ -22,8 +22,13 @@ const check = (name, ok, detail = '') => {
 
 let webOutput = '';
 const web = spawn(
-  `pnpm --filter capivatex-web exec vite preview --port ${WEB} --strictPort --host 127.0.0.1`,
-  { cwd: root, shell: true, stdio: ['ignore', 'pipe', 'pipe'] },
+  `pnpm --filter capivatex-web exec vite preview --port ${WEB} --strictPort --bypass-lock --host 127.0.0.1`,
+  {
+    cwd: root,
+    shell: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    detached: process.platform !== 'win32',
+  },
 );
 for (const stream of [web.stdout, web.stderr]) {
   stream.on('data', (chunk) => {
@@ -175,6 +180,13 @@ try {
   await browser?.close();
   signaling.kill();
   web.kill();
+  if (process.platform !== 'win32') {
+    try {
+      process.kill(-web.pid);
+    } catch {
+      /* já encerrou */
+    }
+  }
   if (process.platform === 'win32') {
     spawnSync('powershell', [
       '-NoProfile',

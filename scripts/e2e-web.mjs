@@ -23,11 +23,16 @@ if (!existsSync(join(root, 'apps', 'web', 'dist', 'busytex', 'capivatex-index.js
   process.exit(1);
 }
 
-const server = spawn(`pnpm --filter capivatex-web exec vite preview --port ${PORT} --strictPort`, {
-  cwd: root,
-  shell: true,
-  stdio: 'ignore',
-});
+const server = spawn(
+  `pnpm --filter capivatex-web exec vite preview --port ${PORT} --strictPort --bypass-lock`,
+  {
+    cwd: root,
+    shell: true,
+    stdio: 'ignore',
+    // Em Linux/macOS o vite é neto do shell: um grupo próprio deixa encerrá-lo junto.
+    detached: process.platform !== 'win32',
+  },
+);
 
 const accounts = await startFakeAccounts();
 const results = [];
@@ -734,6 +739,13 @@ try {
   await context?.close();
   await accounts.close();
   server.kill();
+  if (process.platform !== 'win32') {
+    try {
+      process.kill(-server.pid);
+    } catch {
+      /* já encerrou */
+    }
+  }
   if (process.platform === 'win32') {
     // O `taskkill /T` do shell não alcança o vite: encerra quem escuta na porta.
     spawnSync('powershell', [
