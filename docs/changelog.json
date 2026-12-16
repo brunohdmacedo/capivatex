@@ -13,7 +13,7 @@
         "App (desktop): pdfLaTeX e XeLaTeX funcionam mesmo sem TeX instalado, usando o Tectonic embarcado.",
         "App (desktop): botão \"Instalar LuaLaTeX\" baixa o TinyTeX do GitHub (com conferência de SHA-256) e ativa pdfLaTeX, XeLaTeX e LuaLaTeX nativos.",
         "App: projetos do Overleaf (integração Git, plano pago) sincronizam sozinhos a cada 20 segundos, com indicador na barra do editor.",
-        "macOS: sem certificado da Apple, o app é assinado em modo ad-hoc; o aviso passa de \"danificado\" para \"desenvolvedor não identificado\".",
+        "macOS: sem certificado da Apple, o app é assinado em modo ad-hoc; se o Mac disser que ele \"está danificado\", rode xattr -cr /Applications/CapivaTeX.app (o site e as notas do release explicam).",
         "Releases: fluxo \"Release (instaladores)\" com versão automática, notas geradas desta página e correções no CI.",
         "Site: as atualizações agora abrem e fecham (a mais recente vem aberta) e há botões para expandir ou recolher tudo."
       ]
