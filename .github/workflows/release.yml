@@ -156,6 +156,9 @@ jobs:
             rm -f "$p12"; security delete-keychain "$kc" 2>/dev/null || true
           fi
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
+          # Sem certificado válido, assina "ad-hoc" (identidade "-", gratuita): em Mac com chip
+          # Apple isso troca "está danificado" por "desenvolvedor não identificado".
+          if [ "$ok" != true ]; then echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"; fi
           # As variáveis só passam a existir se o certificado for válido: o Tauri trata
           # variável vazia como "definida" e tentaria importar um certificado vazio.
           if [ "$ok" = true ]; then

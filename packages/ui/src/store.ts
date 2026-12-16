@@ -5,6 +5,12 @@ import {
   type PhotoState,
 } from './photoActions';
 import {
+  createOverleafLiveActions,
+  INITIAL_OVERLEAF_LIVE,
+  type OverleafLiveActions,
+  type OverleafLiveState,
+} from './overleafLive';
+import {
   createRemoteActions,
   INITIAL_REMOTE,
   type RemoteActions,
@@ -33,8 +39,11 @@ import {
   type LogEntry,
   type NewProjectFile,
   type Platform,
+  type ProjectIndex,
   type ProjectSummary,
+  EMPTY_INDEX,
   MemoryKeyValue,
+  buildProjectIndex,
   Vault,
   docxToProjectZip,
 } from 'capivatex-core';
@@ -142,11 +151,13 @@ export interface AppState
     ReviewActions,
     CollabActions,
     RemoteActions,
+    OverleafLiveActions,
     PhotoActions {
   settings: Settings;
   projects: ProjectSummary[];
   project: ProjectSummary | null;
   tree: FileNode[];
+  projectIndex: ProjectIndex;
   mainFile: string | null;
   activePath: string | null;
   docs: Record<string, OpenDoc>;
@@ -170,6 +181,7 @@ export interface AppState
   review: ReviewState;
   collab: CollabState;
   remote: RemoteState;
+  overleafLive: OverleafLiveState;
   photo: PhotoState;
   platformKind: Platform['kind'];
   /** Abre um link no navegador do sistema (só http/https). */
@@ -189,6 +201,8 @@ export interface AppState
   openProject(project: ProjectSummary): Promise<void>;
   closeProject(): Promise<void>;
   refreshTree(): Promise<void>;
+  /** Reindexa rótulos, referências e arquivos do projeto para o autocompletar. */
+  refreshProjectIndex(): Promise<void>;
   openFile(path: string): Promise<void>;
   editActive(content: string): void;
   saveAll(): Promise<void>;
@@ -258,6 +272,8 @@ export function pickEngine(preferred: EngineId, engines: EngineInfo[]): EngineId
   return available[0]?.id ?? preferred;
 }
 
+const INDEX_FILE_LIMIT = 300;
+
 export type AppStore = StoreApi<AppState>;
 
 export function createAppStore(platform: Platform): AppStore {
@@ -302,6 +318,7 @@ export function createAppStore(platform: Platform): AppStore {
       projects: [],
       project: null,
       tree: [],
+      projectIndex: EMPTY_INDEX,
       mainFile: null,
       activePath: null,
       docs: {},
@@ -324,6 +341,7 @@ export function createAppStore(platform: Platform): AppStore {
       review: INITIAL_REVIEW,
       collab: INITIAL_COLLAB,
       remote: INITIAL_REMOTE,
+      overleafLive: INITIAL_OVERLEAF_LIVE,
       photo: INITIAL_PHOTO,
       platformKind: platform.kind,
       openExternal: async (url) => {
@@ -343,6 +361,7 @@ export function createAppStore(platform: Platform): AppStore {
       ...createReviewActions(platform, set, get, fail),
       ...createCollabActions(platform, set, get, fail),
       ...createRemoteActions(platform, set, get, fail),
+      ...createOverleafLiveActions(platform, set, get),
       ...createPhotoActions(platform, set, get, fail),
 
       projectOverview: async (root) => summarizeTree(await platform.fs.listTree(root)),
@@ -462,6 +481,29 @@ export function createAppStore(platform: Platform): AppStore {
         if (!project) return;
         try {
           set({ tree: await platform.fs.listTree(project.root) });
+        } catch (err) {
+          fail(err);
+        }
+      },
+
+      async refreshProjectIndex() {
+        const { project, tree, docs } = get();
+        if (!project) return;
+        const paths: string[] = [];
+        const walk = (nodes: FileNode[]) =>
+          nodes.forEach((n) => (n.kind === 'dir' ? walk(n.children ?? []) : paths.push(n.path)));
+        walk(tree);
+        const texts = paths
+          .filter((p) => /\.(tex|bib|sty|cls)$/i.test(p))
+          .slice(0, INDEX_FILE_LIMIT);
+        try {
+          const files = await Promise.all(
+            texts.map(async (path) => ({
+              path,
+              content: docs[path]?.content ?? (await platform.fs.readText(project.root, path)),
+            })),
+          );
+          set({ projectIndex: buildProjectIndex(files, tree) });
         } catch (err) {
           fail(err);
         }

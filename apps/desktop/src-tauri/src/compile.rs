@@ -308,13 +308,13 @@ pub async fn compile(
         return Err(AppError::PathNotAllowed(BUILD_DIR.into()));
     }
 
-    let (exe, _) = engines::resolve(req.engine)
+    let (exe, engine_id, _) = engines::effective(req.engine)
         .ok_or_else(|| AppError::EngineUnavailable(req.engine.binary().to_string()))?;
     let miktex = crate::packages::is_miktex_binary(&exe);
 
     let started = Instant::now();
     let deadline = started + COMPILE_TIMEOUT;
-    let (exit_code, captured) = match req.engine {
+    let (exit_code, captured) = match engine_id {
         EngineId::Tectonic => {
             run_step(
                 &app,

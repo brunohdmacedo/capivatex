@@ -1,4 +1,12 @@
-import { Crosshair, MessageSquare, PencilLine, SpellCheck } from 'lucide-react';
+import {
+  CloudCheck,
+  CloudAlert,
+  Crosshair,
+  Loader2,
+  MessageSquare,
+  PencilLine,
+  SpellCheck,
+} from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { locateItem } from 'capivatex-core';
 import { LatexEditor, type LatexEditorHandle } from 'capivatex-editor';
@@ -9,6 +17,7 @@ import { collabBinding } from '../collabActions';
 import { FormatBar } from './FormatBar';
 
 const AUTOSAVE_DELAY_MS = 1200;
+const INDEX_DELAY_MS = 600;
 
 type Props = { dark: boolean };
 
@@ -28,6 +37,24 @@ export function EditorPane({ dark }: Props) {
   const compile = useApp((s) => s.compile);
   const projectRoot = useApp((s) => s.project?.root);
   const syncToPdf = useApp((s) => s.syncToPdf);
+  const refreshProjectIndex = useApp((s) => s.refreshProjectIndex);
+  const overleaf = useApp((s) => s.overleafLive);
+  const overleafLiveStart = useApp((s) => s.overleafLiveStart);
+  const overleafSyncNow = useApp((s) => s.overleafSyncNow);
+  // Projetos do Overleaf sincronizam sozinhos enquanto estão abertos.
+  useEffect(
+    () => (projectRoot ? overleafLiveStart() : undefined),
+    [projectRoot, overleafLiveStart],
+  );
+  const projectIndex = useApp((s) => s.projectIndex);
+  const indexRef = useRef(projectIndex);
+  indexRef.current = projectIndex;
+  const tree = useApp((s) => s.tree);
+  // Reindexa (rótulos, \\cite, arquivos) quando a árvore muda e logo depois de salvar.
+  useEffect(() => {
+    const id = setTimeout(() => void refreshProjectIndex(), INDEX_DELAY_MS);
+    return () => clearTimeout(id);
+  }, [tree, doc?.dirty, projectRoot, refreshProjectIndex]);
   const canSync = useApp((s) => s.synctex !== null);
   const collabPaths = useApp((s) => s.collab.paths);
   const reviewItems = useApp((s) => s.review.items);
@@ -93,9 +120,33 @@ export function EditorPane({ dark }: Props) {
         <span className={dirty ? 'text-warning' : 'text-muted-foreground'} data-testid="save-state">
           {dirty ? `● ${t('unsaved')}` : t('saved')}
         </span>
+        {overleaf.status !== 'off' && (
+          <button
+            type="button"
+            className={`ml-auto inline-flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-accent ${overleaf.status === 'error' ? 'text-warning' : 'text-primary'}`}
+            title={
+              overleaf.status === 'error'
+                ? `${t('overleafError')}: ${overleaf.message ?? ''}`
+                : overleaf.status === 'syncing'
+                  ? t('overleafSyncing')
+                  : t('overleafSynced')
+            }
+            data-testid="overleaf-live"
+            onClick={() => void overleafSyncNow()}
+          >
+            {overleaf.status === 'syncing' ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : overleaf.status === 'error' ? (
+              <CloudAlert className="size-3.5" />
+            ) : (
+              <CloudCheck className="size-3.5" />
+            )}
+            {t('overleafLive')}
+          </button>
+        )}
         <button
           type="button"
-          className="ml-auto inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className={`${overleaf.status === 'off' ? 'ml-auto ' : ''}inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground`}
           title={t('reviewCommentAction')}
           data-testid="review-comment"
           onClick={() =>
@@ -158,6 +209,7 @@ export function EditorPane({ dark }: Props) {
           docKey={`${projectRoot}:${activePath}:${docsEpoch}:${binding ? 'c' : 'l'}`}
           initialValue={binding ? binding.ytext.toString() : doc.content}
           collab={binding}
+          getProjectIndex={() => indexRef.current}
           dark={dark}
           fontSize={fontSize}
           spellLang={spellLang === 'off' ? null : spellLang}

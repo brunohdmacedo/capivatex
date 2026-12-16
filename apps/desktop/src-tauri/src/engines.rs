@@ -24,6 +24,13 @@ impl EngineId {
             EngineId::Lualatex => "lualatex",
         }
     }
+    fn fallback_label(self) -> &'static str {
+        match self {
+            EngineId::Pdflatex => "pdfLaTeX (via Tectonic)",
+            EngineId::Xelatex => "XeLaTeX (via Tectonic)",
+            other => other.label(),
+        }
+    }
     fn label(self) -> &'static str {
         match self {
             EngineId::Tectonic => "Tectonic (XeTeX)",
@@ -56,6 +63,10 @@ pub fn bundled_tectonic() -> Option<PathBuf> {
     path.is_file().then_some(path)
 }
 
+fn is_tectonic_path(p: &std::path::Path) -> bool {
+    p.file_stem().is_some_and(|n| n == "tectonic")
+}
+
 /// Resolve o executável de um motor (embarcado tem prioridade para o Tectonic).
 pub fn resolve(id: EngineId) -> Option<(PathBuf, &'static str)> {
     if id == EngineId::Tectonic {
@@ -73,6 +84,21 @@ pub fn latexmk() -> Option<PathBuf> {
         return None;
     }
     Some(path)
+}
+
+/// Motor que de fato roda o pedido. pdfLaTeX e XeLaTeX caem no Tectonic embarcado quando o
+/// computador não tem TeX instalado (o Tectonic é XeTeX e aceita documentos pdfLaTeX comuns);
+/// LuaLaTeX só existe com TeX instalado.
+pub fn effective(id: EngineId) -> Option<(PathBuf, EngineId, &'static str)> {
+    if let Some((path, source)) = resolve(id) {
+        return Some((path, id, source));
+    }
+    match id {
+        EngineId::Pdflatex | EngineId::Xelatex => {
+            bundled_tectonic().map(|p| (p, EngineId::Tectonic, "bundled"))
+        }
+        _ => None,
+    }
 }
 
 pub fn distribution_from_version(text: &str) -> Option<String> {
@@ -96,14 +122,20 @@ async fn version_of(path: &PathBuf) -> Option<String> {
 }
 
 async fn detect_one(id: EngineId) -> EngineInfo {
-    let resolved = resolve(id);
+    let resolved = effective(id).map(|(p, _, s)| (p, s));
     let version = match &resolved {
         Some((p, _)) => version_of(p).await,
         None => None,
     };
     EngineInfo {
         id,
-        label: id.label(),
+        label: if resolved.as_ref().is_some_and(|(p, _)| {
+            id != EngineId::Tectonic && is_tectonic_path(p)
+        }) {
+            id.fallback_label()
+        } else {
+            id.label()
+        },
         source: resolved.as_ref().map(|(_, s)| *s).unwrap_or("system"),
         available: resolved.is_some(),
         distribution: version.as_deref().and_then(distribution_from_version),
@@ -145,6 +177,11 @@ mod tests {
             Some("TeX Live")
         );
         assert_eq!(distribution_from_version("Tectonic 0.17.0"), None);
+    }
+
+    #[test]
+    fn lualatex_has_no_fallback() {
+        assert!(matches!(EngineId::Lualatex.fallback_label(), "LuaLaTeX"));
     }
 
     #[test]

@@ -1,5 +1,6 @@
 import { EditorState, StateEffect } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
+import { EMPTY_INDEX, type ProjectIndex } from 'capivatex-core';
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { goToLine, insertSnippet, wrapWithCommand, wrapWithEnvironment } from './commands';
 import { setMarks, type EditorMark } from './marks';
@@ -43,6 +44,8 @@ export interface LatexEditorProps {
   spellLang?: string | null;
   /** Texto compartilhado deste arquivo; mude `docKey` ao ligar/desligar. O texto inicial deve ser igual ao dele. */
   collab?: CollabBinding | null;
+  /** Índice do projeto (rótulos, referências, arquivos) para \\ref, \\cite e \\includegraphics. */
+  getProjectIndex?: () => ProjectIndex;
   onChange: (value: string) => void;
   onSave?: () => void;
   onCompile?: () => void;
@@ -114,6 +117,7 @@ export const LatexEditor = forwardRef<LatexEditorHandle, LatexEditorProps>(
         fontSize: latest.current.fontSize,
         spellLang: latest.current.spellLang,
         collab: latest.current.collab,
+        getProjectIndex: () => latest.current.getProjectIndex?.() ?? EMPTY_INDEX,
         callbacks: {
           onSave: () => latest.current.onSave?.(),
           onCompile: () => latest.current.onCompile?.(),

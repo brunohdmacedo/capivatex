@@ -36,10 +36,13 @@ import {
   rectangularSelection,
 } from '@codemirror/view';
 import { latex } from 'codemirror-lang-latex';
+import { EMPTY_INDEX } from 'capivatex-core';
+import type { ProjectIndex } from 'capivatex-core';
 import type { Awareness } from 'y-protocols/awareness';
 import * as Y from 'yjs';
 import { yCollab, yUndoManagerKeymap } from 'y-codemirror.next';
 import { wrapWithCommand } from './commands';
+import { completionsExtension } from './completions';
 import { marksExtension } from './marks';
 import { mathHover } from './mathPreview';
 import { spellCompartment, spellExtension } from './spell';
@@ -102,6 +105,8 @@ export function createExtensions(opts: {
   fontSize: number;
   spellLang?: string | null;
   collab?: CollabBinding | null;
+  /** Rótulos, referências e arquivos do projeto, para as sugestões. */
+  getProjectIndex?: () => ProjectIndex;
   callbacks: EditorCallbacks;
   onDocChange?: (doc: string) => void;
 }): Extension[] {
@@ -119,6 +124,7 @@ export function createExtensions(opts: {
     bracketMatching(),
     closeBrackets(),
     autocompletion({ activateOnTyping: true }),
+    completionsExtension(opts.getProjectIndex ?? (() => EMPTY_INDEX)),
     rectangularSelection(),
     crosshairCursor(),
     highlightActiveLine(),
