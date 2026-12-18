@@ -62,7 +62,12 @@
         inset: 0 auto 0 0;
         width: min(100%, 52rem);
         z-index: -1;
-        background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 55%, transparent 100%);
+        background: linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--bg) 92%, transparent) 0%,
+          color-mix(in srgb, var(--bg) 78%, transparent) 55%,
+          transparent 100%
+        );
         pointer-events: none;
       }
       main > * {
@@ -98,14 +103,27 @@
         line-height: 1;
         color: var(--a);
         letter-spacing: 0.06em;
-        text-shadow: 0 0 22px color-mix(in srgb, var(--a) 70%, transparent), 0 0 3px var(--bg), 3px 3px 0 color-mix(in srgb, var(--c) 70%, var(--bg));
+        text-shadow:
+          0 0 22px color-mix(in srgb, var(--a) 70%, transparent),
+          0 0 3px var(--bg),
+          3px 3px 0 color-mix(in srgb, var(--c) 70%, var(--bg));
         animation: glitch 5s infinite steps(1);
       }
       @keyframes glitch {
-        0%, 93%, 100% { transform: none; }
-        94% { transform: translate(-3px, 1px); }
-        96% { transform: translate(3px, -1px); }
-        98% { transform: translate(-1px, 0); }
+        0%,
+        93%,
+        100% {
+          transform: none;
+        }
+        94% {
+          transform: translate(-3px, 1px);
+        }
+        96% {
+          transform: translate(3px, -1px);
+        }
+        98% {
+          transform: translate(-1px, 0);
+        }
       }
       h1 {
         margin: 0.1em 0 0.3em;
@@ -113,7 +131,9 @@
         line-height: 1.02;
         letter-spacing: -0.03em;
         color: #ffffff;
-        text-shadow: 0 2px 4px var(--bg), 0 0 28px var(--bg);
+        text-shadow:
+          0 2px 4px var(--bg),
+          0 0 28px var(--bg);
       }
       .lead {
         margin: 0 0 24px;
@@ -122,7 +142,9 @@
         color: color-mix(in srgb, var(--fg) 88%, var(--muted));
         font-size: clamp(1.02rem, 1.7vw, 1.2rem);
         line-height: 1.6;
-        text-shadow: 0 1px 12px var(--bg), 0 0 4px var(--bg);
+        text-shadow:
+          0 1px 12px var(--bg),
+          0 0 4px var(--bg);
         transition: opacity 0.35s;
         cursor: pointer;
       }
@@ -145,7 +167,9 @@
         color: var(--fg);
         font-weight: 600;
         text-decoration: none;
-        transition: transform 0.15s, border-color 0.15s;
+        transition:
+          transform 0.15s,
+          border-color 0.15s;
       }
       .btns a:first-child {
         background: var(--a);
@@ -164,14 +188,18 @@
         font-size: 0.8rem;
         line-height: 1.5;
         color: var(--b);
-        text-shadow: 0 1px 10px var(--bg), 0 0 3px var(--bg);
+        text-shadow:
+          0 1px 10px var(--bg),
+          0 0 3px var(--bg);
       }
       .hint {
         margin: 22px 0 0;
         font-size: 0.78rem;
         color: var(--muted);
         opacity: 0.9;
-        text-shadow: 0 1px 10px var(--bg), 0 0 3px var(--bg);
+        text-shadow:
+          0 1px 10px var(--bg),
+          0 0 3px var(--bg);
       }
       @media (min-aspect-ratio: 11/10) {
         main::before {
@@ -181,7 +209,11 @@
       @media (max-aspect-ratio: 11/10) {
         main {
           justify-content: flex-end;
-          background: linear-gradient(to top, color-mix(in srgb, var(--bg) 94%, transparent) 50%, transparent);
+          background: linear-gradient(
+            to top,
+            color-mix(in srgb, var(--bg) 94%, transparent) 50%,
+            transparent
+          );
         }
         .lead {
           min-height: 7.2em;
@@ -283,7 +315,10 @@
               ? 'brumare'
               : 'main';
       const site = SITES[siteKey];
-      const lang = qs.get('lang') === 'en' || (!qs.get('lang') && !/^pt/i.test(navigator.language)) ? 'en' : 'pt';
+      const lang =
+        qs.get('lang') === 'en' || (!qs.get('lang') && !/^pt/i.test(navigator.language))
+          ? 'en'
+          : 'pt';
       const T = TEXT[lang];
       document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
       document.title = lang === 'en' ? '404 · Page not found' : '404 · Página não encontrada';
@@ -340,18 +375,42 @@
       // fonte 3x5
       const GL = {};
       const def = (ch, rows) => (GL[ch] = rows.split('/'));
-      def('0', '111/101/101/101/111'); def('1', '010/110/010/010/111'); def('2', '111/001/111/100/111');
-      def('3', '111/001/111/001/111'); def('4', '101/101/111/001/001'); def('5', '111/100/111/001/111');
-      def('6', '111/100/111/101/111'); def('7', '111/001/010/010/010'); def('8', '111/101/111/101/111');
-      def('9', '111/101/111/001/111'); def('A', '010/101/111/101/101'); def('C', '111/100/100/100/111');
-      def('D', '110/101/101/101/110'); def('E', '111/100/110/100/111'); def('F', '111/100/110/100/100');
-      def('H', '101/101/111/101/101'); def('I', '111/010/010/010/111'); def('L', '100/100/100/100/111');
-      def('M', '101/111/111/101/101'); def('O', '111/101/101/101/111'); def('P', '111/101/111/100/100');
-      def('R', '110/101/110/101/101'); def('S', '111/100/111/001/111'); def('T', '111/010/010/010/010');
-      def('V', '101/101/101/101/010'); def('X', '101/101/010/101/101'); def('=', '000/111/000/111/000');
-      def('<', '001/010/100/010/001'); def('>', '100/010/001/010/100'); def('-', '000/000/111/000/000');
-      def('+', '000/010/111/010/000'); def('.', '000/000/000/000/010'); def('?', '111/001/011/000/010');
-      def('|', '010/010/010/010/010'); def('/', '001/001/010/100/100'); def(' ', '000/000/000/000/000');
+      def('0', '111/101/101/101/111');
+      def('1', '010/110/010/010/111');
+      def('2', '111/001/111/100/111');
+      def('3', '111/001/111/001/111');
+      def('4', '101/101/111/001/001');
+      def('5', '111/100/111/001/111');
+      def('6', '111/100/111/101/111');
+      def('7', '111/001/010/010/010');
+      def('8', '111/101/111/101/111');
+      def('9', '111/101/111/001/111');
+      def('A', '010/101/111/101/101');
+      def('C', '111/100/100/100/111');
+      def('D', '110/101/101/101/110');
+      def('E', '111/100/110/100/111');
+      def('F', '111/100/110/100/100');
+      def('H', '101/101/111/101/101');
+      def('I', '111/010/010/010/111');
+      def('L', '100/100/100/100/111');
+      def('M', '101/111/111/101/101');
+      def('O', '111/101/101/101/111');
+      def('P', '111/101/111/100/100');
+      def('R', '110/101/110/101/101');
+      def('S', '111/100/111/001/111');
+      def('T', '111/010/010/010/010');
+      def('V', '101/101/101/101/010');
+      def('X', '101/101/010/101/101');
+      def('=', '000/111/000/111/000');
+      def('<', '001/010/100/010/001');
+      def('>', '100/010/001/010/100');
+      def('-', '000/000/111/000/000');
+      def('+', '000/010/111/010/000');
+      def('.', '000/000/000/000/010');
+      def('?', '111/001/011/000/010');
+      def('|', '010/010/010/010/010');
+      def('/', '001/001/010/100/100');
+      def(' ', '000/000/000/000/000');
 
       const px = (x, y, c, w = 1, h = 1) => {
         g.fillStyle = c;
@@ -361,7 +420,8 @@
         let cx = Math.round(x);
         for (const ch of s) {
           const gl = GL[ch] || GL['?'];
-          for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) if (gl[j][i] === '1') px(cx + i, y + j, c);
+          for (let j = 0; j < 5; j++)
+            for (let i = 0; i < 3; i++) if (gl[j][i] === '1') px(cx + i, y + j, c);
           cx += 4;
         }
       };
@@ -370,7 +430,14 @@
       // sprites (originais): '.' = transparente
       const SPR = {
         capy: {
-          pal: { r: '#e23d4f', b: '#a8743f', d: '#6b4423', l: '#d9b27c', k: '#10131f', n: '#2a1c10' },
+          pal: {
+            r: '#e23d4f',
+            b: '#a8743f',
+            d: '#6b4423',
+            l: '#d9b27c',
+            k: '#10131f',
+            n: '#2a1c10',
+          },
           rows: [
             '................',
             '...........dd...',
@@ -423,7 +490,14 @@
         },
         box: {
           pal: { w: '#8a5a2b', d: '#5e3b1b', l: '#b07a40' },
-          rows: ['llllllllllllllll', 'wwwwwwwwwwwwwwww', 'wddddddddddddddw', 'wddddddddddddddw', 'wddddddddddddddw', 'wwwwwwwwwwwwwwww'],
+          rows: [
+            'llllllllllllllll',
+            'wwwwwwwwwwwwwwww',
+            'wddddddddddddddw',
+            'wddddddddddddddw',
+            'wddddddddddddddw',
+            'wwwwwwwwwwwwwwww',
+          ],
         },
         catA: {
           pal: { o: '#f59e0b', k: '#10131f', p: '#fda4af' },
@@ -431,7 +505,13 @@
         },
         catD: {
           pal: { o: '#9ca3af', k: '#10131f', p: '#fda4af' },
-          rows: ['o.o..o.o', 'oooooooo', 'kokookok'.replace('kokookok', 'xoxooxox').replace(/x/g, 'k'), 'ooopppoo', '.oooooo.'],
+          rows: [
+            'o.o..o.o',
+            'oooooooo',
+            'kokookok'.replace('kokookok', 'xoxooxox').replace(/x/g, 'k'),
+            'ooopppoo',
+            '.oooooo.',
+          ],
         },
       };
       const spr = (s, x, y, o = {}) => {
@@ -446,7 +526,12 @@
             const c = s.pal[ch];
             if (!c) continue;
             g.fillStyle = c;
-            g.fillRect(Math.round(x + i * sx), Math.round(y + j * sy), Math.ceil(sx), Math.ceil(sy));
+            g.fillRect(
+              Math.round(x + i * sx),
+              Math.round(y + j * sy),
+              Math.ceil(sx),
+              Math.ceil(sy),
+            );
           }
         g.globalAlpha = 1;
       };
@@ -455,14 +540,24 @@
         for (let i = 0; i < n; i++) {
           const an = Math.random() * 6.283;
           const sp = 8 + Math.random() * 30;
-          sparks.push({ x, y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, life: 0.6 + Math.random() * 0.8, col: cols[i % cols.length] });
+          sparks.push({
+            x,
+            y,
+            vx: Math.cos(an) * sp,
+            vy: Math.sin(an) * sp,
+            life: 0.6 + Math.random() * 0.8,
+            col: cols[i % cols.length],
+          });
         }
       };
 
-
       /* ---------- fluido: Navier–Stokes incompressível (fluidos estáveis, Stam) ---------- */
       const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-      const rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+      const rgb = (h) => [
+        parseInt(h.slice(1, 3), 16),
+        parseInt(h.slice(3, 5), 16),
+        parseInt(h.slice(5, 7), 16),
+      ];
       const mixc = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
       const F = { cell: 3, nx: 0, ny: 0, t: 0, pal: [] };
       F.init = () => {
@@ -472,10 +567,14 @@
         const n = F.nx * F.ny;
         for (const k of ['u', 'v', 'u0', 'v0', 'd', 'd0', 'pr', 'dv']) F[k] = new Float32Array(n);
         F.solid = new Uint8Array(n);
-        const hx = hole.x / c, hy = hole.y / c;
-        F.hx = hx; F.hy = hy; F.hr = (hole.R * 0.95) / c;
+        const hx = hole.x / c,
+          hy = hole.y / c;
+        F.hx = hx;
+        F.hy = hy;
+        F.hr = (hole.R * 0.95) / c;
         for (let j = 0; j < F.ny; j++)
-          for (let i = 0; i < F.nx; i++) F.solid[j * F.nx + i] = Math.hypot(i + 0.5 - hx, j + 0.5 - hy) < F.hr ? 1 : 0;
+          for (let i = 0; i < F.nx; i++)
+            F.solid[j * F.nx + i] = Math.hypot(i + 0.5 - hx, j + 0.5 - hy) < F.hr ? 1 : 0;
         F.img = g.createImageData(W, H);
         const bg = rgb(site.colors.bg);
         F.pal = [
@@ -491,11 +590,20 @@
         for (let j = 0; j < ny; j++)
           for (let i = 0; i < nx; i++) {
             const k = j * nx + i;
-            if (solid[k]) { dst[k] = 0; continue; }
+            if (solid[k]) {
+              dst[k] = 0;
+              continue;
+            }
             const x = Math.min(nx - 1.001, Math.max(0, i - dt * uu[k]));
             const y = Math.min(ny - 1.001, Math.max(0, j - dt * vv[k]));
-            const i0 = x | 0, j0 = y | 0, sx = x - i0, sy = y - j0, b = j0 * nx + i0;
-            dst[k] = (src[b] * (1 - sx) + src[b + 1] * sx) * (1 - sy) + (src[b + nx] * (1 - sx) + src[b + nx + 1] * sx) * sy;
+            const i0 = x | 0,
+              j0 = y | 0,
+              sx = x - i0,
+              sy = y - j0,
+              b = j0 * nx + i0;
+            dst[k] =
+              (src[b] * (1 - sx) + src[b + 1] * sx) * (1 - sy) +
+              (src[b + nx] * (1 - sx) + src[b + nx + 1] * sx) * sy;
           }
       };
       F.project = () => {
@@ -503,14 +611,20 @@
         for (let j = 0; j < ny; j++)
           for (let i = 0; i < nx; i++) {
             const k = j * nx + i;
-            if (solid[k]) { dv[k] = 0; continue; }
-            const ul = i > 0 ? u[k - 1] : u[k], ur = i < nx - 1 ? u[k + 1] : u[k];
-            const vd = j > 0 ? v[k - nx] : v[k], vu = j < ny - 1 ? v[k + nx] : v[k];
+            if (solid[k]) {
+              dv[k] = 0;
+              continue;
+            }
+            const ul = i > 0 ? u[k - 1] : u[k],
+              ur = i < nx - 1 ? u[k + 1] : u[k];
+            const vd = j > 0 ? v[k - nx] : v[k],
+              vu = j < ny - 1 ? v[k + nx] : v[k];
             dv[k] = -0.5 * (ur - ul + vu - vd);
           }
         pr.fill(0);
         const P = (k, i, j, di, dj) => {
-          const ii = i + di, jj = j + dj;
+          const ii = i + di,
+            jj = j + dj;
           if (ii < 0 || jj < 0 || jj >= ny) return pr[k];
           if (ii >= nx) return 0; // saída livre à direita
           const q = jj * nx + ii;
@@ -521,12 +635,21 @@
             for (let i = 0; i < nx; i++) {
               const k = j * nx + i;
               if (solid[k]) continue;
-              pr[k] = (dv[k] + P(k, i, j, -1, 0) + P(k, i, j, 1, 0) + P(k, i, j, 0, -1) + P(k, i, j, 0, 1)) / 4;
+              pr[k] =
+                (dv[k] +
+                  P(k, i, j, -1, 0) +
+                  P(k, i, j, 1, 0) +
+                  P(k, i, j, 0, -1) +
+                  P(k, i, j, 0, 1)) /
+                4;
             }
         for (let j = 0; j < ny; j++)
           for (let i = 0; i < nx; i++) {
             const k = j * nx + i;
-            if (solid[k]) { u[k] = v[k] = 0; continue; }
+            if (solid[k]) {
+              u[k] = v[k] = 0;
+              continue;
+            }
             u[k] -= 0.5 * (P(k, i, j, 1, 0) - P(k, i, j, -1, 0));
             v[k] -= 0.5 * (P(k, i, j, 0, 1) - P(k, i, j, 0, -1));
           }
@@ -541,14 +664,19 @@
             const k = j * nx + i;
             u[k] = 20;
             v[k] = 2.4 * Math.sin(F.t * 1.7 + j * 0.15);
-            d[k] = Math.max(0, 0.4 + 0.45 * Math.sin(j * 0.42 + F.t * 0.9) + 0.2 * Math.sin(j * 1.1 - F.t * 1.6));
+            d[k] = Math.max(
+              0,
+              0.4 + 0.45 * Math.sin(j * 0.42 + F.t * 0.9) + 0.2 * Math.sin(j * 1.1 - F.t * 1.6),
+            );
           }
         // gravidade do buraco negro com arrasto de rotação (efeito Lense–Thirring, de brincadeira)
         for (let j = 1; j < ny - 1; j++)
           for (let i = 1; i < nx - 1; i++) {
             const k = j * nx + i;
             if (solid[k]) continue;
-            const dx = F.hx - i, dy = F.hy - j, r = Math.hypot(dx, dy) + 0.5;
+            const dx = F.hx - i,
+              dy = F.hy - j,
+              r = Math.hypot(dx, dy) + 0.5;
             if (r > F.hr * 7) continue;
             const a = (16 * F.hr) / r;
             u[k] += dt * a * (dx / r + 0.8 * (-dy / r));
@@ -573,10 +701,15 @@
           }
         for (let k = 0; k < u.length; k++) {
           const sp = Math.hypot(u[k], v[k]);
-          if (sp > 45) { u[k] *= 45 / sp; v[k] *= 45 / sp; }
-          u[k] *= 0.9992; v[k] *= 0.9992;
+          if (sp > 45) {
+            u[k] *= 45 / sp;
+            v[k] *= 45 / sp;
+          }
+          u[k] *= 0.9992;
+          v[k] *= 0.9992;
         }
-        F.u0.set(u); F.v0.set(v);
+        F.u0.set(u);
+        F.v0.set(v);
         F.advect(u, F.u0, F.u0, F.v0, dt);
         F.advect(v, F.v0, F.u0, F.v0, dt);
         F.project();
@@ -586,7 +719,8 @@
       };
       F.splat = (x, y, dx, dy, puff) => {
         const { nx, ny, u, v, d, cell: c } = F;
-        const ci = x / c, cj = y / c;
+        const ci = x / c,
+          cj = y / c;
         for (let j = Math.max(0, (cj - 5) | 0); j < Math.min(ny, cj + 6); j++)
           for (let i = Math.max(0, (ci - 5) | 0); i < Math.min(nx, ci + 6); i++) {
             const k = j * nx + i;
@@ -598,18 +732,28 @@
           }
       };
       F.render = () => {
-        const data = F.img.data, { nx, ny, d, cell: c, pal } = F;
+        const data = F.img.data,
+          { nx, ny, d, cell: c, pal } = F;
         for (let y = 0; y < H; y++) {
           const fy = Math.min(ny - 1.001, Math.max(0, (y + 0.5) / c - 0.5));
-          const j0 = fy | 0, ty = fy - j0;
+          const j0 = fy | 0,
+            ty = fy - j0;
           for (let x = 0; x < W; x++) {
             const fx = Math.min(nx - 1.001, Math.max(0, (x + 0.5) / c - 0.5));
-            const i0 = fx | 0, tx = fx - i0, b = j0 * nx + i0;
-            const val = (d[b] * (1 - tx) + d[b + 1] * tx) * (1 - ty) + (d[b + nx] * (1 - tx) + d[b + nx + 1] * tx) * ty;
+            const i0 = fx | 0,
+              tx = fx - i0,
+              b = j0 * nx + i0;
+            const val =
+              (d[b] * (1 - tx) + d[b + 1] * tx) * (1 - ty) +
+              (d[b + nx] * (1 - tx) + d[b + nx + 1] * tx) * ty;
             const s = val * (0.22 + 0.78 * (x / W)) * 3.8;
             const idx = s < 0.05 ? 0 : Math.min(4, (s + BAY[(y & 3) * 4 + (x & 3)] - 0.001) | 0);
-            const col = pal[idx], o = (y * W + x) * 4;
-            data[o] = col[0]; data[o + 1] = col[1]; data[o + 2] = col[2]; data[o + 3] = 255;
+            const col = pal[idx],
+              o = (y * W + x) * 4;
+            data[o] = col[0];
+            data[o + 1] = col[1];
+            data[o + 2] = col[2];
+            data[o + 3] = 255;
           }
         }
       };
@@ -618,7 +762,16 @@
       const rect = (x, y, w, h, c) => px(x, y, c, w, h);
       function iss(x, y) {
         rect(x + 2, y + 7, 30, 1, '#8b94a8');
-        for (const [cx, cy] of [[0, 0], [5, 0], [25, 0], [30, 0], [0, 9], [5, 9], [25, 9], [30, 9]]) {
+        for (const [cx, cy] of [
+          [0, 0],
+          [5, 0],
+          [25, 0],
+          [30, 0],
+          [0, 9],
+          [5, 9],
+          [25, 9],
+          [30, 9],
+        ]) {
           rect(x + cx, y + cy, 4, 6, '#2563eb');
           rect(x + cx + 1, y + cy, 1, 6, '#60a5fa');
           rect(x + cx + 3, y + cy, 1, 6, '#60a5fa');
@@ -649,7 +802,13 @@
       };
       SPR.sat = {
         pal: { b: '#2563eb', B: '#60a5fa', y: '#f5c542', w: '#e8eef8', g: '#6b7280', c: '#7df9ff' },
-        rows: ['bBbB..yy..BbBb', 'bBbB.wwww.BbBb', 'bBbBgwwwwgBbBb', 'bBbB.wwww.BbBb', 'bBbB..cc..BbBb'],
+        rows: [
+          'bBbB..yy..BbBb',
+          'bBbB.wwww.BbBb',
+          'bBbBgwwwwgBbBb',
+          'bBbB.wwww.BbBb',
+          'bBbB..cc..BbBb',
+        ],
       };
       function traffic() {
         const issX = ((t * 9 + W * 0.3) % (W + 80)) - 40;
@@ -664,14 +823,28 @@
         const fl = 3 + (Math.floor(t * 24) % 3);
         rect(rx - fl, ry + 2, fl, 3, '#fb923c');
         rect(rx - fl + 1, ry + 3, Math.max(1, fl - 2), 1, '#fff6d6');
-        if (!reduce && Math.random() < 0.7) sparks.push({ x: rx - fl, y: ry + 3 + Math.random() * 2 - 1, vx: -18 - Math.random() * 10, vy: (Math.random() - 0.5) * 6, life: 0.6, col: Math.random() < 0.5 ? '#ffd166' : '#fb923c' });
+        if (!reduce && Math.random() < 0.7)
+          sparks.push({
+            x: rx - fl,
+            y: ry + 3 + Math.random() * 2 - 1,
+            vx: -18 - Math.random() * 10,
+            vy: (Math.random() - 0.5) * 6,
+            life: 0.6,
+            col: Math.random() < 0.5 ? '#ffd166' : '#fb923c',
+          });
         // cometa
         const k = (t % 12) / 12;
         if (k < 0.22) {
-          const q = k / 0.22, cx = W * (1.05 - q * 1.2), cy = H * (0.04 + q * 0.4);
+          const q = k / 0.22,
+            cx = W * (1.05 - q * 1.2),
+            cy = H * (0.04 + q * 0.4);
           for (let i = 0; i < 26; i++) {
             g.globalAlpha = (1 - i / 26) * 0.9;
-            px(cx + i * 1.7, cy - i * 0.62, i < 2 ? '#ffffff' : i < 10 ? site.colors.b : site.colors.c);
+            px(
+              cx + i * 1.7,
+              cy - i * 0.62,
+              i < 2 ? '#ffffff' : i < 10 ? site.colors.b : site.colors.c,
+            );
           }
           g.globalAlpha = 1;
         }
@@ -730,7 +903,7 @@
             const d2 = dx * dx + dy * dy + 40;
             const pull = Math.min(1, (hole.R * hole.R * 26) / d2) * 0.55;
             x += dx * pull;
-            px(x, y + (dy * pull) * 0.15, site.colors.c);
+            px(x, y + dy * pull * 0.15, site.colors.c);
           }
         }
         for (let gy = 0; gy < H + 12; gy += 12) {
@@ -759,8 +932,8 @@
             let col = null;
             const stripe = Math.sin(ang * 3 + flat * 0.55 - t * 3.2);
             // disco de acreção (parte da frente passa à frente do buraco, a de trás atrás)
-            if (flat > R * 1.25 && flat < R * 3 && ((dy >= 0) === front || r > R * 1.05) ) {
-              if ((dy >= 0) === front) {
+            if (flat > R * 1.25 && flat < R * 3 && (dy >= 0 === front || r > R * 1.05)) {
+              if (dy >= 0 === front) {
                 let v = 0.5 + 0.5 * stripe - (flat - R * 1.25) / (R * 3.6) + (dx < 0 ? 0.28 : -0.1);
                 v = Math.max(0, Math.min(0.999, v));
                 if (v > 0.12) col = DISK[Math.floor(v * 5)];
@@ -791,7 +964,11 @@
             const b = (s / 36) * 6.283;
             const ox = Math.cos(b) * 11;
             const oy = Math.sin(b) * 4.2;
-            px(x + 1 + ox * Math.cos(tilt) - oy * Math.sin(tilt), y + 1 + ox * Math.sin(tilt) + oy * Math.cos(tilt), site.colors.b);
+            px(
+              x + 1 + ox * Math.cos(tilt) - oy * Math.sin(tilt),
+              y + 1 + ox * Math.sin(tilt) + oy * Math.cos(tilt),
+              site.colors.b,
+            );
           }
           g.globalAlpha = 1;
           px(x + rx, y + ry, '#ffffff', 2, 2);
@@ -861,8 +1038,16 @@
 
       function floaters() {
         const items = wide
-          ? [['E=MC2', 0.56, 0.1, 0], ['F=MA', 0.74, 0.58, 2], ['T<0', 0.6, 0.55, 4], ['H|PSI>', 0.86, 0.1, 1]]
-          : [['E=MC2', 0.12, 0.08, 0], ['T<0', 0.45, 0.46, 4]];
+          ? [
+              ['E=MC2', 0.56, 0.1, 0],
+              ['F=MA', 0.74, 0.58, 2],
+              ['T<0', 0.6, 0.55, 4],
+              ['H|PSI>', 0.86, 0.1, 1],
+            ]
+          : [
+              ['E=MC2', 0.12, 0.08, 0],
+              ['T<0', 0.45, 0.46, 4],
+            ];
         for (const [s, fx, fy, ph] of items) {
           const x = fx * W + Math.sin(t * 0.8 + ph) * 2;
           const y = fy * H + Math.cos(t * 0.9 + ph) * 2;
@@ -880,7 +1065,12 @@
         if (ghost) spr(st === 'alive' ? SPR.catD : SPR.catA, bx + 4, by - 4, { a: 0.35 });
         spr(SPR.box, bx, by, {});
         const label = cat.state === 'sup' ? '?' : st === 'alive' ? T.alive : T.dead;
-        text(label, cat.x - textW(label) / 2, by + 8, cat.state === 'sup' ? '#9aa5c6' : st === 'alive' ? '#86efac' : '#f87171');
+        text(
+          label,
+          cat.x - textW(label) / 2,
+          by + 8,
+          cat.state === 'sup' ? '#9aa5c6' : st === 'alive' ? '#86efac' : '#f87171',
+        );
         if (cat.state !== 'sup' && t > cat.until) cat.state = 'sup';
       }
 
@@ -965,11 +1155,20 @@
         px(ax + 4, ay + 16 + fl, '#ffd166');
         px(ax + 8, ay + 16 + fl, '#ffd166');
         spr(SPR.armor, ax, ay);
-        if (!reduce && Math.random() < 0.4) sparks.push({ x: ax + 4 + Math.random() * 4, y: ay + 15, vx: -10 - Math.random() * 6, vy: 4 + Math.random() * 6, life: 0.5, col: '#ffd166' });
+        if (!reduce && Math.random() < 0.4)
+          sparks.push({
+            x: ax + 4 + Math.random() * 4,
+            y: ay + 15,
+            vx: -10 - Math.random() * 6,
+            vy: 4 + Math.random() * 6,
+            life: 0.5,
+            col: '#ffd166',
+          });
 
         updateAstro();
         drawPortal(portal.x, portal.y, portal.open);
-        if (astro.phase !== 1 || astro.sx > 0.15) spr(SPR.astro, astro.x, astro.y, { sx: astro.sx, sy: astro.sy });
+        if (astro.phase !== 1 || astro.sx > 0.15)
+          spr(SPR.astro, astro.x, astro.y, { sx: astro.sx, sy: astro.sy });
         blackHole(true);
         if (!behind) spr(SPR.capy, hx, hy, { flip: !movingRight });
         drawCat();
