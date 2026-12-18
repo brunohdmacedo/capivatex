@@ -9,7 +9,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: 'v1.7',
+    version: 'v1.7.0',
     date: '2026-12-18',
     title: 'Figuras TikZ e aba de Tutoriais',
     scope: ['app', 'site'],
