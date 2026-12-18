@@ -1,0 +1,50 @@
+% Modelo de tese/dissertação com capítulos em arquivos separados.
+\documentclass[12pt,a4paper,twoside,openright]{report}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[brazilian]{babel}
+\usepackage[a4paper,inner=3cm,outer=2cm,top=3cm,bottom=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  {\Large Universidade Exemplo\par}
+  \vspace{4cm}
+  {\huge\bfseries Título da Tese\par}
+  \vspace{2cm}
+  {\Large Nome do Autor\par}
+  \vfill
+  {\large Cidade, \the\year\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\chapter*{Resumo}
+Resumo da tese.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\cleardoublepage
+\pagenumbering{arabic}
+\include{capitulos/introducao}
+\include{capitulos/conclusao}
+
+\bibliographystyle{plainnat}
+\bibliography{referencias}
+
+\end{document}

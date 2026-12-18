@@ -1,0 +1,10 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+minimumReleaseAgeExclude:
+  - lucide-react@1.90.0
+# O único script de instalação é o aviso de apoio do tesseract.js (opencollective): não precisa rodar.
+allowBuilds:
+  tesseract.js: false
+ignoredBuiltDependencies:
+  - tesseract.js

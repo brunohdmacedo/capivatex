@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'self'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Recuperar senha · CapivaTeX</title>
+    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./guard.js"></script>
+    <script src="./config.js"></script>
+  </head>
+  <body>
+    <main>
+      <div class="brand">
+        <img src="./logo.svg" alt="" />
+        <div>
+          <h1>CapivaTeX</h1>
+          <small>LaTeX online &amp; offline · CapivaTech</small>
+        </div>
+      </div>
+      <section class="card">
+        <h2>Recuperar senha</h2>
+        <p class="lead">Enviaremos um link para você criar uma nova senha.</p>
+        <form id="form">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" autocomplete="email" required />
+          <button type="submit">Enviar link</button>
+        </form>
+        <p id="msg" class="msg" role="alert"></p>
+        <div class="links"><a href="./entrar.html">Voltar</a><span></span></div>
+      </section>
+    </main>
+    <script type="module" src="./src/recuperar.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'self'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Nova senha · CapivaTeX</title>
+    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./guard.js"></script>
+    <script src="./config.js"></script>
+  </head>
+  <body>
+    <main>
+      <div class="brand">
+        <img src="./logo.svg" alt="" />
+        <div>
+          <h1>CapivaTeX</h1>
+          <small>LaTeX online &amp; offline · CapivaTech</small>
+        </div>
+      </div>
+      <section class="card">
+        <h2>Nova senha</h2>
+        <p class="lead">Escolha uma nova senha para a sua conta.</p>
+        <form id="form" hidden>
+          <label for="password">Nova senha (mín. 8 caracteres)</label>
+          <input id="password" type="password" autocomplete="new-password" minlength="8" required />
+          <label for="confirm">Repita a senha</label>
+          <input id="confirm" type="password" autocomplete="new-password" minlength="8" required />
+          <button type="submit">Salvar senha</button>
+        </form>
+        <p id="msg" class="msg" role="alert"></p>
+        <div class="links"><a href="./entrar.html">Voltar</a><span></span></div>
+      </section>
+    </main>
+    <script type="module" src="./src/redefinir.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+\documentclass[24pt,a0paper,portrait]{tikzposter}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+
+\title{Título do Pôster}
+\author{Seu Nome}
+\institute{Departamento, Universidade}
+\usetheme{Default}
+
+\begin{document}
+\maketitle
+
+\block{Introdução}{
+  Apresente o problema e a motivação em poucas linhas. Pôsteres funcionam melhor
+  com frases curtas, figuras grandes e pouco texto.
+}
+
+\begin{columns}
+  \column{0.5}
+  \block{Métodos}{
+    \begin{itemize}
+      \item Primeiro passo do método
+      \item Segundo passo do método
+    \end{itemize}
+  }
+  \column{0.5}
+  \block{Resultados}{
+    \[ \int_0^1 x^2\,dx = \tfrac{1}{3} \]
+  }
+\end{columns}
+
+\block{Conclusões}{
+  Resuma as conclusões e os contatos.
+}
+
+\end{document}

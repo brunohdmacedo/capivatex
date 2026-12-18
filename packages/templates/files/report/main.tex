@@ -1,0 +1,51 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[brazilian]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+
+\title{Relatório Técnico}
+\author{Seu Nome\\Instituição}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\chapter{Introdução}
+Apresente o contexto, o problema e os objetivos do relatório.
+
+\chapter{Desenvolvimento}
+\section{Metodologia}
+Descreva o que foi feito. Equações numeradas ficam assim:
+\begin{equation}
+  E = mc^2.
+\end{equation}
+
+\section{Resultados}
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lrr}
+    \toprule
+    Amostra & Medida A & Medida B \\
+    \midrule
+    1 & 10{,}2 & 3{,}4 \\
+    2 & 11{,}8 & 3{,}9 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Resultados de exemplo.}
+\end{table}
+
+\chapter{Conclusão}
+Resuma os achados e os próximos passos.
+
+\end{document}

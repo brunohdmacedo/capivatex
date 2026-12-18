@@ -1,0 +1,9 @@
+{
+  "build": {
+    "beforeBuildCommand": "pnpm --filter capivatex-web build",
+    "frontendDist": "../../web/dist"
+  },
+  "bundle": {
+    "externalBin": []
+  }
+}

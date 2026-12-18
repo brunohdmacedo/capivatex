@@ -1,0 +1,24 @@
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\begin{document}
+\title{Título do artigo}
+\author{Seu Nome}
+\affiliation{\institution{Universidade}\city{Cidade}\country{País}}
+\email{voce@exemplo.org}
+
+\begin{abstract}
+Resumo do artigo (classe \texttt{acmart}, ACM; opção \texttt{nonacm} para rascunho).
+\end{abstract}
+\keywords{exemplo, modelo}
+\maketitle
+
+\section{Introdução}
+Texto de exemplo com citação~\cite{knuth}.
+
+\begin{thebibliography}{1}
+\bibitem{knuth} D.~E. Knuth. 1984. \emph{The TeXbook}. Addison-Wesley.
+\end{thebibliography}
+\end{document}

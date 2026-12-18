@@ -1,0 +1,106 @@
+{
+  "project": "CapivaTeX",
+  "entries": [
+    {
+      "version": "v1.7.0",
+      "date": "2026-12-18",
+      "title": "Figuras TikZ e aba de Tutoriais",
+      "scope": ["app", "site"],
+      "items": [
+        "Figuras TikZ: botão novo na barra do projeto abre um quadro de desenho com o código TikZ ao vivo ao lado; clique numa forma e a linha do código acende, edite o código e o desenho muda junto.",
+        "Desenho guiado: ponto, segmento, seta, círculo, arco, ângulo, curva, polígono e texto com rótulos em LaTeX, malha com encaixe, alças para arrastar, desfazer/refazer e zoom.",
+        "Gráficos de funções escritos como no papel (2x+1, sen(x), e^x): y = f(x), paramétricas e polares, área sob a curva e entre duas curvas, campos vetoriais e eixos com malha; funções que explodem (tan, 1/x) são cortadas nos polos.",
+        "Quase 30 peças prontas feitas só com TikZ básico: mecânica (bloco, plano inclinado, mola, roldana, pêndulo), circuitos (resistor, capacitor, pilha, chave, lâmpada) e diagramas de Feynman (férmion, fóton, glúon).",
+        "Cole um TikZ existente no código e continue editando desenhando; o que o app não entende fica guardado intacto.",
+        "Inserir no documento: a figura entra no cursor (nunca antes do \\begin{document}) e os pacotes que faltam entram no preâmbulo; também dá para salvar na biblioteca do projeto (pasta figuras/).",
+        "Aba Tutoriais: guia de LaTeX com 9 lições e exemplos para copiar ou inserir no documento, e um carrossel com os vídeos do canal youtube.com/@brunohdmacedo (abre no navegador). Disponível na tela inicial e no botão do livro dentro do projeto."
+      ]
+    },
+    {
+      "version": "v1.6.0",
+      "date": "2026-12-16",
+      "title": "Sugestões estilo Overleaf, motores LaTeX e sincronização com o Overleaf",
+      "scope": ["app", "site"],
+      "items": [
+        "App: sugestões ao digitar, como no Overleaf — chaves do .bib em \\cite, rótulos em \\ref e \\eqref, imagens em \\includegraphics, arquivos em \\input e \\include, pacotes em \\usepackage.",
+        "App: comandos de matemática (\\frac, \\sum, \\int, matrizes, letras gregas) só aparecem dentro de fórmulas; blocos prontos de figura, tabela, equação, lista, teorema e seções.",
+        "App: seus próprios \\newcommand também entram nas sugestões; o índice do projeto se atualiza sozinho.",
+        "App (desktop): pdfLaTeX e XeLaTeX funcionam mesmo sem TeX instalado, usando o Tectonic embarcado.",
+        "App (desktop): botão \"Instalar LuaLaTeX\" baixa o TinyTeX do GitHub (com conferência de SHA-256) e ativa pdfLaTeX, XeLaTeX e LuaLaTeX nativos.",
+        "App: projetos do Overleaf (integração Git, plano pago) sincronizam sozinhos a cada 20 segundos, com indicador na barra do editor.",
+        "macOS: sem certificado da Apple, o app é assinado em modo ad-hoc; se o Mac disser que ele \"está danificado\", rode xattr -cr /Applications/CapivaTeX.app (o site e as notas do release explicam).",
+        "Releases: fluxo \"Release (instaladores)\" com versão automática, notas geradas desta página e correções no CI.",
+        "Site: as atualizações agora abrem e fecham (a mais recente vem aberta) e há botões para expandir ou recolher tudo."
+      ]
+    },
+    {
+      "version": "v1.5",
+      "date": "2026-12-15",
+      "title": "Downloads dos aplicativos",
+      "scope": ["app", "site"],
+      "items": [
+        "Site: nova seção \"Baixar\" com os instaladores de Windows (.exe e .msi), macOS (Apple Silicon e Intel) e Linux (AppImage e .deb), ligada aos releases do GitHub.",
+        "Site: destaca o sistema do visitante e mostra a versão e o tamanho de cada arquivo quando há release publicado.",
+        "App: link \"Baixar\" no rodapé da página inicial e na janela \"Sobre e novidades\"."
+      ]
+    },
+    {
+      "version": "v1.4",
+      "date": "2026-12-15",
+      "title": "IA opcional, Home nova, site responsivo e esta página",
+      "scope": ["app", "site"],
+      "items": [
+        "App: leitura de manuscrito por IA na nuvem (opcional, desligada por padrão; usa a sua chave da API, guardada só na memória).",
+        "App: a página inicial ganhou o fundo animado do site, com chuva de LaTeX e símbolos de física.",
+        "App: rodapé com os créditos, janela \"Sobre e novidades\" e foto do autor.",
+        "Site: layout responsivo para celular, tablet e telas grandes.",
+        "Site: nova seção \"LaTeX básico\" (estrutura, capítulos, tabelas, figuras, quadros e equações).",
+        "Site: seção \"Sobre o autor\" com contatos e redes, e rodapé com os créditos.",
+        "Site e app: esta página dinâmica de novidades, alimentada por um único arquivo (changelog.json).",
+        "Linux: AppImage e .deb entram no fluxo de release (ainda não testado em uma máquina Linux)."
+      ]
+    },
+    {
+      "version": "v1.3",
+      "date": "2026-12-15",
+      "title": "Foto → LaTeX",
+      "scope": ["app", "site"],
+      "items": [
+        "OCR local de fotos e PDFs escaneados, com rascunho LaTeX para revisar.",
+        "Aviso claro sobre os limites com manuscrito e fórmulas à mão."
+      ]
+    },
+    {
+      "version": "v1.2",
+      "date": "2026-12-15",
+      "title": "Importar do Word",
+      "scope": ["app", "site"],
+      "items": [
+        "Converte um documento .docx em projeto LaTeX (títulos, listas, tabelas, figuras e equações).",
+        "Limites da conversão descritos no tutorial."
+      ]
+    },
+    {
+      "version": "v1.1",
+      "date": "2026-12-15",
+      "title": "Nova identidade visual do site",
+      "scope": ["site"],
+      "items": [
+        "Tema escuro \"laboratório\" com fundo animado de código LaTeX e símbolos da física.",
+        "Demonstração ao vivo no topo e galeria de equações clássicas (clique para copiar).",
+        "Números do projeto e animações de entrada (desligadas para quem prefere menos movimento)."
+      ]
+    },
+    {
+      "version": "v1.0",
+      "date": "2026-12-15",
+      "title": "Primeira versão",
+      "scope": ["app", "site"],
+      "items": [
+        "Editor LaTeX offline-first para Windows, macOS e navegador, com PDF ao lado e SyncTeX.",
+        "Modelos, Git, colaboração, histórico, revisão, contas e cofre criptografado.",
+        "Página de apresentação com tutoriais, atalhos, limites conhecidos e perguntas frequentes."
+      ]
+    }
+  ]
+}

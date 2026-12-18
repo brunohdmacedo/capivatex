@@ -1,0 +1,19 @@
+{
+  "name": "capivatex-site",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "capivatex-sync": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}

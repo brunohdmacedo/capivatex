@@ -1,0 +1,39 @@
+% Modelo de currículo (moderncv).
+\documentclass[11pt,a4paper,sans]{moderncv}
+\moderncvstyle{classic}
+\moderncvcolor{blue}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage[scale=0.78]{geometry}
+
+\name{Seu}{Nome}
+\title{Currículo}
+\address{Rua Exemplo, 123}{Cidade -- UF}{Brasil}
+\phone[mobile]{+55~(11)~90000-0000}
+\email{voce@exemplo.com}
+\social[github]{seu-usuario}
+
+\begin{document}
+\makecvtitle
+
+\section{Formação}
+\cventry{2020--2024}{Bacharelado em Física}{Universidade Exemplo}{Cidade}{}{Trabalho de conclusão sobre \LaTeX.}
+
+\section{Experiência}
+\cventry{2024--atual}{Pesquisador}{Laboratório Exemplo}{Cidade}{}{%
+\begin{itemize}
+\item Análise de dados experimentais;
+\item Redação de artigos em \LaTeX.
+\end{itemize}}
+
+\section{Idiomas}
+\cvitem{Português}{Nativo}
+\cvitem{Inglês}{Avançado}
+
+\section{Habilidades}
+\cvitem{Programação}{Python, C, \LaTeX}
+
+\end{document}

@@ -1,0 +1,30 @@
+\documentclass[review,3p,times]{elsarticle}
+\usepackage{amsmath}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\journal{Nome do periódico}
+
+\begin{document}
+\begin{frontmatter}
+\title{Título do artigo}
+\author[inst]{Seu Nome\corref{cor}}
+\ead{voce@exemplo.org}
+\cortext[cor]{Autor para correspondência}
+\affiliation[inst]{organization={Departamento, Universidade},city={Cidade},country={País}}
+\begin{abstract}
+Resumo do artigo (classe \texttt{elsarticle}, Elsevier).
+\end{abstract}
+\begin{keyword}
+palavra-chave \sep outra palavra-chave
+\end{keyword}
+\end{frontmatter}
+
+\section{Introdução}
+Texto de exemplo com citação~\cite{knuth} e equação:
+\begin{equation}
+  E = mc^2.
+\end{equation}
+
+\begin{thebibliography}{1}
+\bibitem{knuth} D.~E. Knuth, \emph{The TeXbook}, Addison-Wesley, 1984.
+\end{thebibliography}
+\end{document}

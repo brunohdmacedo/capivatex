@@ -1,0 +1,62 @@
+% Modelo ABNT (NBR 14724) com a classe abntex2.
+\documentclass[12pt,openright,oneside,a4paper,chapter=TITLE,section=TITLE,brazil]{abntex2}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[alf]{abntex2cite}
+
+\titulo{Título do Trabalho Acadêmico}
+\autor{Nome do Autor}
+\local{Cidade}
+\data{\the\year}
+\instituicao{Universidade Exemplo \par Programa de Pós-Graduação}
+\tipotrabalho{Dissertação (Mestrado)}
+\preambulo{Dissertação apresentada ao Programa de Pós-Graduação como requisito parcial
+para obtenção do título de Mestre.}
+\orientador{Prof. Dr. Nome do Orientador}
+
+\makeatletter
+\hypersetup{pdftitle={\@title}, pdfauthor={\@author}, colorlinks=true,
+  linkcolor=black, citecolor=black, urlcolor=blue}
+\makeatother
+
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0.2cm}
+\makeindex
+
+\begin{document}
+\pretextual
+\imprimircapa
+\imprimirfolhaderosto
+
+\begin{resumo}
+  Escreva aqui o resumo do trabalho, com no máximo 500 palavras.
+
+  \textbf{Palavras-chave}: latex. abntex. modelo.
+\end{resumo}
+
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+\textual
+\chapter{Introdução}
+Este modelo segue as normas da ABNT. Citações no sistema autor-data:
+\citeonline{abntex2modelo} afirma que modelos poupam tempo~\cite{knuth1984}.
+
+\section{Objetivos}
+Descreva aqui os objetivos do trabalho.
+
+\chapter{Conclusão}
+Conclua o trabalho aqui.
+
+\postextual
+\bibliography{referencias}
+\end{document}

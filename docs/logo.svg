@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CapivaTeX">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#0B2119"/>
+      <stop offset="1" stop-color="#020605"/>
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect x="14" y="14" width="484" height="484" rx="112" fill="url(#bg)"/>
+  <rect x="14" y="14" width="484" height="484" rx="112" fill="none" stroke="#00FF9C" stroke-opacity=".55" stroke-width="3" filter="url(#soft)"/>
+
+  <g transform="translate(0,-26)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- trilhas do circuito -->
+    <g fill="none" stroke="#00FF9C" stroke-width="7" filter="url(#soft)">
+      <path d="M134 246 H96 V214"/>
+      <path d="M206 318 V366 H150 V392"/>
+      <path d="M268 318 V392"/>
+      <path d="M332 318 V350 H388 V392"/>
+    </g>
+
+    <!-- orelha -->
+    <ellipse cx="214" cy="150" rx="19" ry="15" fill="#8A5636" stroke="#00FF9C" stroke-width="5"/>
+    <ellipse cx="168" cy="158" rx="30" ry="23" fill="#B07448" stroke="#00FF9C" stroke-width="6"/>
+    <ellipse cx="168" cy="160" rx="14" ry="10" fill="#5A341F"/>
+
+    <!-- cabeça -->
+    <path d="M128 252 C128 192 170 160 232 158 L334 158 C376 158 396 184 398 216 L398 264 C398 296 376 312 342 312 L192 312 C150 312 128 290 128 252 Z"
+          fill="#07140F" stroke="#00FF9C" stroke-width="8" filter="url(#glow)"/>
+    <!-- focinho -->
+    <path d="M352 166 C386 166 406 192 406 226 L406 272 C406 298 386 312 358 310 C346 282 344 204 352 166 Z"
+          fill="#B07448" stroke="#00FF9C" stroke-width="6"/>
+    <rect x="380" y="176" width="30" height="22" rx="10" fill="#3A2214"/>
+    <circle cx="392" cy="187" r="3.5" fill="#B07448"/>
+    <path d="M366 282 H396" stroke="#3A2214" stroke-width="5" fill="none"/>
+    <path d="M358 238 H386 M358 252 H380" stroke="#8A5636" stroke-width="4" fill="none"/>
+
+    <!-- viseira -->
+    <rect x="212" y="204" width="118" height="42" rx="21" fill="#0A1F17" stroke="#9B6BFF" stroke-width="5"/>
+    <g fill="#00FF9C" filter="url(#glow)">
+      <ellipse cx="247" cy="225" rx="15" ry="9"/>
+      <ellipse cx="294" cy="225" rx="15" ry="9"/>
+    </g>
+
+    <!-- nós: Σ  ∫  \  $ -->
+    <g fill="#06110D" stroke="#00FF9C" stroke-width="5">
+      <circle cx="96" cy="196" r="22"/>
+      <circle cx="150" cy="414" r="22"/>
+      <circle cx="268" cy="414" r="22"/>
+      <circle cx="388" cy="414" r="22"/>
+    </g>
+    <g fill="#00FF9C" font-family="'Segoe UI Symbol','Cambria Math','DejaVu Sans',Arial,sans-serif" font-size="26" font-weight="700" text-anchor="middle">
+      <text x="96" y="205">Σ</text>
+      <text x="150" y="423">∫</text>
+      <text x="268" y="423">\</text>
+      <text x="388" y="423">$</text>
+    </g>
+  </g>
+</svg>

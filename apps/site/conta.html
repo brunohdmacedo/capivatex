@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'self'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Minha conta · CapivaTeX</title>
+    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./guard.js"></script>
+    <script src="./config.js"></script>
+  </head>
+  <body>
+    <main>
+      <div class="brand">
+        <img src="./logo.svg" alt="" />
+        <div>
+          <h1>CapivaTeX</h1>
+          <small>LaTeX online &amp; offline · CapivaTech</small>
+        </div>
+      </div>
+      <section class="card">
+        <p id="loading" class="lead">Carregando…</p>
+        <div id="account" hidden>
+          <h2>Minha conta</h2>
+          <dl>
+            <dt>E-mail</dt>
+            <dd id="who-email"></dd>
+            <dt>Nome</dt>
+            <dd id="who-name"></dd>
+            <dt>Login</dt>
+            <dd id="who-provider"></dd>
+          </dl>
+          <a id="open-app" class="btn" href="#" rel="noopener">Abrir o CapivaTeX</a>
+          <form id="profile-form">
+            <label for="name">Alterar nome</label>
+            <input id="name" type="text" maxlength="80" />
+            <button type="submit" class="secondary">Salvar nome</button>
+          </form>
+          <form id="password-form">
+            <div id="password-card">
+              <label for="password">Nova senha (mín. 8 caracteres)</label>
+              <input id="password" type="password" autocomplete="new-password" minlength="8" />
+              <button type="submit" class="secondary">Alterar senha</button>
+            </div>
+          </form>
+          <button id="signout" type="button" class="secondary">Sair</button>
+        </div>
+        <p id="msg" class="msg" role="alert"></p>
+      </section>
+    </main>
+    <script type="module" src="./src/conta.ts"></script>
+  </body>
+</html>

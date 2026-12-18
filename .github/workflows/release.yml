@@ -1,0 +1,190 @@
+name: Release (instaladores)
+
+# PUBLICAR VERSÃO (como no BrUMaRe): Actions > "Release (instaladores)" > Run workflow > informe a versão
+# (ex.: 1.5.0). O fluxo põe a versão nos arquivos, cria a tag v1.5.0, compila Windows (.exe/.msi),
+# macOS (.dmg Apple Silicon e Intel) e Linux (.AppImage/.deb) e cria o Release com as notas de
+# docs/changelog.json. Também roda ao enviar uma tag v* (a tag precisa bater com a versão dos arquivos).
+#
+# ASSINATURA (opcional): sem os segredos abaixo o build sai sem assinar, como antes. Cadastre-os em
+# Settings > Secrets and variables > Actions. Nada é lido de arquivos do repositório.
+#   Windows:  WINDOWS_CERTIFICATE (PFX em base64), WINDOWS_CERTIFICATE_PASSWORD
+#   macOS:    APPLE_CERTIFICATE (.p12 em base64), APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
+#             APPLE_ID, APPLE_PASSWORD (senha de app), APPLE_TEAM_ID  (assina e notariza)
+#   Updater:  TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: 'Versão a publicar (ex.: 1.6.0). O changelog (site e app) ganha a entrada v1.6.0 sozinho.'
+        required: true
+        type: string
+      rascunho:
+        description: 'Criar o Release como rascunho (para revisar antes de aparecer)'
+        type: boolean
+        default: false
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: publicar-${{ github.event.inputs.versao || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      versao: ${{ steps.v.outputs.versao }}
+      tag: ${{ steps.v.outputs.tag }}
+      notas: ${{ steps.v.outputs.notas }}
+    steps:
+      - name: Checkout (repositório SHA-256; o actions/checkout só entende SHA-1)
+        shell: bash
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          # Histórico e tags completos: o changelog é montado com os commits desde o release anterior.
+          git -c protocol.version=2 fetch -q origin "${{ github.sha }}"
+          git fetch -q --tags origin
+          git checkout -q FETCH_HEAD
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Conferir a versão, atualizar os arquivos e criar a tag
+        id: v
+        env:
+          ENTRADA: ${{ github.event.inputs.versao }}
+          TOKEN: ${{ github.token }}
+        run: |
+          V="${ENTRADA:-$GITHUB_REF_NAME}"; V="${V#v}"; V="$(echo "$V" | tr -d '[:space:]')"
+          echo "### Publicando o CapivaTeX $V" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/versao.mjs "$V"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            if ! git diff --quiet; then
+              echo "::error::A tag v$V aponta para arquivos em outra versão. Rode 'node scripts/versao.mjs $V', faça commit e crie a tag de novo, ou use Run workflow."; exit 1
+            fi
+          fi
+          # O changelog (site e app) passa a ter a mesma versão do Release do GitHub.
+          node scripts/changelog-release.mjs "$V"
+          pnpm sync:changelog
+          pnpm exec prettier --write docs/changelog.json packages/ui/src/data/changelog.ts > /dev/null
+          if [ "$GITHUB_EVENT_NAME" != "push" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git remote set-url origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+            if ! git diff --quiet; then
+              git add -A && git commit -q -m "chore: versão $V"
+              git push origin "HEAD:${{ github.event.repository.default_branch }}"
+            fi
+            git tag -f "v$V"
+            git push -f origin "refs/tags/v$V"
+          fi
+          echo "versao=$V" >> "$GITHUB_OUTPUT"; echo "tag=v$V" >> "$GITHUB_OUTPUT"
+          { echo "notas<<FIM_NOTAS"; node scripts/notas-release.mjs "$V"; echo "FIM_NOTAS"; } >> "$GITHUB_OUTPUT"
+
+  desktop:
+    needs: preparar
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-15-intel, target: x86_64-apple-darwin }
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    env:
+      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+    steps:
+      - name: Checkout da tag (repositório SHA-256; o actions/checkout só entende SHA-1)
+        shell: bash
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          git -c protocol.version=2 fetch -q --depth=1 origin "refs/tags/${{ needs.preparar.outputs.tag }}"
+          git checkout -q FETCH_HEAD
+      - name: Dependências do Tauri (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: '${{ matrix.target }}' }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: apps/desktop/src-tauri }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/fetch-tectonic.mjs --target ${{ matrix.target }}
+      - run: node scripts/fetch-ocr.mjs
+      - name: Importar certificado de assinatura (Windows)
+        if: runner.os == 'Windows' && env.WINDOWS_CERTIFICATE != ''
+        shell: pwsh
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP 'cert.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $pass = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+          $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $pass
+          Remove-Item $pfx
+          # O Tauri mescla tauri.windows.conf.json na configuração só neste sistema.
+          @{ bundle = @{ windows = @{
+            certificateThumbprint = $cert.Thumbprint
+            digestAlgorithm = 'sha256'
+            timestampUrl = 'http://timestamp.digicert.com'
+          } } } | ConvertTo-Json -Depth 5 | Set-Content apps/desktop/src-tauri/tauri.windows.conf.json
+      - name: Conferir certificado da Apple (macOS)
+        id: apple
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # Só assina/notariza se o .p12 dos secrets for válido; se estiver vazio ou
+          # inválido, gera o app sem assinatura em vez de derrubar a build inteira.
+          ok=false
+          if [ -n "$APPLE_CERTIFICATE" ]; then
+            p12="$RUNNER_TEMP/apple.p12"; kc="$RUNNER_TEMP/check.keychain-db"
+            if printf '%s' "$APPLE_CERTIFICATE" | base64 --decode > "$p12" 2>/dev/null \
+              && security create-keychain -p tmp "$kc" \
+              && security import "$p12" -k "$kc" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign >/dev/null 2>&1; then
+              ok=true
+            else
+              echo "::warning::Secret APPLE_CERTIFICATE inválido (precisa ser .p12 em base64 + senha correta). Build sem assinatura."
+            fi
+            rm -f "$p12"; security delete-keychain "$kc" 2>/dev/null || true
+          fi
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+          # Sem certificado válido, assina "ad-hoc" (identidade "-", gratuita): em Mac com chip
+          # Apple isso troca "está danificado" por "desenvolvedor não identificado".
+          if [ "$ok" != true ]; then echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"; fi
+          # As variáveis só passam a existir se o certificado for válido: o Tauri trata
+          # variável vazia como "definida" e tentaria importar um certificado vazio.
+          if [ "$ok" = true ]; then
+            for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+              if [ -n "${!v}" ]; then echo "$v=${!v}" >> "$GITHUB_ENV"; fi
+            done
+          fi
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: apps/desktop
+          args: --target ${{ matrix.target }}
+          tagName: ${{ needs.preparar.outputs.tag }}
+          releaseName: CapivaTeX ${{ needs.preparar.outputs.versao }}
+          releaseBody: ${{ needs.preparar.outputs.notas }}
+          releaseDraft: ${{ github.event.inputs.rascunho == 'true' }}
+          prerelease: ${{ contains(needs.preparar.outputs.versao, '-') }}
