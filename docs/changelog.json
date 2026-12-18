@@ -2,6 +2,21 @@
   "project": "CapivaTeX",
   "entries": [
     {
+      "version": "v1.7",
+      "date": "2026-12-18",
+      "title": "Figuras TikZ e aba de Tutoriais",
+      "scope": ["app", "site"],
+      "items": [
+        "Figuras TikZ: botão novo na barra do projeto abre um quadro de desenho com o código TikZ ao vivo ao lado; clique numa forma e a linha do código acende, edite o código e o desenho muda junto.",
+        "Desenho guiado: ponto, segmento, seta, círculo, arco, ângulo, curva, polígono e texto com rótulos em LaTeX, malha com encaixe, alças para arrastar, desfazer/refazer e zoom.",
+        "Gráficos de funções escritos como no papel (2x+1, sen(x), e^x): y = f(x), paramétricas e polares, área sob a curva e entre duas curvas, campos vetoriais e eixos com malha; funções que explodem (tan, 1/x) são cortadas nos polos.",
+        "Quase 30 peças prontas feitas só com TikZ básico: mecânica (bloco, plano inclinado, mola, roldana, pêndulo), circuitos (resistor, capacitor, pilha, chave, lâmpada) e diagramas de Feynman (férmion, fóton, glúon).",
+        "Cole um TikZ existente no código e continue editando desenhando; o que o app não entende fica guardado intacto.",
+        "Inserir no documento: a figura entra no cursor (nunca antes do \\begin{document}) e os pacotes que faltam entram no preâmbulo; também dá para salvar na biblioteca do projeto (pasta figuras/).",
+        "Aba Tutoriais: guia de LaTeX com 9 lições e exemplos para copiar ou inserir no documento, e um carrossel com os vídeos do canal youtube.com/@brunohdmacedo (abre no navegador). Disponível na tela inicial e no botão do livro dentro do projeto."
+      ]
+    },
+    {
       "version": "v1.6.0",
       "date": "2026-12-16",
       "title": "Sugestões estilo Overleaf, motores LaTeX e sincronização com o Overleaf",

@@ -10,7 +10,9 @@ import {
   Loader2,
   MoreVertical,
   Moon,
+  BookOpen,
   Package,
+  PenTool,
   Play,
   Sun,
   SunMoon,
@@ -26,6 +28,10 @@ import { CollabDialog } from './CollabDialog';
 import { HistoryDialog } from './HistoryDialog';
 import { ReviewDialog } from './ReviewDialog';
 import { PackagesDialog } from './PackagesDialog';
+import { TikzDialog } from '../tikz/TikzDialog';
+import { TutorialsPage } from '../tutorials/TutorialsPage';
+import { Dialog } from './ui/dialog';
+import { useTikzT } from '../tikz/strings';
 import { Button } from './ui/button';
 
 const NEXT_THEME: Record<ThemeMode, ThemeMode> = { system: 'light', light: 'dark', dark: 'system' };
@@ -58,6 +64,10 @@ export function Toolbar() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [collabOpen, setCollabOpen] = useState(false);
   const [driveOpen, setDriveOpen] = useState(false);
+  const [tikzOpen, setTikzOpen] = useState(false);
+  const [tutorialsOpen, setTutorialsOpen] = useState(false);
+  const tikzInsert = useApp((s) => s.tikzInsert);
+  const tikzT = useTikzT();
   const [moreOpen, setMoreOpen] = useState(false);
   const ThemeIcon = THEME_ICON[settings.theme];
 
@@ -205,6 +215,24 @@ export function Toolbar() {
           </Button>
           <Button
             size="icon"
+            onClick={() => setTutorialsOpen(true)}
+            title={t('tutorials')}
+            aria-label={t('tutorials')}
+            data-testid="open-tutorials"
+          >
+            <BookOpen />
+          </Button>
+          <Button
+            size="icon"
+            onClick={() => setTikzOpen(true)}
+            title={tikzT.open}
+            aria-label={tikzT.open}
+            data-testid="open-tikz"
+          >
+            <PenTool />
+          </Button>
+          <Button
+            size="icon"
             onClick={() => setPackagesOpen(true)}
             title={t('packages')}
             aria-label={t('packages')}
@@ -248,6 +276,21 @@ export function Toolbar() {
       <GitDialog open={gitOpen} onClose={() => setGitOpen(false)} />
       <HistoryDialog open={historyOpen} onClose={() => setHistoryOpen(false)} />
       <ReviewDialog />
+      <TikzDialog open={tikzOpen} onClose={() => setTikzOpen(false)} />
+      <Dialog
+        open={tutorialsOpen}
+        onClose={() => setTutorialsOpen(false)}
+        title={t('tutorials')}
+        className="w-[min(96vw,60rem)]"
+        testId="tutorials-dialog"
+      >
+        <TutorialsPage
+          onInsert={(code, preamble) => {
+            tikzInsert(code, preamble);
+            setTutorialsOpen(false);
+          }}
+        />
+      </Dialog>
       <CollabDialog open={collabOpen} onClose={() => setCollabOpen(false)} />
       <PackagesDialog open={packagesOpen} onClose={() => setPackagesOpen(false)} />
     </header>

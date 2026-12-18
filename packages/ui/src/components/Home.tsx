@@ -1,10 +1,11 @@
 import logo from '../assets/logo.svg';
-import { Home as HomeIcon, Info, Lock, LockOpen, Search, UserRound } from 'lucide-react';
+import { BookOpen, Home as HomeIcon, Info, Lock, LockOpen, Search, UserRound } from 'lucide-react';
 import type { TemplateId } from 'capivatex-templates';
 import { useEffect, useState } from 'react';
 import { useApp, useT } from '../context';
 import { cn } from '../lib/cn';
 import { AccountsPage } from './AccountsPage';
+import { TutorialsPage } from '../tutorials/TutorialsPage';
 import { CHANGELOG } from '../data/changelog';
 import { AboutDialog } from './AboutDialog';
 import { HomeAccount } from './HomeAccount';
@@ -14,7 +15,7 @@ import { ProjectPicker } from './ProjectPicker';
 import { RemoteReposDialog } from './RemoteReposDialog';
 import { TemplateGallery } from './TemplateGallery';
 
-type Page = 'home' | 'accounts';
+type Page = 'home' | 'accounts' | 'tutorials';
 
 function ExternalLink({
   href,
@@ -65,6 +66,7 @@ export function Home() {
 
   const tabs: { id: Page; label: string; icon: typeof HomeIcon }[] = [
     { id: 'home', label: t('home'), icon: HomeIcon },
+    { id: 'tutorials', label: t('tutorials'), icon: BookOpen },
     { id: 'accounts', label: t('accounts'), icon: UserRound },
   ];
 
@@ -158,6 +160,8 @@ export function Home() {
                 initialTemplate={startTemplate}
               />
             </>
+          ) : page === 'tutorials' ? (
+            <TutorialsPage />
           ) : (
             <AccountsPage />
           )}

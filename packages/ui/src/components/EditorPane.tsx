@@ -8,7 +8,7 @@ import {
   SpellCheck,
 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { locateItem } from 'capivatex-core';
+import { insertionPoint, locateItem, missingPreamble } from 'capivatex-core';
 import { LatexEditor, type LatexEditorHandle } from 'capivatex-editor';
 import { useApp, useT } from '../context';
 import { isTextFile } from '../lib/files';
@@ -46,6 +46,20 @@ export function EditorPane({ dark }: Props) {
     () => (projectRoot ? overleafLiveStart() : undefined),
     [projectRoot, overleafLiveStart],
   );
+  const tikzInsert = useApp((s) => s.tikz.insert);
+  const tikzInsertDone = useApp((s) => s.tikzInsertDone);
+  // Figura TikZ pedida pelo painel de desenho: entra no cursor e o preâmbulo, se faltar.
+  useEffect(() => {
+    const handle = editor.current;
+    if (!tikzInsert || !handle) return;
+    const before = handle.text();
+    handle.insertAt(insertionPoint(before, handle.selection().from), `\n${tikzInsert.text}\n`);
+    const doc = handle.text();
+    const missing = missingPreamble(doc, tikzInsert.preamble);
+    const at = doc.indexOf('\\begin{document}');
+    if (missing.length && at >= 0) handle.insertAt(at, `${missing.join('\n')}\n`);
+    tikzInsertDone();
+  }, [tikzInsert, tikzInsertDone]);
   const projectIndex = useApp((s) => s.projectIndex);
   const indexRef = useRef(projectIndex);
   indexRef.current = projectIndex;

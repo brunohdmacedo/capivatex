@@ -32,6 +32,10 @@ export interface LatexEditorHandle {
   wrapEnv(env: string): void;
   /** Insere texto na seleção; o cursor fica `cursorBack` caracteres antes do fim. */
   insert(text: string, cursorBack?: number): void;
+  /** Texto inteiro do arquivo aberto. */
+  text(): string;
+  /** Insere texto numa posição, sem mexer na seleção. */
+  insertAt(pos: number, text: string): void;
 }
 
 export interface LatexEditorProps {
@@ -94,6 +98,11 @@ export const LatexEditor = forwardRef<LatexEditorHandle, LatexEditorProps>(
           insertSnippet(text, cursorBack)(v);
           v.focus();
         }
+      },
+      text: () => view.current?.state.doc.toString() ?? '',
+      insertAt: (pos, text) => {
+        const v = view.current;
+        if (v) v.dispatch({ changes: { from: Math.min(pos, v.state.doc.length), insert: text } });
       },
       goToRange: (from, to) => {
         const v = view.current;

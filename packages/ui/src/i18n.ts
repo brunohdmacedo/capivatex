@@ -119,6 +119,7 @@ const dict = {
       'Sincroniza: tema, fonte, idioma, modo de visão, compilação automática e autor do Git.',
     home: 'Início',
     accounts: 'Contas',
+    tutorials: 'Tutoriais',
     homeWhere: 'Onde ficam seus projetos',
     homeWhereWeb:
       'Neste navegador (armazenamento local, funciona offline). Use “Baixar projeto (.zip)” ou o Git/Drive para ter cópia fora do aparelho.',
@@ -437,6 +438,7 @@ const dict = {
     syncedPrefs: 'Syncs: theme, font, language, view mode, auto-compile and Git author.',
     home: 'Home',
     accounts: 'Accounts',
+    tutorials: 'Tutorials',
     homeWhere: 'Where your projects live',
     homeWhereWeb:
       'In this browser (local storage, works offline). Use “Download project (.zip)” or Git/Drive to keep a copy outside this device.',
