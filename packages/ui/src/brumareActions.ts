@@ -18,10 +18,43 @@ export function createBrumareActions(
   get: Get,
   fail: (e: unknown) => void,
 ): BrumareActions {
-  const available = (): boolean => platform.kind === 'web' && typeof indexedDB !== 'undefined';
+  const web = (): boolean => platform.kind === 'web' && typeof indexedDB !== 'undefined';
+  const bridge = platform.brumare;
+  const available = (): boolean => web() || !!bridge;
   let running = false;
+  /** Desktop: o Rust já gravou a figura; aqui só atualiza a árvore e avisa. */
+  const received = async (e: { project: string; root: string; name: string }): Promise<void> => {
+    if (get().project?.root === e.root) {
+      await get().refreshTree();
+      await get().refreshProjectIndex();
+    }
+    set({ lastNotice: `BrUMaRe → ${e.name}` });
+  };
+  const publishDesktop = async (): Promise<void> => {
+    if (!bridge) return;
+    if (get().projects.length === 0) await get().loadProjects();
+    const open = get().project;
+    await bridge.publish(
+      get().projects.map((p) => ({
+        name: p.name,
+        root: p.root,
+        cited: open && open.root === p.root ? get().projectIndex.brumareCited : [],
+      })),
+    );
+  };
   const sync = async (): Promise<void> => {
     if (!available() || running) return;
+    if (!web()) {
+      running = true;
+      try {
+        await publishDesktop();
+      } catch (e) {
+        fail(e);
+      } finally {
+        running = false;
+      }
+      return;
+    }
     running = true;
     try {
       let { projects } = get();
@@ -53,7 +86,20 @@ export function createBrumareActions(
   return {
     brumareSync: sync,
     brumareWatch() {
-      if (!available() || typeof BroadcastChannel === 'undefined') return () => undefined;
+      if (bridge) {
+        const on = (): void => void sync();
+        window.addEventListener('focus', on);
+        let off: (() => void) | undefined;
+        let closed = false;
+        void bridge.onReceived((e) => void received(e)).then((u) => (closed ? u() : (off = u)));
+        void sync();
+        return () => {
+          closed = true;
+          off?.();
+          window.removeEventListener('focus', on);
+        };
+      }
+      if (!web() || typeof BroadcastChannel === 'undefined') return () => undefined;
       const channel = new BroadcastChannel(INBOX_CHANNEL);
       const on = (): void => void sync();
       channel.onmessage = on;
