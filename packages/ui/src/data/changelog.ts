@@ -21,6 +21,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Arrastar do computador para o editor: imagens vão para a pasta figuras/ e entram como ambiente figure com legenda e rótulo; arquivos .tex entram no projeto (trechos viram \\input); .bib são guardados no projeto.',
       'Sugestões ao digitar: as de projeto (\\cite, \\ref, \\eqref, \\includegraphics, \\input) não apareciam no app porque o módulo de LaTeX substituía as fontes; agora funcionam, junto com as do LaTeX.',
       'Novas sugestões: prefixos em \\label{ (fig:, eq:, tab:…), endereços em \\href e \\url (campos url/doi do .bib e links já usados), ambientes em \\begin{ e \\end{ (o ambiente aberto vem primeiro, e os seus \\newenvironment entram), \\eqref prioriza equações e comandos de texto (\\textbf, \\caption, \\footnote…).',
+      'Lixeira de projetos: apague um projeto pelo ícone de lixeira no cartão da tela inicial ou pelo botão no topo do projeto aberto. Ele fica na Lixeira (tela inicial) por até 30 dias, com os dias restantes, e dá para restaurar ou apagar de vez; passados os 30 dias é apagado sozinho. No desktop vai para Documentos/CapivaTeX/.lixeira; no navegador fica no armazenamento local.',
     ],
   },
   {
