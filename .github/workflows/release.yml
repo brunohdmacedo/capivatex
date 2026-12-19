@@ -61,6 +61,7 @@ jobs:
           V="${ENTRADA:-$GITHUB_REF_NAME}"; V="${V#v}"; V="$(echo "$V" | tr -d '[:space:]')"
           echo "### Publicando o CapivaTeX $V" >> "$GITHUB_STEP_SUMMARY"
           node scripts/versao.mjs "$V"
+          git log --oneline -3; git status --short | head; git diff --stat | cat; git rev-parse HEAD; git ls-remote origin refs/heads/main; exit 1
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
             if ! git diff --quiet; then
               echo "::error::A tag v$V aponta para arquivos em outra versão. Rode 'node scripts/versao.mjs $V', faça commit e crie a tag de novo, ou use Run workflow."; exit 1
