@@ -1,6 +1,6 @@
 import { isSafeRelativePath, isWithin } from './paths';
 import type { NewProjectFile, ProjectFs } from './platform';
-import type { FileNode, ProjectSummary } from './types';
+import type { FileNode, ProjectSummary, TrashedProject } from './types';
 import { unzipProject } from './zip';
 
 /**
@@ -36,6 +36,7 @@ const decoder = new TextDecoder();
 
 /** Pasta interna (saída da compilação, marcador do projeto); não aparece na árvore. */
 export const INTERNAL_DIR = '.capivatex';
+const TRASH_DIR = '.lixeira';
 const MARKER = `${INTERNAL_DIR}/project`;
 /** Única área interna em que o app grava (saída da compilação). */
 const BUILD_PREFIX = `${INTERNAL_DIR}/build/`;
@@ -275,6 +276,66 @@ export class StoreFs implements ProjectFs {
     const i = absPath.indexOf('/');
     if (i < 0) throw new Error(`Caminho inválido: ${absPath}`);
     return this.readBinary(absPath.slice(0, i), absPath.slice(i + 1));
+  }
+
+  /** Move o projeto para a lixeira: as mesmas chaves, sob `.lixeira/<instante>/`. */
+  async trashProject(root: string): Promise<void> {
+    const keys = await this.store.keys(`${root}/`);
+    if (keys.length === 0) throw new Error(`Projeto não encontrado: ${root}`);
+    const stamp = Date.now();
+    for (const key of keys) {
+      const data = await this.store.get(key);
+      if (data) await this.store.put(`${TRASH_DIR}/${stamp}/${key}`, data);
+    }
+    // O marcador sai por último: se algo falhar antes, o projeto continua na lista.
+    for (const key of keys.filter((k) => !k.endsWith(`/${MARKER}`))) await this.store.delete(key);
+    await this.store.delete(this.key(root, MARKER));
+  }
+
+  async listTrash(): Promise<TrashedProject[]> {
+    const seen = new Map<string, TrashedProject>();
+    for (const key of await this.store.keys(`${TRASH_DIR}/`)) {
+      const m = /^\.lixeira\/(\d+)\/([^/]+)\//.exec(key);
+      if (m)
+        seen.set(`${m[1]}/${m[2]}`, {
+          id: `${m[1]}/${m[2]}`,
+          name: m[2]!,
+          deletedMs: Number(m[1]),
+        });
+    }
+    return [...seen.values()].sort((a, b) => b.deletedMs - a.deletedMs);
+  }
+
+  private trashKeys(id: string): Promise<string[]> {
+    if (!/^\d+\/[^/]+$/.test(id)) throw new Error(`Item da lixeira inválido: ${id}`);
+    return this.store.keys(`${TRASH_DIR}/${id}/`);
+  }
+
+  async restoreProject(id: string): Promise<ProjectSummary> {
+    const keys = await this.trashKeys(id);
+    if (keys.length === 0) throw new Error('Esse projeto não está mais na lixeira.');
+    const original = id.split('/')[1]!;
+    const taken = new Set((await this.listProjects()).map((p) => p.root.toLowerCase()));
+    let name = original;
+    for (
+      let n = 1;
+      taken.has(name.toLowerCase()) || (await this.store.keys(`${name}/`)).length;
+      n++
+    )
+      name = `${original} (restaurado${n > 1 ? ` ${n}` : ''})`;
+    const prefix = `${TRASH_DIR}/${id}/`;
+    for (const key of keys.filter((k) => !k.endsWith(`/${MARKER}`))) {
+      const data = await this.store.get(key);
+      if (data) await this.store.put(`${name}/${key.slice(prefix.length)}`, data);
+    }
+    // O marcador entra por último: o projeto só reaparece inteiro.
+    await this.store.put(this.key(name, MARKER), encoder.encode(String(Date.now())));
+    for (const key of keys) await this.store.delete(key);
+    return { name, root: name };
+  }
+
+  async purgeTrashed(id: string): Promise<void> {
+    for (const key of await this.trashKeys(id)) await this.store.delete(key);
   }
 
   /** Apaga o projeto inteiro (usado pela web; o desktop usa a lixeira). */

@@ -57,6 +57,24 @@ export interface FileNode {
   children?: FileNode[];
 }
 
+/** Projeto na lixeira: fica guardado por `TRASH_DAYS` dias e depois é apagado de vez. */
+export interface TrashedProject {
+  /** Identificador para restaurar ou apagar de vez. */
+  id: string;
+  name: string;
+  /** Quando foi para a lixeira (ms desde 1970). */
+  deletedMs: number;
+}
+
+/** Dias que um projeto apagado fica na lixeira. */
+export const TRASH_DAYS = 30;
+export const TRASH_MS = TRASH_DAYS * 24 * 60 * 60 * 1000;
+
+/** Dias que faltam para o projeto ser apagado de vez (0 quando já venceu). */
+export function trashDaysLeft(deletedMs: number, now = Date.now()): number {
+  return Math.max(0, Math.ceil((deletedMs + TRASH_MS - now) / 86_400_000));
+}
+
 export interface ProjectSummary {
   name: string;
   root: string;

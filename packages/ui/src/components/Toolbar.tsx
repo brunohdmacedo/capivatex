@@ -1,5 +1,6 @@
 import {
   ChevronLeft,
+  Trash2,
   Cloud,
   Clock,
   Users,
@@ -31,6 +32,7 @@ import { PackagesDialog } from './PackagesDialog';
 import { TikzDialog } from '../tikz/TikzDialog';
 import { TutorialsPage } from '../tutorials/TutorialsPage';
 import { Dialog } from './ui/dialog';
+import { TrashConfirm } from './TrashSection';
 import { useTikzT } from '../tikz/strings';
 import { Button } from './ui/button';
 
@@ -57,6 +59,8 @@ export function Toolbar() {
   const activity = useApp((s) => s.compileActivity);
   const compile = useApp((s) => s.compile);
   const closeProject = useApp((s) => s.closeProject);
+  const trashProject = useApp((s) => s.trashProject);
+  const [trashAsk, setTrashAsk] = useState(false);
   const update = useApp((s) => s.updateSettings);
   const running = status === 'running';
   const [packagesOpen, setPackagesOpen] = useState(false);
@@ -84,6 +88,23 @@ export function Toolbar() {
       <span className="min-w-0 truncate font-semibold" title={project?.root}>
         {project?.name}
       </span>
+      <Button
+        size="icon"
+        onClick={() => setTrashAsk(true)}
+        title={t('trashProject')}
+        aria-label={t('trashProject')}
+        data-testid="trash-current"
+      >
+        <Trash2 />
+      </Button>
+      <TrashConfirm
+        name={trashAsk ? (project?.name ?? '') : null}
+        onCancel={() => setTrashAsk(false)}
+        onConfirm={() => {
+          setTrashAsk(false);
+          if (project) void trashProject(project.root);
+        }}
+      />
 
       <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
         {running && activity && (
