@@ -20,3 +20,4 @@ export * from './ocr';
 export * from './vision';
 export * from './projectIndex';
 export * from './tikz';
+export * from './dropPlan';

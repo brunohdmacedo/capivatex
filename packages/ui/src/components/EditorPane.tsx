@@ -14,6 +14,7 @@ import { useApp, useT } from '../context';
 import { isTextFile } from '../lib/files';
 import { shortcutLabel } from '../lib/shortcut';
 import { collabBinding } from '../collabActions';
+import { useEditorDrop } from '../editorDrop';
 import { FormatBar } from './FormatBar';
 
 const AUTOSAVE_DELAY_MS = 1200;
@@ -46,6 +47,7 @@ export function EditorPane({ dark }: Props) {
     () => (projectRoot ? overleafLiveStart() : undefined),
     [projectRoot, overleafLiveStart],
   );
+  const onDropContent = useEditorDrop(editor);
   const tikzInsert = useApp((s) => s.tikz.insert);
   const tikzInsertDone = useApp((s) => s.tikzInsertDone);
   // Figura TikZ pedida pelo painel de desenho: entra no cursor e o preâmbulo, se faltar.
@@ -224,6 +226,7 @@ export function EditorPane({ dark }: Props) {
           initialValue={binding ? binding.ytext.toString() : doc.content}
           collab={binding}
           getProjectIndex={() => indexRef.current}
+          onDropContent={onDropContent}
           dark={dark}
           fontSize={fontSize}
           spellLang={spellLang === 'off' ? null : spellLang}

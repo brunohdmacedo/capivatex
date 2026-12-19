@@ -2,6 +2,7 @@ import { EditorState, StateEffect } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { EMPTY_INDEX, type ProjectIndex } from 'capivatex-core';
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import type { EditorDropHandler } from './drop';
 import { goToLine, insertSnippet, wrapWithCommand, wrapWithEnvironment } from './commands';
 import { setMarks, type EditorMark } from './marks';
 import { spellCompartment, spellExtension } from './spell';
@@ -50,6 +51,8 @@ export interface LatexEditorProps {
   collab?: CollabBinding | null;
   /** Índice do projeto (rótulos, referências, arquivos) para \\ref, \\cite e \\includegraphics. */
   getProjectIndex?: () => ProjectIndex;
+  /** Atende arquivos e figuras soltos no editor. */
+  onDropContent?: EditorDropHandler;
   onChange: (value: string) => void;
   onSave?: () => void;
   onCompile?: () => void;
@@ -127,6 +130,7 @@ export const LatexEditor = forwardRef<LatexEditorHandle, LatexEditorProps>(
         spellLang: latest.current.spellLang,
         collab: latest.current.collab,
         getProjectIndex: () => latest.current.getProjectIndex?.() ?? EMPTY_INDEX,
+        onDrop: (d, v) => latest.current.onDropContent?.(d, v) ?? false,
         callbacks: {
           onSave: () => latest.current.onSave?.(),
           onCompile: () => latest.current.onCompile?.(),

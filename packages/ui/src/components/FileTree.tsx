@@ -27,7 +27,7 @@ import { Dialog } from './ui/dialog';
 
 /** Lê os arquivos soltos/escolhidos; pastas (que não podem ser lidas) e arquivos grandes
  * demais viram `data: null` e são relatados pelo `uploadFiles`. */
-async function readFiles(list: FileList | File[]): Promise<UploadItem[]> {
+export async function readFiles(list: FileList | File[]): Promise<UploadItem[]> {
   return Promise.all(
     [...list].map(async (f) => {
       if (f.size > MAX_UPLOAD_BYTES) return { name: f.name, data: null };

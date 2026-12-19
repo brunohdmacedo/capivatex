@@ -4,7 +4,7 @@ import { useApp, useMediaQuery, useT } from '../context';
 import { cn } from '../lib/cn';
 import { EditorPane } from './EditorPane';
 import { OutlinePanel } from './OutlinePanel';
-import { FileTree } from './FileTree';
+import { SidePane } from './SidePane';
 import { LogPanel } from './LogPanel';
 import { PdfViewer } from './PdfViewer';
 import { StatusBar } from './StatusBar';
@@ -48,7 +48,7 @@ export function Workspace({ dark }: { dark: boolean }) {
       <div className="flex h-full flex-col">
         <Toolbar />
         <main className="min-h-0 flex-1">
-          {tab === 'files' && <FileTree />}
+          {tab === 'files' && <SidePane />}
           {tab === 'editor' && <EditorPane dark={dark} />}
           {tab === 'pdf' && (
             <PdfViewer data={pdfData} highlight={pdfHighlight} onSyncToSource={syncToSource} />
@@ -82,7 +82,7 @@ export function Workspace({ dark }: { dark: boolean }) {
             <Panel id="files" defaultSize="16" minSize="10" collapsible>
               <div className="flex h-full flex-col">
                 <div className="min-h-0 flex-1">
-                  <FileTree />
+                  <SidePane />
                 </div>
                 <OutlinePanel />
               </div>

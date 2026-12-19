@@ -16,6 +16,8 @@ export interface CiteEntry {
   title?: string;
   author?: string;
   year?: string;
+  url?: string;
+  doi?: string;
   file: string;
 }
 
@@ -30,6 +32,16 @@ export interface ProjectIndex {
   bibFiles: string[];
   /** Comandos definidos pelo usuário (\newcommand), sem a barra. */
   commands: string[];
+  /** Ambientes definidos pelo usuário (\newenvironment). */
+  environments: string[];
+  /** Endereços conhecidos: campos url/doi do .bib e \url/\href dos textos, para \href e \url. */
+  urls: UrlEntry[];
+}
+
+export interface UrlEntry {
+  url: string;
+  /** Texto de apoio (título da referência ou arquivo de origem). */
+  detail: string;
 }
 
 export const EMPTY_INDEX: ProjectIndex = {
@@ -39,6 +51,8 @@ export const EMPTY_INDEX: ProjectIndex = {
   images: [],
   bibFiles: [],
   commands: [],
+  environments: [],
+  urls: [],
 };
 
 const IMAGE_EXT = /\.(png|jpe?g|pdf|svg|eps|gif)$/i;
@@ -81,6 +95,8 @@ export function parseBib(text: string, file: string): CiteEntry[] {
       title: field(body, 'title'),
       author: field(body, 'author'),
       year: field(body, 'year') ?? field(body, 'date')?.slice(0, 4),
+      url: field(body, 'url'),
+      doi: field(body, 'doi'),
       file,
     });
   });
@@ -96,15 +112,28 @@ export function buildProjectIndex(
   const labels: LabelEntry[] = [];
   const cites: CiteEntry[] = [];
   const commands = new Set<string>();
+  const environments = new Set<string>();
+  const urls = new Map<string, string>();
   for (const f of files) {
     if (/\.bib$/i.test(f.path)) {
-      cites.push(...parseBib(f.content, f.path));
+      const entries = parseBib(f.content, f.path);
+      cites.push(...entries);
+      for (const c of entries) {
+        const detail = c.title ?? c.key;
+        if (c.url) urls.set(c.url, detail);
+        if (c.doi)
+          urls.set(`https://doi.org/${c.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//, '')}`, detail);
+      }
       continue;
     }
     if (!/\.(tex|sty|cls)$/i.test(f.path)) continue;
     const text = stripComments(f.content);
     for (const m of text.matchAll(/\\label\{([^}]+)\}/g))
       labels.push({ name: m[1]!, file: f.path });
+    for (const m of text.matchAll(/\\(?:url|href)\{(https?:[^}\s]+)\}/g))
+      if (!urls.has(m[1]!)) urls.set(m[1]!, f.path);
+    for (const m of text.matchAll(/\\(?:re)?newenvironment\*?\s*\{([A-Za-z*]+)\}/g))
+      environments.add(m[1]!);
     for (const m of text.matchAll(
       /\\(?:re)?newcommand\*?\s*\{?\\([A-Za-z]+)\}?|\\DeclareMathOperator\*?\s*\{\\([A-Za-z]+)\}|\\def\\([A-Za-z]+)/g,
     )) {
@@ -118,5 +147,7 @@ export function buildProjectIndex(
     images: paths.filter((p) => IMAGE_EXT.test(p)),
     bibFiles: paths.filter((p) => /\.bib$/i.test(p)),
     commands: [...commands].sort(),
+    environments: [...environments].sort(),
+    urls: [...urls].map(([url, detail]) => ({ url, detail })),
   };
 }
