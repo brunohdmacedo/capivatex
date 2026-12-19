@@ -1,0 +1,71 @@
+# Publica o CapivaTeX em https://brunohdmacedo.tech/capivatex/ :
+#   /capivatex/      página de divulgação (pasta docs/)
+#   /capivatex/app/  aplicativo web (apps/web), com o motor LaTeX em WebAssembly e o OCR
+# O app fica na mesma origem do BrUMaRe (/brumare/), o que permite o botão "Enviar ao CapivaTeX".
+# PASSO ÚNICO NO GITHUB: Settings > Pages > Build and deployment > Source = "GitHub Actions".
+name: Publicar CapivaTeX (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      [
+        'docs/**',
+        'apps/web/**',
+        'packages/**',
+        'scripts/fetch-*.mjs',
+        '.github/workflows/pages.yml',
+      ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout (repositório SHA-256; o actions/checkout só entende SHA-1)
+        shell: bash
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          git -c protocol.version=2 fetch -q --depth=1 origin "${{ github.sha }}"
+          git checkout -q "${{ github.sha }}"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: |
+            apps/web/public/busytex
+            .cache
+          key: busytex-${{ hashFiles('scripts/fetch-busytex.mjs') }}
+      - run: pnpm fetch:busytex
+      - run: pnpm fetch:ocr
+      - name: Compilar o app web para /capivatex/app/
+        run: pnpm --filter capivatex-web exec vite build --base=/capivatex/app/
+      - name: Montar _site/
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp -r docs/. _site/
+          cp -r apps/web/dist _site/app
+          cp _site/app/index.html _site/app/404.html
+          du -sh _site _site/app
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: deployment
+        uses: actions/deploy-pages@v4
