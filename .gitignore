@@ -15,3 +15,4 @@ apps/desktop/src-tauri/tauri.windows.conf.json
 .claude/
 apps/web/public/ocr/
 apps/desktop/public/ocr/
+.gallery-check/

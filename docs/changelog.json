@@ -2,10 +2,31 @@
   "project": "CapivaTeX",
   "entries": [
     {
+      "version": "v1.8.0",
+      "date": "2026-12-19",
+      "title": "Galeria de figuras, arrastar para o código e sugestões que funcionam",
+      "scope": [
+        "app",
+        "site"
+      ],
+      "items": [
+        "Galeria de figuras na coluna da esquerda (aba Figuras): 69 figuras prontas de Física, Matemática, Química, Geral e 3D, com busca por nome (sem acento) e filtro por categoria. Todas foram compiladas com o Tectonic.",
+        "Figuras 3D: cubo, paralelepípedo, eixos, vetor em coordenadas esféricas, esfera, cilindro, cone, plano e normal, rede cúbica, célula CFC, zona de Brillouin, esfera de Bloch e superfícies pgfplots (z = sen x·cos y, paraboloide, hélice, toro, campo vetorial).",
+        "Clique numa figura para inserir no cursor ou arraste-a até o ponto desejado do código; os pacotes que faltam entram no preâmbulo.",
+        "Arrastar arquivos da árvore para o editor gera \\includegraphics (imagens) ou \\input (.tex).",
+        "Arrastar do computador para o editor: imagens vão para a pasta figuras/ e entram como ambiente figure com legenda e rótulo; arquivos .tex entram no projeto (trechos viram \\input); .bib são guardados no projeto.",
+        "Sugestões ao digitar: as de projeto (\\cite, \\ref, \\eqref, \\includegraphics, \\input) não apareciam no app porque o módulo de LaTeX substituía as fontes; agora funcionam, junto com as do LaTeX.",
+        "Novas sugestões: prefixos em \\label{ (fig:, eq:, tab:…), endereços em \\href e \\url (campos url/doi do .bib e links já usados), ambientes em \\begin{ e \\end{ (o ambiente aberto vem primeiro, e os seus \\newenvironment entram), \\eqref prioriza equações e comandos de texto (\\textbf, \\caption, \\footnote…)."
+      ]
+    },
+    {
       "version": "v1.7.0",
       "date": "2026-12-18",
       "title": "Figuras TikZ e aba de Tutoriais",
-      "scope": ["app", "site"],
+      "scope": [
+        "app",
+        "site"
+      ],
       "items": [
         "Figuras TikZ: botão novo na barra do projeto abre um quadro de desenho com o código TikZ ao vivo ao lado; clique numa forma e a linha do código acende, edite o código e o desenho muda junto.",
         "Desenho guiado: ponto, segmento, seta, círculo, arco, ângulo, curva, polígono e texto com rótulos em LaTeX, malha com encaixe, alças para arrastar, desfazer/refazer e zoom.",
@@ -20,7 +41,10 @@
       "version": "v1.6.0",
       "date": "2026-12-16",
       "title": "Sugestões estilo Overleaf, motores LaTeX e sincronização com o Overleaf",
-      "scope": ["app", "site"],
+      "scope": [
+        "app",
+        "site"
+      ],
       "items": [
         "App: sugestões ao digitar, como no Overleaf — chaves do .bib em \\cite, rótulos em \\ref e \\eqref, imagens em \\includegraphics, arquivos em \\input e \\include, pacotes em \\usepackage.",
         "App: comandos de matemática (\\frac, \\sum, \\int, matrizes, letras gregas) só aparecem dentro de fórmulas; blocos prontos de figura, tabela, equação, lista, teorema e seções.",
@@ -37,7 +61,10 @@
       "version": "v1.5",
       "date": "2026-12-15",
       "title": "Downloads dos aplicativos",
-      "scope": ["app", "site"],
+      "scope": [
+        "app",
+        "site"
+      ],
       "items": [
         "Site: nova seção \"Baixar\" com os instaladores de Windows (.exe e .msi), macOS (Apple Silicon e Intel) e Linux (AppImage e .deb), ligada aos releases do GitHub.",
         "Site: destaca o sistema do visitante e mostra a versão e o tamanho de cada arquivo quando há release publicado.",
@@ -48,7 +75,10 @@
       "version": "v1.4",
       "date": "2026-12-15",
       "title": "IA opcional, Home nova, site responsivo e esta página",
-      "scope": ["app", "site"],
+      "scope": [
+        "app",
+        "site"
+      ],
       "items": [
         "App: leitura de manuscrito por IA na nuvem (opcional, desligada por padrão; usa a sua chave da API, guardada só na memória).",
         "App: a página inicial ganhou o fundo animado do site, com chuva de LaTeX e símbolos de física.",
@@ -64,7 +94,10 @@
       "version": "v1.3",
       "date": "2026-12-15",
       "title": "Foto → LaTeX",
-      "scope": ["app", "site"],
+      "scope": [
+        "app",
+        "site"
+      ],
       "items": [
         "OCR local de fotos e PDFs escaneados, com rascunho LaTeX para revisar.",
         "Aviso claro sobre os limites com manuscrito e fórmulas à mão."
@@ -74,7 +107,10 @@
       "version": "v1.2",
       "date": "2026-12-15",
       "title": "Importar do Word",
-      "scope": ["app", "site"],
+      "scope": [
+        "app",
+        "site"
+      ],
       "items": [
         "Converte um documento .docx em projeto LaTeX (títulos, listas, tabelas, figuras e equações).",
         "Limites da conversão descritos no tutorial."
@@ -84,7 +120,9 @@
       "version": "v1.1",
       "date": "2026-12-15",
       "title": "Nova identidade visual do site",
-      "scope": ["site"],
+      "scope": [
+        "site"
+      ],
       "items": [
         "Tema escuro \"laboratório\" com fundo animado de código LaTeX e símbolos da física.",
         "Demonstração ao vivo no topo e galeria de equações clássicas (clique para copiar).",
@@ -95,7 +133,10 @@
       "version": "v1.0",
       "date": "2026-12-15",
       "title": "Primeira versão",
-      "scope": ["app", "site"],
+      "scope": [
+        "app",
+        "site"
+      ],
       "items": [
         "Editor LaTeX offline-first para Windows, macOS e navegador, com PDF ao lado e SyncTeX.",
         "Modelos, Git, colaboração, histórico, revisão, contas e cofre criptografado.",

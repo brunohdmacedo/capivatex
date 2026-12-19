@@ -1,6 +1,13 @@
 import { useApp } from '../context';
 
 const pt = {
+  gallery: 'Figuras',
+  galleryFiles: 'Arquivos',
+  gallerySearch: 'Buscar figura (ex.: pêndulo, benzeno, esfera)…',
+  galleryAll: 'Todas',
+  galleryHint: 'Clique para inserir no cursor ou arraste para o código.',
+  galleryEmpty: 'Nenhuma figura encontrada.',
+  gallery3d: '3D',
   open: 'Figuras TikZ',
   title: 'Desenhar figura (TikZ)',
   select: 'Selecionar e mover',
@@ -89,6 +96,13 @@ const pt = {
 type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
 type Strings = Widen<typeof pt>;
 const en: Strings = {
+  gallery: 'Figures',
+  galleryFiles: 'Files',
+  gallerySearch: 'Search figures (e.g. pendulum, benzene, sphere)…',
+  galleryAll: 'All',
+  galleryHint: 'Click to insert at the cursor or drag into the code.',
+  galleryEmpty: 'No figures found.',
+  gallery3d: '3D',
   open: 'TikZ figures',
   title: 'Draw a figure (TikZ)',
   select: 'Select and move',

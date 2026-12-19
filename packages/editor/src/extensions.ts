@@ -1,9 +1,4 @@
-import {
-  autocompletion,
-  closeBrackets,
-  closeBracketsKeymap,
-  completionKeymap,
-} from '@codemirror/autocomplete';
+import { closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete';
 import {
   defaultKeymap,
   history,
@@ -43,6 +38,7 @@ import * as Y from 'yjs';
 import { yCollab, yUndoManagerKeymap } from 'y-codemirror.next';
 import { wrapWithCommand } from './commands';
 import { completionsExtension } from './completions';
+import { dropExtension, type EditorDropHandler } from './drop';
 import { marksExtension } from './marks';
 import { mathHover } from './mathPreview';
 import { spellCompartment, spellExtension } from './spell';
@@ -107,6 +103,8 @@ export function createExtensions(opts: {
   collab?: CollabBinding | null;
   /** Rótulos, referências e arquivos do projeto, para as sugestões. */
   getProjectIndex?: () => ProjectIndex;
+  /** Atende o que for solto no editor (figura da galeria, arquivo da árvore ou do computador). */
+  onDrop?: EditorDropHandler;
   callbacks: EditorCallbacks;
   onDocChange?: (doc: string) => void;
 }): Extension[] {
@@ -119,11 +117,11 @@ export function createExtensions(opts: {
     foldGutter(),
     drawSelection(),
     dropCursor(),
+    dropExtension(opts.onDrop),
     EditorState.allowMultipleSelections.of(true),
     indentOnInput(),
     bracketMatching(),
     closeBrackets(),
-    autocompletion({ activateOnTyping: true }),
     completionsExtension(opts.getProjectIndex ?? (() => EMPTY_INDEX)),
     rectangularSelection(),
     crosshairCursor(),
@@ -131,7 +129,12 @@ export function createExtensions(opts: {
     highlightSelectionMatches(),
     search({ top: true }),
     EditorView.lineWrapping,
-    latex({ autoCloseTags: true, enableLinting: true, enableTooltips: true }),
+    latex({
+      autoCloseTags: true,
+      enableLinting: true,
+      enableTooltips: true,
+      enableAutocomplete: false,
+    }),
     capivatexKeymap(opts.callbacks),
     marksExtension(),
     mathHover,

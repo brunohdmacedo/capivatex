@@ -2,7 +2,7 @@ import { CompletionContext } from '@codemirror/autocomplete';
 import { EditorState } from '@codemirror/state';
 import { describe, expect, it } from 'vitest';
 import type { ProjectIndex } from 'capivatex-core';
-import { commandSource, isInMath, projectSource } from './completions';
+import { commandSource, isInMath, openEnvironment, projectSource } from './completions';
 
 const index: ProjectIndex = {
   labels: [{ name: 'eq:einstein', file: 'main.tex' }],
@@ -20,6 +20,8 @@ const index: ProjectIndex = {
   images: ['img/a.png'],
   bibFiles: ['r.bib'],
   commands: ['R'],
+  environments: ['meuteo'],
+  urls: [{ url: 'https://doi.org/10.1/x', detail: 'Um artigo' }],
 };
 
 function run(source: ReturnType<typeof projectSource>, doc: string) {
@@ -98,5 +100,80 @@ describe('completions', () => {
     expect(labels(outside)).not.toContain('\\frac');
     expect(labels(outside)).toContain('\\begin{figure}');
     expect(labels(outside)).toContain('\\R');
+  });
+
+  it('sugere prefixos em \\label{', async () => {
+    const r = await run(
+      projectSource(() => index),
+      '\\label{f',
+    );
+    const labels = r && 'options' in r ? r.options.map((o) => o.label) : [];
+    expect(labels).toContain('fig:');
+    expect(labels).toContain('eq:');
+  });
+
+  it('sugere endereços em \\href e \\url', async () => {
+    for (const cmd of ['\\href{', '\\url{']) {
+      const r = await run(
+        projectSource(() => index),
+        `${cmd}https`,
+      );
+      expect(r && 'options' in r && r.options.map((o) => o.label)).toEqual([
+        'https://doi.org/10.1/x',
+      ]);
+    }
+  });
+
+  it('sugere ambientes, os do projeto e o aberto em \\end{', async () => {
+    const begin = await run(
+      projectSource(() => index),
+      '\\begin{me',
+    );
+    expect(begin && 'options' in begin && begin.options.map((o) => o.label)).toContain('meuteo');
+    const end = await run(
+      projectSource(() => index),
+      '\\begin{itemize}\n\\item a\n\\end{',
+    );
+    const top =
+      end && 'options' in end
+        ? [...end.options].sort((a, b) => (b.boost ?? 0) - (a.boost ?? 0))[0]
+        : null;
+    expect(top?.label).toBe('itemize');
+  });
+
+  it('\\eqref prioriza equações', async () => {
+    const r = await run(
+      projectSource(() => ({
+        ...index,
+        labels: [
+          { name: 'fig:a', file: 'm' },
+          { name: 'eq:b', file: 'm' },
+        ],
+      })),
+      '\\eqref{',
+    );
+    const opts =
+      r && 'options' in r ? [...r.options].sort((a, b) => (b.boost ?? 0) - (a.boost ?? 0)) : [];
+    expect(opts[0]?.label).toBe('eq:b');
+  });
+
+  it('openEnvironment ignora ambientes já fechados', () => {
+    expect(openEnvironment('\\begin{a}\\begin{b}x\\end{b}')).toBe('a');
+    expect(openEnvironment('\\begin{a}\\end{a}')).toBeNull();
+  });
+
+  it('comandos de texto aparecem fora de fórmulas e não dentro', async () => {
+    const out = await run(
+      commandSource(() => index),
+      'texto \\text',
+    );
+    expect(out && 'options' in out && out.options.map((o) => o.label)).toContain('\\textbf');
+    const inMath = await run(
+      commandSource(() => index),
+      '$x = \\text',
+    );
+    expect(inMath && 'options' in inMath && inMath.options.map((o) => o.label)).not.toContain(
+      '\\textbf',
+    );
   });
 });

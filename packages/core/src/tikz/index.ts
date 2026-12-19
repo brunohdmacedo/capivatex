@@ -1,6 +1,7 @@
 export * from './expr';
 export * from './model';
 export * from './pieces';
+export * from './gallery';
 export {
   generate,
   type FigureOptions,

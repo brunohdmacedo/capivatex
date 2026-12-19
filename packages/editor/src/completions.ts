@@ -1,19 +1,24 @@
 import {
+  autocompletion,
   snippetCompletion,
   type Completion,
   type CompletionContext,
   type CompletionResult,
   type CompletionSource,
 } from '@codemirror/autocomplete';
-import { EditorState, type Extension } from '@codemirror/state';
+import type { Extension } from '@codemirror/state';
+import { latexCompletionSource } from 'codemirror-lang-latex';
 import type { ProjectIndex } from 'capivatex-core';
 
 const CITE =
   /\\(?:[A-Za-z]*cite[A-Za-z]*|nocite|parencite|textcite|autocite)\*?(?:\[[^\]]*\]){0,2}\{([^}]*)$/;
-const REF = /\\(?:[A-Za-z]*ref|eqref|autoref|cref|Cref|nameref|vref)\*?\{([^}]*)$/;
+const REF = /\\(?:(?!href)[A-Za-z]*ref|eqref|autoref|cref|Cref|nameref|vref)\*?\{([^}]*)$/;
 const GRAPHICS = /\\includegraphics\*?(?:\[[^\]]*\])?\{([^}]*)$/;
 const INPUT = /\\(?:input|include|subfile)\{([^}]*)$/;
 const BIB = /\\(?:bibliography|addbibresource)\{([^}]*)$/;
+const LABEL_DEF = /\\label\{([^}]*)$/;
+const LINK = /\\(?:url|href)\{([^}]*)$/;
+const ENV = /\\(begin|end)\{([A-Za-z*]*)$/;
 const PACKAGE = /\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{([^}]*)$/;
 
 /** Pacotes mais usados, no estilo da lista do Overleaf. */
@@ -252,6 +257,152 @@ export const MATH_SNIPPETS: Completion[] = [
   ].map((name): Completion => ({ label: `\\${name}`, type: 'constant', boost: -1 })),
 ];
 
+/** Ambientes mais comuns, para `\\begin{` e `\\end{`. */
+export const COMMON_ENVIRONMENTS = [
+  'document',
+  'abstract',
+  'figure',
+  'figure*',
+  'table',
+  'table*',
+  'tabular',
+  'center',
+  'itemize',
+  'enumerate',
+  'description',
+  'equation',
+  'equation*',
+  'align',
+  'align*',
+  'gather',
+  'multline',
+  'split',
+  'cases',
+  'matrix',
+  'pmatrix',
+  'bmatrix',
+  'theorem',
+  'lemma',
+  'proof',
+  'definition',
+  'corollary',
+  'remark',
+  'example',
+  'quote',
+  'verbatim',
+  'lstlisting',
+  'minipage',
+  'tikzpicture',
+  'axis',
+  'subfigure',
+  'algorithm',
+  'frame',
+  'thebibliography',
+];
+
+/** Prefixos de rótulo usuais: `\\label{fig:` etc. */
+export const LABEL_PREFIXES: { prefix: string; detail: string }[] = [
+  { prefix: 'fig:', detail: 'figura' },
+  { prefix: 'eq:', detail: 'equação' },
+  { prefix: 'tab:', detail: 'tabela' },
+  { prefix: 'sec:', detail: 'seção' },
+  { prefix: 'cap:', detail: 'capítulo' },
+  { prefix: 'thm:', detail: 'teorema' },
+  { prefix: 'lem:', detail: 'lema' },
+  { prefix: 'def:', detail: 'definição' },
+  { prefix: 'alg:', detail: 'algoritmo' },
+  { prefix: 'app:', detail: 'apêndice' },
+];
+
+/** Comandos de texto corrido (fora de fórmulas), com os argumentos já marcados. */
+export const TEXT_SNIPPETS: Completion[] = [
+  snippetCompletion('\\textbf{${}}', { label: '\\textbf', detail: 'negrito', type: 'function' }),
+  snippetCompletion('\\textit{${}}', { label: '\\textit', detail: 'itálico', type: 'function' }),
+  snippetCompletion('\\emph{${}}', { label: '\\emph', detail: 'ênfase', type: 'function' }),
+  snippetCompletion('\\texttt{${}}', {
+    label: '\\texttt',
+    detail: 'monoespaçado',
+    type: 'function',
+  }),
+  snippetCompletion('\\cite{${chave}}', {
+    label: '\\cite',
+    detail: 'citação',
+    type: 'function',
+    boost: 1,
+  }),
+  snippetCompletion('\\citep{${chave}}', {
+    label: '\\citep',
+    detail: 'citação (autor, ano)',
+    type: 'function',
+  }),
+  snippetCompletion('\\citet{${chave}}', {
+    label: '\\citet',
+    detail: 'citação no texto',
+    type: 'function',
+  }),
+  snippetCompletion('\\ref{${rotulo}}', {
+    label: '\\ref',
+    detail: 'referência cruzada',
+    type: 'function',
+    boost: 1,
+  }),
+  snippetCompletion('\\eqref{eq:${rotulo}}', {
+    label: '\\eqref',
+    detail: 'referência a equação',
+    type: 'function',
+    boost: 1,
+  }),
+  snippetCompletion('\\cref{${rotulo}}', {
+    label: '\\cref',
+    detail: 'referência inteligente',
+    type: 'function',
+  }),
+  snippetCompletion('\\label{${tipo}:${rotulo}}', {
+    label: '\\label',
+    detail: 'rótulo',
+    type: 'function',
+  }),
+  snippetCompletion('\\caption{${legenda}}', {
+    label: '\\caption',
+    detail: 'legenda',
+    type: 'function',
+  }),
+  snippetCompletion('\\footnote{${}}', {
+    label: '\\footnote',
+    detail: 'nota de rodapé',
+    type: 'function',
+  }),
+  snippetCompletion('\\href{${https://}}{${texto}}', {
+    label: '\\href',
+    detail: 'link com texto',
+    type: 'function',
+    boost: 1,
+  }),
+  snippetCompletion('\\url{${https://}}', {
+    label: '\\url',
+    detail: 'endereço',
+    type: 'function',
+    boost: 1,
+  }),
+  snippetCompletion('\\includegraphics[width=${0.8}\\linewidth]{${arquivo}}', {
+    label: '\\includegraphics',
+    detail: 'imagem',
+    type: 'function',
+    boost: 1,
+  }),
+  snippetCompletion('\\input{${arquivo}}', {
+    label: '\\input',
+    detail: 'incluir arquivo',
+    type: 'function',
+  }),
+  snippetCompletion('\\item ${}', { label: '\\item', detail: 'item de lista', type: 'keyword' }),
+  snippetCompletion('\\begin{${ambiente}}\n\t${}\n\\end{${ambiente}}', {
+    label: '\\begin',
+    detail: 'ambiente',
+    type: 'keyword',
+  }),
+];
+
 /** Está dentro de uma fórmula? Conta `$`, `\[`, `\(` e ambientes matemáticos abertos antes do cursor. */
 export function isInMath(before: string): boolean {
   const text = before.replace(/\\\$/g, '').replace(/(^|[^\\])%.*$/gm, '$1');
@@ -287,6 +438,20 @@ function listResult(
   return { from: argStart + offset, options, validFor: /^[^,{}]*$/ };
 }
 
+/** Ambiente aberto mais recente (ainda sem `\\end`) antes do cursor, ou null. */
+export function openEnvironment(before: string): string | null {
+  const text = before.replace(/(^|[^\\])%.*$/gm, '$1');
+  const stack: string[] = [];
+  for (const m of text.matchAll(/\\(begin|end)\{([A-Za-z*]+)\}/g)) {
+    if (m[1] === 'begin') stack.push(m[2]!);
+    else {
+      const i = stack.lastIndexOf(m[2]!);
+      if (i >= 0) stack.length = i;
+    }
+  }
+  return stack.at(-1) ?? null;
+}
+
 /** Fonte de sugestões que depende do projeto: \cite, \ref, \includegraphics, \input, pacotes. */
 export function projectSource(getIndex: () => ProjectIndex): CompletionSource {
   return (context) => {
@@ -306,12 +471,49 @@ export function projectSource(getIndex: () => ProjectIndex): CompletionSource {
     }
     const ref = REF.exec(before);
     if (ref) {
+      // \eqref favorece equações; \autoref/\cref aceitam qualquer rótulo.
+      const wantsEq = /\\eqref\{[^}]*$/.test(before);
       const options = index.labels.map((l): Completion => ({
         label: l.name,
         type: 'variable',
         detail: l.file,
+        boost: wantsEq ? (l.name.startsWith('eq:') ? 5 : -5) : 0,
       }));
       return listResult(context, ref[1]!, options, /cref|Cref/i.test(before));
+    }
+    const labelDef = LABEL_DEF.exec(before);
+    if (labelDef) {
+      const used = new Set(index.labels.map((l) => l.name));
+      const options = LABEL_PREFIXES.filter((p) => !used.has(p.prefix)).map((p): Completion => ({
+        label: p.prefix,
+        type: 'text',
+        detail: p.detail,
+        boost: 1,
+      }));
+      return listResult(context, labelDef[1]!, options, false);
+    }
+    const link = LINK.exec(before);
+    if (link) {
+      const options = index.urls.map((u): Completion => ({
+        label: u.url,
+        type: 'text',
+        detail: u.detail,
+      }));
+      return listResult(context, link[1]!, options, false);
+    }
+    const env = ENV.exec(before);
+    if (env) {
+      const names = [...new Set([...index.environments, ...COMMON_ENVIRONMENTS])];
+      // `\end{` sugere primeiro o ambiente aberto mais recente que ainda não foi fechado.
+      const open =
+        env[1] === 'end' ? openEnvironment(context.state.sliceDoc(0, context.pos)) : null;
+      const options = names.map((n): Completion => ({
+        label: n,
+        type: 'keyword',
+        boost: n === open ? 99 : 0,
+        detail: n === open ? 'aberto' : undefined,
+      }));
+      return listResult(context, env[2]!, options, false);
     }
     const graphics = GRAPHICS.exec(before);
     if (graphics) {
@@ -361,6 +563,7 @@ export function commandSource(getIndex: () => ProjectIndex): CompletionSource {
     const before = context.state.sliceDoc(0, word.from);
     const options: Completion[] = [...STRUCTURE_SNIPPETS];
     if (isInMath(before)) options.push(...MATH_SNIPPETS);
+    else options.push(...TEXT_SNIPPETS);
     for (const name of getIndex().commands)
       options.push({ label: `\\${name}`, type: 'function', detail: 'seu comando' });
     return { from: word.from, options, validFor: /^\\[A-Za-z{[]*$/ };
@@ -369,8 +572,12 @@ export function commandSource(getIndex: () => ProjectIndex): CompletionSource {
 
 /** Sugestões do Overleaf: referências, citações, arquivos, pacotes, fórmulas e estruturas. */
 export function completionsExtension(getIndex: () => ProjectIndex): Extension {
-  return [
-    EditorState.languageData.of(() => [{ autocomplete: projectSource(getIndex) }]),
-    EditorState.languageData.of(() => [{ autocomplete: commandSource(getIndex) }]),
-  ];
+  // O módulo de LaTeX já registra `autocompletion({override: [...]})`, e `override` faz o CodeMirror
+  // ignorar as fontes do `languageData`: sem isto as sugestões do projeto nunca apareciam. `latex()` é criado com `enableAutocomplete: false` (dois `override` dão conflito) e
+  // esta configuração inclui a fonte de LaTeX dele. As fontes são
+  // criadas uma única vez porque o CodeMirror as distingue por referência.
+  return autocompletion({
+    activateOnTyping: true,
+    override: [projectSource(getIndex), commandSource(getIndex), latexCompletionSource(true)],
+  });
 }

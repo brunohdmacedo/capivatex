@@ -1,3 +1,4 @@
+import { TREE_PATH_MIME } from 'capivatex-core';
 import { createContext, useContext } from 'react';
 
 /** Edição inline em andamento: criar arquivo/pasta em `dir` ou renomear `path`. */
@@ -22,7 +23,7 @@ export interface TreeContext {
 }
 
 /** Tipo MIME para arrastar itens da própria árvore (diferente de arquivos do sistema). */
-export const TREE_MIME = 'application/x-capivatex-path';
+export const TREE_MIME = TREE_PATH_MIME;
 
 export const TreeCtx = createContext<TreeContext | null>(null);
 
