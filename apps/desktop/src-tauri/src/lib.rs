@@ -6,6 +6,7 @@ mod export;
 mod fsops;
 mod oauth;
 mod packages;
+mod ponte;
 mod proc;
 mod project;
 mod rawfs;
@@ -15,15 +16,19 @@ mod tinytex;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     envpath::fix_path_for_gui_apps();
+    let ponte_estado = ponte::Estado::default();
+    let ponte_setup = ponte_estado.clone();
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             tinytex::init(app.handle());
+            ponte::iniciar(app.handle(), ponte_setup.clone());
             Ok(())
         })
         .manage(oauth::OAuthListener::default())
+        .manage(ponte_estado)
         .manage(project::Roots::default())
         .manage(compile::CompileLock::default())
         .invoke_handler(tauri::generate_handler![
@@ -55,6 +60,7 @@ pub fn run() {
             packages::remove_package,
             packages::find_package_for_file,
             export::save_file,
+            ponte::ponte_publicar,
             oauth::oauth_bind,
             oauth::oauth_wait,
             rawfs::raw_stat,
