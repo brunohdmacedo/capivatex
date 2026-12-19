@@ -7,8 +7,14 @@ import {
   type CompletionSource,
 } from '@codemirror/autocomplete';
 import type { Extension } from '@codemirror/state';
+import type { EditorView } from '@codemirror/view';
 import { latexCompletionSource } from 'codemirror-lang-latex';
-import type { ProjectIndex } from 'capivatex-core';
+import {
+  BRUMARE_PREAMBLE,
+  definesBrumare,
+  missingPreamble,
+  type ProjectIndex,
+} from 'capivatex-core';
 
 const CITE =
   /\\(?:[A-Za-z]*cite[A-Za-z]*|nocite|parencite|textcite|autocite)\*?(?:\[[^\]]*\]){0,2}\{([^}]*)$/;
@@ -16,6 +22,7 @@ const REF = /\\(?:(?!href)[A-Za-z]*ref|eqref|autoref|cref|Cref|nameref|vref)\*?\
 const GRAPHICS = /\\includegraphics\*?(?:\[[^\]]*\])?\{([^}]*)$/;
 const INPUT = /\\(?:input|include|subfile)\{([^}]*)$/;
 const BIB = /\\(?:bibliography|addbibresource)\{([^}]*)$/;
+const BRUMARE_ARG = /\\brumare\s*(?:\[[^\]]*\])?\{([^}]*)$/;
 const LABEL_DEF = /\\label\{([^}]*)$/;
 const LINK = /\\(?:url|href)\{([^}]*)$/;
 const ENV = /\\(begin|end)\{([A-Za-z*]*)$/;
@@ -481,6 +488,18 @@ export function projectSource(getIndex: () => ProjectIndex): CompletionSource {
       }));
       return listResult(context, ref[1]!, options, /cref|Cref/i.test(before));
     }
+    const brumare = BRUMARE_ARG.exec(before);
+    if (brumare) {
+      const sent = new Set(index.brumareFiles.map((f) => f.replace(/\.[^.]+$/, '')));
+      const names = [...new Set([...index.brumareCited, ...sent])];
+      const options = names.map((n): Completion => ({
+        label: n,
+        type: 'text',
+        detail: sent.has(n) ? 'enviada pelo BrUMaRe' : 'aguardando o BrUMaRe',
+        boost: sent.has(n) ? 0 : 1,
+      }));
+      return listResult(context, brumare[1]!, options, false);
+    }
     const labelDef = LABEL_DEF.exec(before);
     if (labelDef) {
       const used = new Set(index.labels.map((l) => l.name));
@@ -555,6 +574,34 @@ export function projectSource(getIndex: () => ProjectIndex): CompletionSource {
   };
 }
 
+/** `\\brumare{nome}`: figura do BrUMaRe; ao aceitar, a definição do comando entra no preâmbulo se faltar. */
+export function brumareCompletion(doc: string): Completion {
+  const base = snippetCompletion('\\brumare{${nome}}', {
+    label: '\\brumare',
+    detail: 'figura enviada pelo BrUMaRe',
+    type: 'function',
+    boost: 2,
+  });
+  if (definesBrumare(doc)) return base;
+  const insertSnippet = base.apply as (
+    v: EditorView,
+    c: Completion,
+    from: number,
+    to: number,
+  ) => void;
+  return {
+    ...base,
+    apply: (view, completion, from, to) => {
+      insertSnippet(view, completion, from, to);
+      const text = view.state.doc.toString();
+      const missing = missingPreamble(text, BRUMARE_PREAMBLE);
+      const begin = text.indexOf('\\begin{document}');
+      if (missing.length && begin >= 0)
+        view.dispatch({ changes: { from: begin, insert: `${missing.join('\n')}\n` } });
+    },
+  };
+}
+
 /** Comandos e estruturas: `\fra` → \frac (só em fórmulas), `\beg` → blocos prontos. */
 export function commandSource(getIndex: () => ProjectIndex): CompletionSource {
   return (context): CompletionResult | null => {
@@ -563,7 +610,7 @@ export function commandSource(getIndex: () => ProjectIndex): CompletionSource {
     const before = context.state.sliceDoc(0, word.from);
     const options: Completion[] = [...STRUCTURE_SNIPPETS];
     if (isInMath(before)) options.push(...MATH_SNIPPETS);
-    else options.push(...TEXT_SNIPPETS);
+    else options.push(...TEXT_SNIPPETS, brumareCompletion(context.state.doc.toString()));
     for (const name of getIndex().commands)
       options.push({ label: `\\${name}`, type: 'function', detail: 'seu comando' });
     return { from: word.from, options, validFor: /^\\[A-Za-z{[]*$/ };
