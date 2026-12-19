@@ -169,6 +169,14 @@ export function createTauriPlatform(): Platform {
     packages: new TauriPackages(),
     texInstaller: new TauriTexInstaller(),
     raw: new TauriRawFs(),
+    brumare: {
+      publish: (projects) => invoke('ponte_publicar', { projetos: projects }),
+      async onReceived(cb) {
+        return listen<{ projeto: string; raiz: string; nome: string }>('brumare-recebido', (e) =>
+          cb({ project: e.payload.projeto, root: e.payload.raiz, name: e.payload.nome }),
+        );
+      },
+    },
     config: BUILD_CONFIG,
     openExternal: (url) => openUrl(url),
     oauth: {

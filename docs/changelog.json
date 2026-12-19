@@ -2,6 +2,17 @@
   "project": "CapivaTeX",
   "entries": [
     {
+      "version": "v1.10.0",
+      "date": "2026-12-19",
+      "title": "Ponte automática com o BrUMaRe no aplicativo",
+      "scope": ["app"],
+      "items": [
+        "O aplicativo instalado recebe figuras do BrUMaRe sozinho: o botão \"Enviar ao CapivaTeX\" (BrUMaRe 3.5.1, instalado ou no navegador) grava a figura em figuras/brumare/ do projeto, e \\brumare{nome} no texto passa a mostrá-la, sem baixar nem arrastar.",
+        "Segurança: um servidor local só em 127.0.0.1 (portas 47831 a 47835), que só responde ao BrUMaRe, só grava imagem ou PDF com nome simples em figuras/brumare/ dos projetos abertos e limita o arquivo a 40 MB.",
+        "Se o CapivaTeX não estiver aberto, o BrUMaRe continua baixando o PNG como antes."
+      ]
+    },
+    {
       "version": "v1.9.0",
       "date": "2026-12-19",
       "title": "Integração com o BrUMaRe: \\brumare{figura}",

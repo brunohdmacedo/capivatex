@@ -123,6 +123,13 @@ export interface AppUpdates {
   apply(): Promise<void>;
 }
 
+/** Ponte local com o BrUMaRe (só desktop): publica os projetos e avisa quando chega uma figura. */
+export interface BrumareBridge {
+  publish(projects: { name: string; root: string; cited: string[] }[]): Promise<void>;
+  /** Chama `cb` a cada figura gravada pelo BrUMaRe; devolve a função que desliga. */
+  onReceived(cb: (e: { project: string; root: string; name: string }) => void): Promise<() => void>;
+}
+
 export interface Platform {
   kind: 'desktop' | 'mobile' | 'web';
   fs: ProjectFs;
@@ -131,6 +138,7 @@ export interface Platform {
   texInstaller?: TexInstaller;
   updates?: AppUpdates;
   raw?: RawFs;
+  brumare?: BrumareBridge;
   oauth?: OAuthLauncher;
   /** Abre um endereço https no navegador do sistema. */
   openExternal?(url: string): Promise<void>;
