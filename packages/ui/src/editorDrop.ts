@@ -1,5 +1,7 @@
 import type { EditorDropHandler, LatexEditorHandle } from 'capivatex-editor';
 import {
+  brumareIdForFile,
+  BRUMARE_DIR,
   dropKind,
   dropTarget,
   figureEnvironment,
@@ -11,7 +13,7 @@ import {
   snippetForFile,
   TREE_PATH_MIME,
 } from 'capivatex-core';
-import { useCallback, type RefObject } from 'react';
+import { useCallback, useRef, type RefObject } from 'react';
 import { useApp } from './context';
 import { readFiles } from './components/FileTree';
 
@@ -36,6 +38,9 @@ function put(handle: LatexEditorHandle, pos: number, text: string, preamble: str
  */
 export function useEditorDrop(editor: RefObject<LatexEditorHandle | null>): EditorDropHandler {
   const uploadFiles = useApp((s) => s.uploadFiles);
+  const cited = useApp((s) => s.projectIndex.brumareCited);
+  const citedRef = useRef(cited);
+  citedRef.current = cited;
   return useCallback<EditorDropHandler>(
     (drop) => {
       const handle = editor.current;
@@ -64,8 +69,17 @@ export function useEditorDrop(editor: RefObject<LatexEditorHandle | null>): Edit
           const snippets: string[] = [];
           let needsGraphicx = false;
           for (const item of items) {
-            const target = dropTarget(item.name);
             if (dropKind(item.name) === 'other') continue;
+            // Figura do BrUMaRe: se o texto já cita \\brumare{nome}, vai para figuras/brumare e a citação a usa.
+            const brumareId =
+              dropKind(item.name) === 'image'
+                ? brumareIdForFile(item.name, citedRef.current)
+                : null;
+            if (brumareId) {
+              await uploadFiles(BRUMARE_DIR, [{ name: item.name, data: item.data }]);
+              continue;
+            }
+            const target = dropTarget(item.name);
             await uploadFiles(target.dir, [{ name: target.name, data: item.data }]);
             const path = target.dir ? `${target.dir}/${target.name}` : target.name;
             if (dropKind(item.name) === 'image') {
