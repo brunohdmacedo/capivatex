@@ -1,3 +1,4 @@
+import { BRUMARE_DIR, findBrumareCitations } from './brumare';
 import type { FileNode } from './types';
 
 export interface ProjectFileText {
@@ -34,6 +35,10 @@ export interface ProjectIndex {
   commands: string[];
   /** Ambientes definidos pelo usuário (\newenvironment). */
   environments: string[];
+  /** Nomes citados com \brumare{…} no projeto. */
+  brumareCited: string[];
+  /** Figuras já enviadas pelo BrUMaRe (arquivos em figuras/brumare). */
+  brumareFiles: string[];
   /** Endereços conhecidos: campos url/doi do .bib e \url/\href dos textos, para \href e \url. */
   urls: UrlEntry[];
 }
@@ -53,6 +58,8 @@ export const EMPTY_INDEX: ProjectIndex = {
   commands: [],
   environments: [],
   urls: [],
+  brumareCited: [],
+  brumareFiles: [],
 };
 
 const IMAGE_EXT = /\.(png|jpe?g|pdf|svg|eps|gif)$/i;
@@ -114,6 +121,7 @@ export function buildProjectIndex(
   const commands = new Set<string>();
   const environments = new Set<string>();
   const urls = new Map<string, string>();
+  const cited = new Set<string>();
   for (const f of files) {
     if (/\.bib$/i.test(f.path)) {
       const entries = parseBib(f.content, f.path);
@@ -128,6 +136,7 @@ export function buildProjectIndex(
     }
     if (!/\.(tex|sty|cls)$/i.test(f.path)) continue;
     const text = stripComments(f.content);
+    for (const id of findBrumareCitations(f.content)) cited.add(id);
     for (const m of text.matchAll(/\\label\{([^}]+)\}/g))
       labels.push({ name: m[1]!, file: f.path });
     for (const m of text.matchAll(/\\(?:url|href)\{(https?:[^}\s]+)\}/g))
@@ -149,5 +158,9 @@ export function buildProjectIndex(
     commands: [...commands].sort(),
     environments: [...environments].sort(),
     urls: [...urls].map(([url, detail]) => ({ url, detail })),
+    brumareCited: [...cited].sort(),
+    brumareFiles: paths
+      .filter((p) => p.startsWith(`${BRUMARE_DIR}/`))
+      .map((p) => p.slice(BRUMARE_DIR.length + 1)),
   };
 }

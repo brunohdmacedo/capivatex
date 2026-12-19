@@ -22,6 +22,8 @@ const index: ProjectIndex = {
   commands: ['R'],
   environments: ['meuteo'],
   urls: [{ url: 'https://doi.org/10.1/x', detail: 'Um artigo' }],
+  brumareCited: ['fig-dos', 'fig-bandas'],
+  brumareFiles: ['fig-dos.png'],
 };
 
 function run(source: ReturnType<typeof projectSource>, doc: string) {
@@ -175,5 +177,24 @@ describe('completions', () => {
     expect(inMath && 'options' in inMath && inMath.options.map((o) => o.label)).not.toContain(
       '\\textbf',
     );
+  });
+
+  it('sugere os nomes citados e os já enviados em \\brumare{', async () => {
+    const r = await run(
+      projectSource(() => index),
+      '\\brumare{fig',
+    );
+    const opts = r && 'options' in r ? r.options : [];
+    expect(opts.map((o) => o.label).sort()).toEqual(['fig-bandas', 'fig-dos']);
+    expect(opts.find((o) => o.label === 'fig-dos')?.detail).toMatch(/enviada/);
+    expect(opts.find((o) => o.label === 'fig-bandas')?.detail).toMatch(/aguardando/);
+  });
+
+  it('\\brumare aparece nos comandos de texto', async () => {
+    const out = await run(
+      commandSource(() => index),
+      'texto \\brum',
+    );
+    expect(out && 'options' in out && out.options.map((o) => o.label)).toContain('\\brumare');
   });
 });

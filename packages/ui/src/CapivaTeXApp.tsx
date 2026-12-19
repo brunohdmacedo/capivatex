@@ -15,6 +15,16 @@ function Shell({ updates }: { updates?: AppUpdates }) {
   const clearNotice = useApp((s) => s.clearNotice);
   const detectEngines = useApp((s) => s.detectEngines);
   const texInstallRefresh = useApp((s) => s.texInstallRefresh);
+  const brumareWatch = useApp((s) => s.brumareWatch);
+  const brumareSync = useApp((s) => s.brumareSync);
+  const openRoot = useApp((s) => s.project?.root);
+  const brumareCited = useApp((s) => s.projectIndex.brumareCited);
+
+  // Ponte com o BrUMaRe: importa o que ele enviou e publica os projetos (e as citações do aberto).
+  useEffect(() => brumareWatch(), [brumareWatch]);
+  useEffect(() => {
+    void brumareSync();
+  }, [brumareSync, openRoot, brumareCited]);
 
   useEffect(() => {
     void detectEngines();

@@ -89,6 +89,7 @@ import {
   type TrashActions,
   type TrashState,
 } from './trashActions';
+import { createBrumareActions, type BrumareActions } from './brumareActions';
 import { createTikzActions, INITIAL_TIKZ, type TikzActions, type TikzState } from './tikzActions';
 import { createGitActions, INITIAL_GIT, type GitActions, type GitState } from './gitActions';
 import {
@@ -168,7 +169,8 @@ export interface AppState
     TexInstallActions,
     PhotoActions,
     TikzActions,
-    TrashActions {
+    TrashActions,
+    BrumareActions {
   settings: Settings;
   projects: ProjectSummary[];
   project: ProjectSummary | null;
@@ -388,6 +390,7 @@ export function createAppStore(platform: Platform): AppStore {
       ...createPhotoActions(platform, set, get, fail),
       ...createTikzActions(platform, set, get, fail),
       ...createTrashActions(platform, set, get, fail),
+      ...createBrumareActions(platform, set, get, fail),
 
       projectOverview: async (root) => summarizeTree(await platform.fs.listTree(root)),
 

@@ -9,6 +9,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.9.0',
+    date: '2026-12-19',
+    title: 'Integração com o BrUMaRe: \\brumare{figura}',
+    scope: ['app', 'site'],
+    items: [
+      'Escreva \\brumare{fig-dos} no texto: a figura que você exportar no BrUMaRe com esse nome (botão "Enviar ao CapivaTeX") entra no lugar da citação. Ela é gravada em figuras/brumare/ e aparece na hora, com o projeto aberto ou não.',
+      'O comando \\brumare[opções]{nome} é definido no preâmbulo (usa \\includegraphics, largura padrão de 0,9 da linha); ao escolher \\brumare nas sugestões, a definição entra sozinha se faltar.',
+      'Sugestões em \\brumare{: os nomes já citados no texto ("aguardando o BrUMaRe") e as figuras já enviadas.',
+      'Arrastar do computador uma imagem com o nome de uma citação \\brumare{…} guarda o arquivo em figuras/brumare e usa a citação existente.',
+      'A ponte funciona na versão web (CapivaTeX e BrUMaRe no mesmo site, brunohdmacedo.tech); no aplicativo de desktop, baixe o PNG no BrUMaRe e arraste para o editor.',
+    ],
+  },
+  {
     version: 'v1.8.0',
     date: '2026-12-19',
     title: 'Galeria de figuras, arrastar para o código e sugestões que funcionam',
