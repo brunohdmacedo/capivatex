@@ -206,7 +206,8 @@ pub fn list_projects(app: AppHandle, roots: State<'_, Roots>) -> AppResult<Vec<P
     let dir = projects_dir(&app)?;
     let mut out = Vec::new();
     for entry in std::fs::read_dir(&dir)?.filter_map(Result::ok) {
-        if entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+        let hidden = entry.file_name().to_string_lossy().starts_with('.');
+        if !hidden && entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
             // Uma pasta inacessível não deve esconder as demais.
             if let Ok(root) = roots.register(&entry.path()) {
                 out.push(summary(&root));
@@ -419,6 +420,153 @@ pub fn read_binary(roots: State<'_, Roots>, path: String) -> AppResult<tauri::ip
     Ok(tauri::ipc::Response::new(std::fs::read(path)?))
 }
 
+// ---------- Lixeira de projetos (30 dias) ----------
+//
+// Projeto apagado vai para `Documentos/CapivaTeX/.lixeira/<instante em ms>/<nome>`. A interface
+// restaura ou apaga de vez; o que passa de 30 dias a interface apaga ao abrir a lixeira.
+
+const TRASH_DIR: &str = ".lixeira";
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TrashedProject {
+    id: String,
+    name: String,
+    deleted_ms: u64,
+}
+
+fn now_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+/// `id` tem a forma "<instante>/<nome>": só dígitos e um nome de projeto válido.
+fn trash_entry(projects: &Path, id: &str) -> AppResult<PathBuf> {
+    let (stamp, name) = id
+        .split_once('/')
+        .ok_or_else(|| AppError::PathNotAllowed(id.to_string()))?;
+    if stamp.is_empty() || !stamp.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(AppError::PathNotAllowed(id.to_string()));
+    }
+    validate_project_name(name).map_err(|_| AppError::PathNotAllowed(id.to_string()))?;
+    Ok(projects.join(TRASH_DIR).join(stamp).join(name))
+}
+
+pub(crate) fn trash_move(projects: &Path, root: &Path) -> AppResult<()> {
+    let projects = canonical(projects)?;
+    let root = canonical(root)?;
+    if root.parent() != Some(projects.as_path()) {
+        return Err(AppError::Other(
+            "Só projetos da pasta do CapivaTeX vão para a lixeira; esta pasta fica onde está."
+                .into(),
+        ));
+    }
+    let name = root
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    validate_project_name(&name)?;
+    let dest_dir = projects.join(TRASH_DIR).join(now_ms().to_string());
+    std::fs::create_dir_all(&dest_dir)?;
+    std::fs::rename(&root, dest_dir.join(&name))?;
+    Ok(())
+}
+
+pub(crate) fn trash_list(projects: &Path) -> Vec<TrashedProject> {
+    let mut out = Vec::new();
+    let Ok(stamps) = std::fs::read_dir(projects.join(TRASH_DIR)) else {
+        return out;
+    };
+    for stamp in stamps.filter_map(Result::ok) {
+        let Ok(deleted_ms) = stamp.file_name().to_string_lossy().parse::<u64>() else {
+            continue;
+        };
+        let Ok(items) = std::fs::read_dir(stamp.path()) else {
+            continue;
+        };
+        for item in items.filter_map(Result::ok) {
+            if item.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+                let name = item.file_name().to_string_lossy().into_owned();
+                out.push(TrashedProject {
+                    id: format!("{deleted_ms}/{name}"),
+                    name,
+                    deleted_ms,
+                });
+            }
+        }
+    }
+    out.sort_by_key(|p| std::cmp::Reverse(p.deleted_ms));
+    out
+}
+
+/// Devolve o projeto à pasta do CapivaTeX; nome em uso ganha " (restaurado)".
+pub(crate) fn trash_restore(projects: &Path, id: &str) -> AppResult<PathBuf> {
+    let src = trash_entry(projects, id)?;
+    if !src.is_dir() {
+        return Err(AppError::Other(
+            "Esse projeto não está mais na lixeira.".into(),
+        ));
+    }
+    let original =
+        validate_project_name(id.split_once('/').map(|x| x.1).unwrap_or(""))?.to_string();
+    let mut name = original.clone();
+    let mut n = 1;
+    while projects.join(&name).exists() {
+        name = if n == 1 {
+            format!("{original} (restaurado)")
+        } else {
+            format!("{original} (restaurado {n})")
+        };
+        n += 1;
+    }
+    let dest = projects.join(&name);
+    std::fs::rename(&src, &dest)?;
+    if let Some(stamp_dir) = src.parent() {
+        let _ = std::fs::remove_dir(stamp_dir); // só some se estiver vazia
+    }
+    Ok(dest)
+}
+
+pub(crate) fn trash_purge(projects: &Path, id: &str) -> AppResult<()> {
+    let src = trash_entry(projects, id)?;
+    if src.is_dir() {
+        std::fs::remove_dir_all(&src)?;
+    }
+    if let Some(stamp_dir) = src.parent() {
+        let _ = std::fs::remove_dir(stamp_dir);
+    }
+    Ok(())
+}
+
+#[tauri::command(async)]
+pub fn trash_project(app: AppHandle, roots: State<'_, Roots>, root: String) -> AppResult<()> {
+    let root = roots.check_root(&root)?;
+    trash_move(&projects_dir(&app)?, &root)
+}
+
+#[tauri::command(async)]
+pub fn list_trash(app: AppHandle) -> AppResult<Vec<TrashedProject>> {
+    Ok(trash_list(&projects_dir(&app)?))
+}
+
+#[tauri::command(async)]
+pub fn restore_project(
+    app: AppHandle,
+    roots: State<'_, Roots>,
+    id: String,
+) -> AppResult<ProjectSummary> {
+    let dest = trash_restore(&projects_dir(&app)?, &id)?;
+    let root = roots.register(&dest)?;
+    Ok(summary(&root))
+}
+
+#[tauri::command(async)]
+pub fn purge_trashed(app: AppHandle, id: String) -> AppResult<()> {
+    trash_purge(&projects_dir(&app)?, &id)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -517,5 +665,52 @@ mod tests {
         let names: Vec<_> = tree.iter().map(|n| n.name.as_str()).collect();
         assert_eq!(names, ["figs", "main.tex"]);
         assert_eq!(tree[0].children.as_ref().unwrap()[0].path, "figs/a.png");
+    }
+
+    #[test]
+    fn trash_round_trip_keeps_files_and_renames_on_conflict() {
+        let dir = tempfile::tempdir().unwrap();
+        let projects = dir.path();
+        let proj = projects.join("Tese");
+        std::fs::create_dir(&proj).unwrap();
+        std::fs::write(proj.join("main.tex"), "x").unwrap();
+
+        trash_move(projects, &proj).unwrap();
+        assert!(!proj.exists());
+        let listed = trash_list(projects);
+        assert_eq!(listed.len(), 1);
+        assert_eq!(listed[0].name, "Tese");
+
+        // Outro projeto com o mesmo nome ocupa o lugar: a restauração ganha sufixo.
+        std::fs::create_dir(&proj).unwrap();
+        let back = trash_restore(projects, &listed[0].id).unwrap();
+        assert!(back.ends_with("Tese (restaurado)"));
+        assert_eq!(std::fs::read_to_string(back.join("main.tex")).unwrap(), "x");
+        assert!(trash_list(projects).is_empty());
+    }
+
+    #[test]
+    fn trash_purge_and_ids_are_validated() {
+        let dir = tempfile::tempdir().unwrap();
+        let projects = dir.path();
+        let proj = projects.join("A");
+        std::fs::create_dir(&proj).unwrap();
+        trash_move(projects, &proj).unwrap();
+        let id = trash_list(projects)[0].id.clone();
+        trash_purge(projects, &id).unwrap();
+        assert!(trash_list(projects).is_empty());
+        for bad in ["../x", "1/../x", "abc/A", "1/a/b", "", "1/"] {
+            assert!(trash_entry(projects, bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn folders_outside_the_projects_dir_are_not_trashed() {
+        let a = tempfile::tempdir().unwrap();
+        let b = tempfile::tempdir().unwrap();
+        let outside = b.path().join("Fora");
+        std::fs::create_dir(&outside).unwrap();
+        assert!(trash_move(a.path(), &outside).is_err());
+        assert!(outside.exists());
     }
 }

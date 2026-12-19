@@ -5,6 +5,7 @@ import type {
   EngineInfo,
   FileNode,
   ProjectSummary,
+  TrashedProject,
 } from './types';
 
 /** Acesso a arquivos de projeto. Implementado pelo Tauri (desktop/mobile) e OPFS (web). */
@@ -34,6 +35,13 @@ export interface ProjectFs {
   /** Exclui (desktop: envia para a lixeira do sistema). */
   remove(root: string, relPath: string): Promise<void>;
   readBinaryAbsolute(absPath: string): Promise<Uint8Array>;
+  /** Move o projeto inteiro para a lixeira do CapivaTeX (30 dias); dá para restaurar. */
+  trashProject(root: string): Promise<void>;
+  listTrash(): Promise<TrashedProject[]>;
+  /** Traz o projeto de volta; se o nome já estiver em uso, ganha um sufixo. */
+  restoreProject(id: string): Promise<ProjectSummary>;
+  /** Apaga de vez um projeto da lixeira. */
+  purgeTrashed(id: string): Promise<void>;
 }
 
 export interface CompilerBackend {

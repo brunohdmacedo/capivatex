@@ -17,6 +17,7 @@ import type {
   TexInstallProgress,
   TexInstallStatus,
   ProjectSummary,
+  TrashedProject,
 } from 'capivatex-core';
 
 /** Envia bytes crus ao Rust; os metadados vão em cabeçalhos codificados. */
@@ -55,6 +56,18 @@ class TauriProjectFs implements ProjectFs {
   }
   remove(root: string, relPath: string): Promise<void> {
     return invoke('delete_path', { root, relPath });
+  }
+  trashProject(root: string): Promise<void> {
+    return invoke('trash_project', { root });
+  }
+  listTrash(): Promise<TrashedProject[]> {
+    return invoke('list_trash');
+  }
+  restoreProject(id: string): Promise<ProjectSummary> {
+    return invoke('restore_project', { id });
+  }
+  purgeTrashed(id: string): Promise<void> {
+    return invoke('purge_trashed', { id });
   }
   pickProjectFolder(): Promise<ProjectSummary | null> {
     // O diálogo é aberto pelo Rust: a interface nunca envia caminhos arbitrários.
