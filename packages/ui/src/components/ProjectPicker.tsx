@@ -1,4 +1,4 @@
-import { Camera, FileArchive, FileText, FolderOpen, GitBranch, Plus } from 'lucide-react';
+import { Camera, FileArchive, FileText, FolderOpen, GitBranch, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ProjectSummary } from 'capivatex-core';
 import { useApp, useT } from '../context';
@@ -6,6 +6,7 @@ import type { ProjectOverview } from '../lib/overview';
 import { searchProjects } from '../lib/search';
 import { getVisionKey, setVisionKey } from '../lib/visionKey';
 import { Button } from './ui/button';
+import { TrashConfirm, TrashSection } from './TrashSection';
 
 /** Nome de projeto a partir do arquivo: "meu artigo (1).zip" → "meu artigo 1". */
 export function projectNameFromZip(fileName: string): string {
@@ -21,7 +22,15 @@ export function projectNameFromZip(fileName: string): string {
   );
 }
 
-function ProjectCard({ project, onOpen }: { project: ProjectSummary; onOpen: () => void }) {
+function ProjectCard({
+  project,
+  onOpen,
+  onTrash,
+}: {
+  project: ProjectSummary;
+  onOpen: () => void;
+  onTrash: () => void;
+}) {
   const t = useT();
   const kind = useApp((s) => s.platformKind);
   const locale = useApp((s) => s.settings.locale);
@@ -40,7 +49,7 @@ function ProjectCard({ project, onOpen }: { project: ProjectSummary; onOpen: () 
   }, [overview, project.root, project.modifiedMs]);
 
   return (
-    <li data-testid="project-card">
+    <li data-testid="project-card" className="relative">
       <button
         onClick={onOpen}
         className="group flex w-full flex-col gap-2 rounded-lg border border-border bg-panel p-3 text-left transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
@@ -89,6 +98,16 @@ function ProjectCard({ project, onOpen }: { project: ProjectSummary; onOpen: () 
           </span>
         )}
       </button>
+      <button
+        type="button"
+        onClick={onTrash}
+        title={t('trashProject')}
+        aria-label={`${t('trashProject')}: ${project.name}`}
+        data-testid="project-trash"
+        className="absolute right-2 top-2 grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
+      >
+        <Trash2 className="size-4" />
+      </button>
     </li>
   );
 }
@@ -118,6 +137,8 @@ export function ProjectPicker({
   const docxInput = useRef<HTMLInputElement>(null);
   const photoInput = useRef<HTMLInputElement>(null);
   const shown = searchProjects(query, projects);
+  const trashProject = useApp((s) => s.trashProject);
+  const [toTrash, setToTrash] = useState<ProjectSummary | null>(null);
 
   useEffect(() => {
     void loadProjects();
@@ -257,10 +278,25 @@ export function ProjectPicker({
       ) : (
         <ul className="grid gap-3 xl:grid-cols-2">
           {shown.map((p) => (
-            <ProjectCard key={p.root} project={p} onOpen={() => void openProject(p)} />
+            <ProjectCard
+              key={p.root}
+              project={p}
+              onOpen={() => void openProject(p)}
+              onTrash={() => setToTrash(p)}
+            />
           ))}
         </ul>
       )}
+      <TrashSection />
+      <TrashConfirm
+        name={toTrash?.name ?? null}
+        onCancel={() => setToTrash(null)}
+        onConfirm={() => {
+          const p = toTrash;
+          setToTrash(null);
+          if (p) void trashProject(p.root);
+        }}
+      />
     </div>
   );
 }

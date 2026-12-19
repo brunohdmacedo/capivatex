@@ -83,6 +83,12 @@ import {
   type ReviewState,
 } from './reviewActions';
 import { createHistoryActions, type HistoryActions } from './historyActions';
+import {
+  createTrashActions,
+  INITIAL_TRASH,
+  type TrashActions,
+  type TrashState,
+} from './trashActions';
 import { createTikzActions, INITIAL_TIKZ, type TikzActions, type TikzState } from './tikzActions';
 import { createGitActions, INITIAL_GIT, type GitActions, type GitState } from './gitActions';
 import {
@@ -161,7 +167,8 @@ export interface AppState
     OverleafLiveActions,
     TexInstallActions,
     PhotoActions,
-    TikzActions {
+    TikzActions,
+    TrashActions {
   settings: Settings;
   projects: ProjectSummary[];
   project: ProjectSummary | null;
@@ -194,6 +201,7 @@ export interface AppState
   texInstallState: TexInstallState;
   photo: PhotoState;
   tikz: TikzState;
+  trash: TrashState;
   platformKind: Platform['kind'];
   /** Abre um link no navegador do sistema (só http/https). */
   openExternal: (url: string) => Promise<void>;
@@ -356,6 +364,7 @@ export function createAppStore(platform: Platform): AppStore {
       texInstallState: INITIAL_TEX_INSTALL,
       photo: INITIAL_PHOTO,
       tikz: INITIAL_TIKZ,
+      trash: INITIAL_TRASH,
       platformKind: platform.kind,
       openExternal: async (url) => {
         if (!/^https?:\/\//i.test(url)) return;
@@ -378,6 +387,7 @@ export function createAppStore(platform: Platform): AppStore {
       ...createTexInstallActions(platform, set, get, fail),
       ...createPhotoActions(platform, set, get, fail),
       ...createTikzActions(platform, set, get, fail),
+      ...createTrashActions(platform, set, get, fail),
 
       projectOverview: async (root) => summarizeTree(await platform.fs.listTree(root)),
 
