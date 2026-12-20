@@ -11,7 +11,9 @@ import type { EditorView } from '@codemirror/view';
 import { latexCompletionSource } from 'codemirror-lang-latex';
 import {
   BRUMARE_PREAMBLE,
+  BRUMARE_DEFINITION,
   definesBrumare,
+  outdatedBrumareDefinition,
   missingPreamble,
   type ProjectIndex,
 } from 'capivatex-core';
@@ -582,7 +584,8 @@ export function brumareCompletion(doc: string): Completion {
     type: 'function',
     boost: 2,
   });
-  if (definesBrumare(doc)) return base;
+  const old = outdatedBrumareDefinition(doc);
+  if (definesBrumare(doc) && !old) return base;
   const insertSnippet = base.apply as (
     v: EditorView,
     c: Completion,
@@ -594,6 +597,13 @@ export function brumareCompletion(doc: string): Completion {
     apply: (view, completion, from, to) => {
       insertSnippet(view, completion, from, to);
       const text = view.state.doc.toString();
+      // Definição antiga (só a imagem): troca pela nova, que também usa o .tex enviado pelo BrUMaRe.
+      if (old) {
+        const at = text.indexOf(old);
+        if (at >= 0)
+          view.dispatch({ changes: { from: at, to: at + old.length, insert: BRUMARE_DEFINITION } });
+        return;
+      }
       const missing = missingPreamble(text, BRUMARE_PREAMBLE);
       const begin = text.indexOf('\\begin{document}');
       if (missing.length && begin >= 0)

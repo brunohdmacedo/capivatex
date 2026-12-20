@@ -8,6 +8,7 @@
 // O aviso de novidade vai por BroadcastChannel("capivatex-inbox"). Item sem projeto vai para o projeto aberto.
 import {
   BRUMARE_DIR,
+  isBrumareFigureTex,
   isBrumareId,
   joinPath,
   type Platform,
@@ -44,11 +45,11 @@ function openInbox(): Promise<IDBDatabase> {
   });
 }
 
-/** Nome de arquivo aceito: sem pastas, só imagem/PDF. */
+/** Nome de arquivo aceito: sem pastas, só imagem/PDF e o .tex da figura. */
 export const isInboxName = (nome: string): boolean =>
   !/[\\/]/.test(nome) &&
-  /\.(png|jpe?g|pdf)$/i.test(nome) &&
-  isBrumareId(nome.replace(/\.(png|jpe?g|pdf)$/i, ''));
+  /\.(png|jpe?g|pdf|tex)$/i.test(nome) &&
+  isBrumareId(nome.replace(/\.(png|jpe?g|pdf|tex)$/i, ''));
 
 export async function publishProjects(
   projects: ProjectSummary[],
@@ -85,7 +86,11 @@ export async function drainInbox(
       db.transaction('items', 'readonly').objectStore('items').getAll(),
     )) as InboxItem[];
     for (const item of items) {
-      if (!isInboxName(item.nome) || !(item.dados instanceof Uint8Array)) {
+      const texRuim =
+        /\.tex$/i.test(item.nome) &&
+        item.dados instanceof Uint8Array &&
+        !isBrumareFigureTex(new TextDecoder().decode(item.dados));
+      if (!isInboxName(item.nome) || !(item.dados instanceof Uint8Array) || texRuim) {
         await req(db.transaction('items', 'readwrite').objectStore('items').delete(item.id!));
         continue;
       }

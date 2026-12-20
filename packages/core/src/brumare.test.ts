@@ -5,6 +5,9 @@ import {
   definesBrumare,
   findBrumareCitations,
   isBrumareId,
+  isBrumareFigureTex,
+  outdatedBrumareDefinition,
+  BRUMARE_DEFINITION,
 } from './brumare';
 import { buildProjectIndex } from './projectIndex';
 
@@ -55,5 +58,14 @@ describe('integração com o BrUMaRe', () => {
     );
     expect(idx.brumareCited).toEqual(['b', 'fig-dos']);
     expect(idx.brumareFiles).toEqual(['fig-dos.png']);
+  });
+  it('reconhece definição antiga e valida o .tex da figura', () => {
+    const old = '\\newcommand{\\brumare}[2][width=1cm]{\\includegraphics[#1]{figuras/brumare/#2}}';
+    expect(outdatedBrumareDefinition(`a\n${old}\nb`)).toBe(old);
+    expect(outdatedBrumareDefinition(BRUMARE_DEFINITION)).toBeNull();
+    expect(BRUMARE_DEFINITION).toContain('IfFileExists');
+    expect(isBrumareFigureTex('\\begin{figure}[htbp]\n  \\centering\n\\end{figure}\n')).toBe(true);
+    expect(isBrumareFigureTex('\\input{x}')).toBe(false);
+    expect(isBrumareFigureTex('\\begin{figure}x\\end{figure}\\input{/etc/passwd}')).toBe(false);
   });
 });
