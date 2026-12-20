@@ -1,6 +1,6 @@
 [package]
 name = "capivatex"
-version = "1.10.2"
+version = "1.11.0"
 description = "CapivaTeX - editor LaTeX offline-first"
 license = "AGPL-3.0-or-later"
 edition = "2021"
