@@ -42,6 +42,7 @@ import {
   type EngineId,
   type EngineInfo,
   type FileNode,
+  type FixAction,
   type LogEntry,
   type NewProjectFile,
   type Platform,
@@ -49,6 +50,7 @@ import {
   type ProjectSummary,
   EMPTY_INDEX,
   MemoryKeyValue,
+  applyTextFix,
   buildProjectIndex,
   Vault,
   docxToProjectZip,
@@ -235,6 +237,8 @@ export interface AppState
   /** PDF → código: posição em pontos PDF (origem no topo). */
   syncToSource(page: number, x: number, y: number): Promise<void>;
   jumpTo(path: string | undefined, line: number | undefined): Promise<void>;
+  /** Botão "Corrigir" do painel de log: aplica a correção sugerida e compila de novo. */
+  applyFix(fix: FixAction, entry: LogEntry): Promise<void>;
   clearError(): void;
   clearNotice(): void;
   /** Relê do disco os arquivos abertos sem alterações pendentes e a árvore. */
@@ -658,6 +662,39 @@ export function createAppStore(platform: Platform): AppStore {
         if (!target) return;
         await get().openFile(target);
         set({ jump: { path: target, line, nonce: Date.now() } });
+      },
+
+      async applyFix(fix, entry) {
+        const { project, mainFile, projectIndex } = get();
+        if (!project) return;
+        if (fix.kind === 'recompile') return get().compile();
+        if (fix.kind === 'install') {
+          if (await get().installPackage(fix.id)) await get().compile();
+          return;
+        }
+        const own = entry.file && isProjectFile(entry.file) ? entry.file : undefined;
+        const path =
+          fix.kind === 'appendBib'
+            ? (projectIndex.bibFiles[0] ?? 'references.bib')
+            : (own ?? mainFile);
+        if (!path) return;
+        if (fix.kind === 'appendBib' && !projectIndex.bibFiles[0]) {
+          await platform.fs.writeText(project.root, path, '');
+          await get().refreshTree();
+        }
+        await get().openFile(path);
+        const doc = get().docs[path];
+        if (!doc) return;
+        const next = applyTextFix(doc.content, fix, entry.line);
+        if (next === null) {
+          set({ lastNotice: 'Nada para corrigir automaticamente aqui; veja a dica.' });
+          return;
+        }
+        set({ docs: { ...get().docs, [path]: { content: next, dirty: true } } });
+        await get().saveAll();
+        set({ lastNotice: `${fix.label}: aplicado em ${path}.` });
+        await get().refreshProjectIndex();
+        await get().compile();
       },
 
       clearError() {

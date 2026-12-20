@@ -7,7 +7,8 @@
       "title": "Recomendações para corrigir erros e avisos",
       "scope": ["app"],
       "items": [
-        "O painel de log agora explica cada erro ou aviso conhecido em português e diz como corrigir, com um trecho de código para copiar: idioma do babel (brazilian), citação ou referência indefinida, caractere Unicode invisível (como U+202F), fórmula em título (\\texorpdfstring), figuras .eps, comando indefinido, arquivo não encontrado, $ faltando e linhas largas."
+        "O painel de log agora explica cada erro ou aviso conhecido em português e diz como corrigir, com um trecho de código para copiar: idioma do babel (brazilian), citação ou referência indefinida, caractere Unicode invisível (como U+202F), fórmula em título (\\texorpdfstring), figuras .eps, comando indefinido, arquivo não encontrado, $ faltando e linhas largas.",
+        "Botão \"Corrigir\" em cada recomendação: instala o babel-portuges, troca brazil por brazilian, troca o caractere invisível por espaço, envolve fórmulas de títulos com \\texorpdfstring, cria a entrada que falta no .bib, acrescenta pacotes ao preâmbulo e compila de novo. A correção é salva e o projeto é compilado em seguida."
       ]
     },
     {
