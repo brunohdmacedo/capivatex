@@ -30,3 +30,32 @@ describe('suggestFor', () => {
     expect(s('algo desconhecido')).toBeNull();
   });
 });
+
+import { applyTextFix, type FixAction } from './suggestions';
+
+describe('applyTextFix', () => {
+  const get = (msg: string, i = 0): FixAction => suggestFor({ message: msg, raw: msg })!.fixes![i]!;
+  it('troca brazil por brazilian e U+202F por espaço', () => {
+    const f = get("Package babel: Name 'brazil' is deprecated. Use 'brazilian' instead.");
+    expect(applyTextFix('\\usepackage[brazil]{babel}', f)).toBe('\\usepackage[brazilian]{babel}');
+    expect(applyTextFix('\\usepackage[brazilian]{babel}', f)).toBeNull();
+    const u = get('LaTeX Error: Unicode character   (U+202F)');
+    expect(applyTextFix('a\u202Fb', u)).toBe('a b');
+  });
+  it('envolve fórmula de título com \\texorpdfstring', () => {
+    const f = get('Package hyperref Warning: Token not allowed in a PDF string (Unicode)');
+    const out = applyTextFix('a\n\\section{O $\\mathrm{MgH_2}$ puro}\nb', f, 2)!;
+    expect(out).toContain('\\texorpdfstring{$\\mathrm{MgH_2}$}{MgH2}');
+    expect(applyTextFix('a\ntexto $x$\n', f, 2)).toBeNull();
+  });
+  it('cria entrada no .bib sem duplicar, e acrescenta ao preâmbulo', () => {
+    const b = get("LaTeX Warning: Citation `Abe2019' on page 2 undefined on input line 3.");
+    const out = applyTextFix('@book{x, title={a}}\n', b)!;
+    expect(out).toContain('@article{Abe2019,');
+    expect(applyTextFix(out, b)).toBeNull();
+    const x = get('Overfull \\hbox (3pt too wide) in paragraph at lines 3--4');
+    expect(applyTextFix('\\documentclass{article}\n\\begin{document}\n', x)).toBe(
+      '\\documentclass{article}\n\\usepackage{xurl}\n\\begin{document}\n',
+    );
+  });
+});

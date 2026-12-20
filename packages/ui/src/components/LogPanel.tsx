@@ -7,6 +7,7 @@ import {
   Info,
   Lightbulb,
   Loader2,
+  Wrench,
   X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -38,6 +39,7 @@ export function LogPanel({ onClose }: Props) {
   const busy = useApp((s) => s.packages.busy);
   const installForFile = useApp((s) => s.installForFile);
   const compile = useApp((s) => s.compile);
+  const applyFix = useApp((s) => s.applyFix);
   const fixMissing = async (file: string) => {
     if (await installForFile(file)) void compile();
   };
@@ -131,6 +133,21 @@ export function LogPanel({ onClose }: Props) {
                           <b>{tip.why}</b> {tip.fix}
                         </span>
                       </p>
+                      {tip.fixes && tip.fixes.length > 0 && (
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {tip.fixes.map((f) => (
+                            <Button
+                              key={f.label}
+                              size="sm"
+                              variant="outline"
+                              onClick={() => void applyFix(f, e)}
+                              data-testid="log-fix"
+                            >
+                              <Wrench /> {f.label}
+                            </Button>
+                          ))}
+                        </div>
+                      )}
                       {tip.snippet && (
                         <div className="mt-1.5 flex items-start gap-2">
                           <pre className="min-w-0 flex-1 overflow-auto whitespace-pre-wrap rounded bg-background p-1.5 font-mono">
