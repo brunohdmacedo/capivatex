@@ -4,10 +4,11 @@
     {
       "version": "v1.10.1",
       "date": "2026-12-20",
-      "title": "Figuras já entram com legenda, rótulo e fonte",
+      "title": "Figuras com legenda, rótulo e fonte; \\brumare usa os ajustes do BrUMaRe",
       "scope": ["app"],
       "items": [
-        "Toda imagem colocada no texto (arrastada da árvore ou do computador, ou escolhida no código) vira um ambiente figure completo: \\includegraphics com largura 0,9 da linha, \\caption{Título}, \\label{fig:nome} e uma linha de fonte, pronto para editar. Vale também para figuras de figuras/brumare/."
+        "Toda imagem colocada no texto (arrastada da árvore ou do computador, ou escolhida no código) vira um ambiente figure completo: \\includegraphics com largura 0,9 da linha, \\caption{Título}, \\label{fig:nome} e uma linha de fonte, pronto para editar. Vale também para figuras de figuras/brumare/.",
+        "O BrUMaRe agora pede título, fonte e largura ao enviar a figura e manda junto um arquivo .tex (figuras/brumare/nome.tex) com o ambiente figure pronto; \\brumare{nome} usa esse arquivo e, sem ele, só a imagem. Ao aceitar \\brumare no autocompletar, uma definição antiga do comando é atualizada. O aplicativo só aceita o .tex se for apenas um ambiente figure (até 20 mil caracteres)."
       ]
     },
     {
