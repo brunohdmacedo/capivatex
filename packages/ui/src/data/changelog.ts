@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.10.2',
+    date: '2026-12-20',
+    title: 'Uma só logo em todo o aplicativo',
+    scope: ['app'],
+    items: [
+      'A logo atual do CapivaTeX (a capivara) agora está em todo lugar: o ícone-fonte do aplicativo (apps/desktop/assets/icon.svg) deixou de ser o antigo "T" verde, e os ícones do Android (pasta gen) deixaram de ser o logo padrão do Tauri.',
+    ],
+  },
+  {
     version: 'v1.10.1',
     date: '2026-12-20',
     title: 'Figuras com legenda, rótulo e fonte; \\brumare usa os ajustes do BrUMaRe',
