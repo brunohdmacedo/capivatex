@@ -1,6 +1,7 @@
 export * from './types';
 export * from './platform';
 export * from './logParser';
+export * from './suggestions';
 export * from './synctex';
 export * from './paths';
 export * from './zip';

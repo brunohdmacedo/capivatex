@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.11.0',
+    date: '2026-12-20',
+    title: 'Recomendações para corrigir erros e avisos',
+    scope: ['app'],
+    items: [
+      'O painel de log agora explica cada erro ou aviso conhecido em português e diz como corrigir, com um trecho de código para copiar: idioma do babel (brazilian), citação ou referência indefinida, caractere Unicode invisível (como U+202F), fórmula em título (\\texorpdfstring), figuras .eps, comando indefinido, arquivo não encontrado, $ faltando e linhas largas.',
+    ],
+  },
+  {
     version: 'v1.10.2',
     date: '2026-12-20',
     title: 'Uma só logo em todo o aplicativo',

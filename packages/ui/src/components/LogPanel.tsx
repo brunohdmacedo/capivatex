@@ -1,6 +1,22 @@
-import { AlertCircle, AlertTriangle, CheckCircle2, Download, Info, Loader2, X } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  Copy,
+  Download,
+  Info,
+  Lightbulb,
+  Loader2,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
-import { isProjectFile, missingFileOf, summarizeLog, type LogEntry } from 'capivatex-core';
+import {
+  isProjectFile,
+  missingFileOf,
+  suggestFor,
+  summarizeLog,
+  type LogEntry,
+} from 'capivatex-core';
 import { useApp, useT } from '../context';
 import { cn } from '../lib/cn';
 import { Button } from './ui/button';
@@ -66,38 +82,71 @@ export function LogPanel({ onClose }: Props) {
               const { icon: Icon, color } = STYLE[e.severity];
               const location = e.line ? `${e.file ?? ''}:${e.line}` : e.file;
               const missing = canInstall ? missingFileOf(e) : null;
+              const tip = suggestFor(e);
               return (
-                <li key={`${i}-${e.message}`} className="flex items-start">
-                  <button
-                    onClick={() => void jumpTo(e.file, e.line)}
-                    disabled={!e.line || !isProjectFile(e.file)}
-                    className={cn(
-                      'flex w-full items-start gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-muted disabled:cursor-default',
-                    )}
-                    title={e.raw}
-                    data-testid={`log-entry-${e.severity}`}
-                  >
-                    <Icon className={cn('mt-0.5 size-4 shrink-0', color)} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block break-words">{e.message}</span>
-                      {location && (
-                        <span className="font-mono text-xs text-muted-foreground">{location}</span>
+                <li key={`${i}-${e.message}`}>
+                  <div className="flex items-start">
+                    <button
+                      onClick={() => void jumpTo(e.file, e.line)}
+                      disabled={!e.line || !isProjectFile(e.file)}
+                      className={cn(
+                        'flex w-full items-start gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-muted disabled:cursor-default',
                       )}
-                    </span>
-                  </button>
-                  {missing && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="m-1.5"
-                      disabled={!!busy}
-                      title={`${t('installPackageFor')} ${missing}`}
-                      onClick={() => void fixMissing(missing)}
-                      data-testid="install-missing"
+                      title={e.raw}
+                      data-testid={`log-entry-${e.severity}`}
                     >
-                      {busy === missing ? <Loader2 className="animate-spin" /> : <Download />}
-                      {t('installPackage')}
-                    </Button>
+                      <Icon className={cn('mt-0.5 size-4 shrink-0', color)} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block break-words">{e.message}</span>
+                        {location && (
+                          <span className="font-mono text-xs text-muted-foreground">
+                            {location}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                    {missing && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="m-1.5"
+                        disabled={!!busy}
+                        title={`${t('installPackageFor')} ${missing}`}
+                        onClick={() => void fixMissing(missing)}
+                        data-testid="install-missing"
+                      >
+                        {busy === missing ? <Loader2 className="animate-spin" /> : <Download />}
+                        {t('installPackage')}
+                      </Button>
+                    )}
+                  </div>
+                  {tip && (
+                    <div
+                      className="mx-3 mb-2 ml-9 rounded-md border border-border bg-muted/40 p-2 text-xs"
+                      data-testid="log-suggestion"
+                    >
+                      <p className="flex items-start gap-1.5">
+                        <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                        <span>
+                          <b>{tip.why}</b> {tip.fix}
+                        </span>
+                      </p>
+                      {tip.snippet && (
+                        <div className="mt-1.5 flex items-start gap-2">
+                          <pre className="min-w-0 flex-1 overflow-auto whitespace-pre-wrap rounded bg-background p-1.5 font-mono">
+                            {tip.snippet}
+                          </pre>
+                          <Button
+                            size="icon-sm"
+                            variant="outline"
+                            aria-label="Copiar"
+                            onClick={() => void navigator.clipboard?.writeText(tip.snippet!)}
+                          >
+                            <Copy />
+                          </Button>
+                        </div>
+                      )}
+                    </div>
                   )}
                 </li>
               );
