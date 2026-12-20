@@ -2,6 +2,15 @@
   "project": "CapivaTeX",
   "entries": [
     {
+      "version": "v1.10.1",
+      "date": "2026-12-20",
+      "title": "Figuras já entram com legenda, rótulo e fonte",
+      "scope": ["app"],
+      "items": [
+        "Toda imagem colocada no texto (arrastada da árvore ou do computador, ou escolhida no código) vira um ambiente figure completo: \\includegraphics com largura 0,9 da linha, \\caption{Título}, \\label{fig:nome} e uma linha de fonte, pronto para editar. Vale também para figuras de figuras/brumare/."
+      ]
+    },
+    {
       "version": "v1.10.0",
       "date": "2026-12-19",
       "title": "Ponte automática com o BrUMaRe no aplicativo",

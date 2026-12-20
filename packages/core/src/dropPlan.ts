@@ -32,7 +32,7 @@ export function snippetForFile(path: string): string | null {
   const clean = path.replace(/\\/g, '/').replace(/^\.?\//, '');
   switch (dropKind(clean)) {
     case 'image':
-      return `\\includegraphics[width=0.8\\linewidth]{${clean}}`;
+      return figureEnvironment(clean);
     case 'tex':
       return `\\input{${clean.replace(/\.tex$/i, '')}}`;
     default:
@@ -40,7 +40,7 @@ export function snippetForFile(path: string): string | null {
   }
 }
 
-/** Figura completa (ambiente figure) com legenda e rótulo, para imagens soltas. */
+/** Figura completa (ambiente figure) com legenda, rótulo e fonte, para toda imagem inserida no texto. */
 export function figureEnvironment(path: string): string {
   const clean = path.replace(/\\/g, '/').replace(/^\.?\//, '');
   const base = clean.slice(clean.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '');
@@ -52,9 +52,10 @@ export function figureEnvironment(path: string): string {
   return [
     '\\begin{figure}[htbp]',
     '  \\centering',
-    `  \\includegraphics[width=0.8\\linewidth]{${clean}}`,
-    '  \\caption{}',
+    `  \\includegraphics[width=0.9\\linewidth]{${clean}}`,
+    '  \\caption{Título}',
     `  \\label{fig:${key}}`,
+    '  \\par\\footnotesize Fonte: …',
     '\\end{figure}',
   ].join('\n');
 }
