@@ -4,11 +4,27 @@
 /** Pasta do projeto onde ficam as figuras enviadas pelo BrUMaRe. */
 export const BRUMARE_DIR = 'figuras/brumare';
 
+/**
+ * Define `\brumare[opções]{nome}`. Se o BrUMaRe enviou `figuras/brumare/nome.tex` (o ambiente figure com
+ * largura, legenda, rótulo e fonte escolhidos no BrUMaRe), ele é usado; senão entra só a imagem.
+ */
+export const BRUMARE_DEFINITION =
+  '\\newcommand{\\brumare}[2][width=0.9\\linewidth]{\\IfFileExists{figuras/brumare/#2.tex}{\\input{figuras/brumare/#2.tex}}{\\includegraphics[#1]{figuras/brumare/#2}}}';
+
 /** Preâmbulo que define `\brumare[opções]{nome}` (largura 0,9 da linha por padrão). */
-export const BRUMARE_PREAMBLE = [
-  '\\usepackage{graphicx}',
-  '\\newcommand{\\brumare}[2][width=0.9\\linewidth]{\\includegraphics[#1]{figuras/brumare/#2}}',
-];
+export const BRUMARE_PREAMBLE = ['\\usepackage{graphicx}', BRUMARE_DEFINITION];
+
+/** Linha da definição antiga (sem o arquivo .tex do BrUMaRe), ou null se não há ou já está atual. */
+export function outdatedBrumareDefinition(text: string): string | null {
+  const m = /^[^\n%]*\\newcommand\*?\s*\{?\\brumare\b.*$/m.exec(text);
+  return m && !m[0].includes('IfFileExists') ? m[0] : null;
+}
+
+/** Figura enviada pelo BrUMaRe: o `.tex` precisa ser só um ambiente figure, de tamanho pequeno. */
+export function isBrumareFigureTex(source: string): boolean {
+  const t = source.trim();
+  return t.length <= 20000 && /^\\begin\{figure\}/.test(t) && /\\end\{figure\}$/.test(t);
+}
 
 /** Nome de figura aceito: letras, números, `-`, `_` e `.` (sem barras). */
 export const isBrumareId = (id: string): boolean => /^[\p{L}\p{N}][\p{L}\p{N}_.-]{0,79}$/u.test(id);

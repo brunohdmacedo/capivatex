@@ -17,7 +17,17 @@ pub const PORTAS: [u16; 5] = [47831, 47832, 47833, 47834, 47835];
 const MAX_CORPO: usize = 40 * 1024 * 1024;
 const MAX_CABECALHO: usize = 16 * 1024;
 const PASTA: &str = "figuras/brumare";
-const EXTENSOES: [&str; 6] = ["png", "jpg", "jpeg", "svg", "pdf", "webp"];
+const EXTENSOES: [&str; 7] = ["png", "jpg", "jpeg", "svg", "pdf", "webp", "tex"];
+const MAX_TEX: usize = 20_000;
+
+/// O `.tex` enviado pelo BrUMaRe é só um ambiente figure (texto, pequeno).
+fn tex_valido(corpo: &[u8]) -> bool {
+    let Ok(t) = std::str::from_utf8(corpo) else {
+        return false;
+    };
+    let t = t.trim();
+    corpo.len() <= MAX_TEX && t.starts_with("\\begin{figure}") && t.ends_with("\\end{figure}")
+}
 
 #[derive(Clone)]
 struct Projeto {
@@ -145,6 +155,9 @@ pub fn tratar(estado: &Estado, metodo: &str, alvo: &str, corpo: &[u8]) -> Respos
             }
             if corpo.is_empty() {
                 return erro(400, "arquivo vazio");
+            }
+            if nome.to_ascii_lowercase().ends_with(".tex") && !tex_valido(corpo) {
+                return erro(400, "o .tex deve ser só um ambiente figure");
             }
             let raiz = {
                 let lista = estado.0.lock().expect("ponte lock");
@@ -388,6 +401,16 @@ mod tests {
         assert_eq!(r.recebido.as_ref().unwrap().nome, "fig-dos.png");
         let f = d.path().join("figuras/brumare/fig-dos.png");
         assert_eq!(std::fs::read(f).unwrap(), vec![137, 80, 78, 71]);
+        assert_eq!(
+            tratar(
+                &e,
+                "POST",
+                "/brumare/enviar?projeto=Tese&nome=a.tex",
+                b"\\begin{figure}\\end{figure}"
+            )
+            .status,
+            200
+        );
     }
 
     #[test]
@@ -398,6 +421,10 @@ mod tests {
         assert_eq!(q("/brumare/enviar?projeto=Tese&nome=..%2Fx.png", b"1"), 400);
         assert_eq!(q("/brumare/enviar?projeto=Tese&nome=a.exe", b"1"), 400);
         assert_eq!(q("/brumare/enviar?projeto=Outro&nome=a.png", b"1"), 404);
+        assert_eq!(
+            q("/brumare/enviar?projeto=Tese&nome=a.tex", b"\\input{x}"),
+            400
+        );
         assert_eq!(q("/brumare/enviar?projeto=Tese&nome=a.png", b""), 400);
         assert_eq!(q("/brumare/enviar?projeto=Tese", b"1"), 400);
         assert_eq!(tratar(&e, "GET", "/outra", b"").status, 404);
