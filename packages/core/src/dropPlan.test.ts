@@ -16,8 +16,17 @@ describe('dropPlan', () => {
     expect(dropTarget('minha foto.png').name).toBe('minha_foto.png');
   });
   it('gera os trechos', () => {
-    expect(snippetForFile('figuras/a.png')).toBe(
-      '\\includegraphics[width=0.8\\linewidth]{figuras/a.png}',
+    expect(snippetForFile('figuras/a.png')).toBe(figureEnvironment('figuras/a.png'));
+    expect(snippetForFile('figuras/brumare/fig-dos.png')).toBe(
+      [
+        '\\begin{figure}[htbp]',
+        '  \\centering',
+        '  \\includegraphics[width=0.9\\linewidth]{figuras/brumare/fig-dos.png}',
+        '  \\caption{Título}',
+        '  \\label{fig:fig-dos}',
+        '  \\par\\footnotesize Fonte: …',
+        '\\end{figure}',
+      ].join('\n'),
     );
     expect(snippetForFile('./secoes/intro.tex')).toBe('\\input{secoes/intro}');
     expect(snippetForFile('refs.bib')).toBeNull();
