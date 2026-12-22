@@ -139,6 +139,8 @@ export interface DesktopUpdate {
 
 /** Atualização do aplicativo de computador: consulta, baixa (conferindo o SHA-256) e instala. */
 export interface AppInstaller {
+  /** Versão instalada (ex.: "1.12.0"). */
+  version(): Promise<string>;
   check(): Promise<DesktopUpdate | null>;
   install(update: DesktopUpdate): Promise<void>;
   /** Progresso do download (0 a 100); devolve a função que desliga. */

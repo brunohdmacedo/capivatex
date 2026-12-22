@@ -1,3 +1,4 @@
+import { getVersion } from '@tauri-apps/api/app';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { fetch as tauriFetch } from '@tauri-apps/plugin-http';
@@ -182,6 +183,7 @@ export function createTauriPlatform(): Platform {
     openExternal: (url) => openUrl(url),
     openBrumare: () => invoke<boolean>('open_brumare'),
     installer: {
+      version: () => getVersion(),
       check: () => invoke<DesktopUpdate | null>('check_update'),
       install: (u) =>
         u.signed
