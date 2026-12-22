@@ -48,6 +48,7 @@ describe('menu do site e BrUMaRe', () => {
   test('só o aplicativo de computador expõe o instalador de atualizações', () => {
     expect(make({}).store.getState().installer).toBeUndefined();
     const installer = {
+      version: async () => '1.0.0',
       check: async () => null,
       install: async () => undefined,
       onProgress: async () => () => undefined,
