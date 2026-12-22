@@ -1,3 +1,4 @@
+mod atualizar;
 mod compile;
 mod engines;
 mod envpath;
@@ -61,6 +62,9 @@ pub fn run() {
             packages::find_package_for_file,
             export::save_file,
             ponte::ponte_publicar,
+            atualizar::check_update,
+            atualizar::install_update,
+            atualizar::open_brumare,
             oauth::oauth_bind,
             oauth::oauth_wait,
             rawfs::raw_stat,

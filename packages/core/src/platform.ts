@@ -123,6 +123,26 @@ export interface AppUpdates {
   apply(): Promise<void>;
 }
 
+/** Versão nova do aplicativo de computador, publicada como Release no GitHub. */
+export interface DesktopUpdate {
+  version: string;
+  page: string;
+  notes: string;
+  name: string;
+  url: string;
+  sha256: string;
+  /** Dá para baixar e instalar daqui; senão o aviso leva à página de download. */
+  installable: boolean;
+}
+
+/** Atualização do aplicativo de computador: consulta, baixa (conferindo o SHA-256) e instala. */
+export interface AppInstaller {
+  check(): Promise<DesktopUpdate | null>;
+  install(update: DesktopUpdate): Promise<void>;
+  /** Progresso do download (0 a 100); devolve a função que desliga. */
+  onProgress(cb: (percent: number) => void): Promise<() => void>;
+}
+
 /** Ponte local com o BrUMaRe (só desktop): publica os projetos e avisa quando chega uma figura. */
 export interface BrumareBridge {
   publish(projects: { name: string; root: string; cited: string[] }[]): Promise<void>;
@@ -137,6 +157,9 @@ export interface Platform {
   packages?: PackageBackend;
   texInstaller?: TexInstaller;
   updates?: AppUpdates;
+  installer?: AppInstaller;
+  /** Abre o BrUMaRe instalado; false se não há (a interface abre o site). */
+  openBrumare?(): Promise<boolean>;
   raw?: RawFs;
   brumare?: BrumareBridge;
   oauth?: OAuthLauncher;

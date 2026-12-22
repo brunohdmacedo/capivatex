@@ -9,6 +9,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.12.0',
+    date: '2026-12-22',
+    title: 'Atualização pelo aplicativo, menu do site e BrUMaRe instalado',
+    scope: ['app'],
+    items: [
+      'Atualização pelo próprio aplicativo (desktop): ao abrir, o CapivaTeX consulta o último Release no GitHub (uma requisição, sem enviar dados seus) e, se houver versão nova, avisa com os botões "Baixar e instalar" e "Agora não". O instalador só é baixado de github.com/brunohdmacedo/capivatex, é conferido com o SHA-256 publicado no Release e depois aberto (Windows: instalação passiva que reabre o app; macOS: abre o .dmg; Linux: troca o AppImage). No Linux sem AppImage o aviso leva à página de download. A web continua se atualizando sozinha, com o aviso "Recarregar".',
+      'Menu "Site" na tela inicial e na barra do editor, igual ao menu do site do autor: Início, Sobre, Pesquisa, BrUMaRe, Tutorial, EngFísica, Trajetória, Produção, GitHub e Contato. Os links abrem no navegador.',
+      'O item BrUMaRe do menu abre o BrUMaRe instalado (Windows, macOS ou Linux); se não estiver instalado, abre o site do BrUMaRe.',
+      'Corrigido: no aplicativo de computador, links para brunohdmacedo.tech e para os repositórios do autor não abriam por falta de permissão do sistema.',
+    ],
+  },
+  {
     version: 'v1.11.0',
     date: '2026-12-20',
     title: 'Recomendações para corrigir erros e avisos',

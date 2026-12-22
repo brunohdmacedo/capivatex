@@ -1,3 +1,4 @@
+import { SiteMenu } from './SiteMenu';
 import logo from '../assets/logo.svg';
 import { BookOpen, Home as HomeIcon, Info, Lock, LockOpen, Search, UserRound } from 'lucide-react';
 import type { TemplateId } from 'capivatex-templates';
@@ -73,7 +74,7 @@ export function Home() {
   return (
     <div className="dark relative flex h-full flex-col bg-background text-foreground">
       <HomeBackground />
-      <header className="relative z-10 flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-border bg-panel/70 px-4 py-2 backdrop-blur sm:px-8">
+      <header className="relative z-20 flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-border bg-panel/70 px-4 py-2 backdrop-blur sm:px-8">
         <div className="flex items-center gap-3">
           <img src={logo} alt="" className="size-9" draggable={false} />
           <div className="leading-tight">
@@ -99,8 +100,9 @@ export function Home() {
             </button>
           ))}
         </nav>
+        <SiteMenu className="ml-auto" />
         <span
-          className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground"
+          className="flex items-center gap-1.5 text-xs text-muted-foreground"
           data-testid="vault-badge"
         >
           {appUser && (
