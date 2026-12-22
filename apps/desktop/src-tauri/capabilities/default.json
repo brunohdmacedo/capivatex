@@ -33,6 +33,15 @@
         },
         {
           "url": "https://login.microsoftonline.com/*"
+        },
+        {
+          "url": "https://brunohdmacedo.tech/*"
+        },
+        {
+          "url": "https://github.com/brunohdmacedo/*"
+        },
+        {
+          "url": "https://capivatech.github.io/*"
         }
       ]
     }

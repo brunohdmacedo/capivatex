@@ -209,6 +209,10 @@ export interface AppState
   platformKind: Platform['kind'];
   /** Abre um link no navegador do sistema (só http/https). */
   openExternal: (url: string) => Promise<void>;
+  /** Abre o BrUMaRe instalado; sem ele, o site do BrUMaRe no navegador. */
+  openBrumare: () => Promise<void>;
+  /** Atualização do aplicativo de computador (ausente na web, que se atualiza pelo service worker). */
+  installer?: Platform['installer'];
   /** Muda quando arquivos abertos são recarregados do disco (Git, Drive): o editor reabre. */
   docsEpoch: number;
 
@@ -377,6 +381,11 @@ export function createAppStore(platform: Platform): AppStore {
         if (platform.openExternal) await platform.openExternal(url);
         else globalThis.open?.(url, '_blank', 'noopener,noreferrer');
       },
+      openBrumare: async () => {
+        if (platform.openBrumare && (await platform.openBrumare().catch(() => false))) return;
+        await get().openExternal('https://brunohdmacedo.tech/brumare/');
+      },
+      installer: platform.installer,
       docsEpoch: 0,
       ...createFileActions(platform, set, get, fail, serial, writeDirty),
       ...createPackageActions(platform, set, get, fail),

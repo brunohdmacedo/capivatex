@@ -35,6 +35,7 @@ import { Dialog } from './ui/dialog';
 import { TrashConfirm } from './TrashSection';
 import { useTikzT } from '../tikz/strings';
 import { Button } from './ui/button';
+import { SiteMenu } from './SiteMenu';
 
 const NEXT_THEME: Record<ThemeMode, ThemeMode> = { system: 'light', light: 'dark', dark: 'system' };
 const VIEW_MODES: {
@@ -269,6 +270,7 @@ export function Toolbar() {
           >
             <ThemeIcon />
           </Button>
+          <SiteMenu />
           <Button
             size="sm"
 

@@ -4,6 +4,7 @@ import { fetch as tauriFetch } from '@tauri-apps/plugin-http';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { TauriCompilerBackend } from 'capivatex-compiler';
 import type {
+  DesktopUpdate,
   FileNode,
   FileStat,
   RawFs,
@@ -179,6 +180,12 @@ export function createTauriPlatform(): Platform {
     },
     config: BUILD_CONFIG,
     openExternal: (url) => openUrl(url),
+    openBrumare: () => invoke<boolean>('open_brumare'),
+    installer: {
+      check: () => invoke<DesktopUpdate | null>('check_update'),
+      install: (u) => invoke('install_update', { url: u.url, sha256: u.sha256, name: u.name }),
+      onProgress: (cb) => listen<number>('update-progress', (e) => cb(e.payload)),
+    },
     oauth: {
       // Loopback (RFC 8252): o Rust escuta em 127.0.0.1 e o navegador do sistema volta para lá.
       async prepare() {
