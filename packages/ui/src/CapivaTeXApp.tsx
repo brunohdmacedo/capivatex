@@ -57,7 +57,7 @@ function Shell({ updates }: { updates?: AppUpdates }) {
   return (
     <>
       {project ? <Workspace dark={dark} /> : <Home />}
-      <VersionChip updates={updates} />
+      {!project && <VersionChip />}
       <Toaster theme={dark ? 'dark' : 'light'} position="bottom-right" richColors />
     </>
   );

@@ -1,3 +1,4 @@
+import { VersionChip } from './VersionChip';
 import { AlertCircle, AlertTriangle, Cloud, CloudOff } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { summarizeLog } from 'capivatex-core';
@@ -29,6 +30,7 @@ export function StatusBar({ onToggleLogs }: Props) {
 
   return (
     <footer className="flex h-7 shrink-0 items-center gap-3 border-t border-border bg-panel px-3 text-xs text-muted-foreground">
+      <VersionChip inline />
       <button
         onClick={onToggleLogs}
         className="flex items-center gap-2 rounded px-1 hover:bg-muted"
