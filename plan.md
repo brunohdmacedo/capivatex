@@ -18,7 +18,6 @@ capivatex/
 │   ├── desktop/        # Aplicativo desktop Windows/macOS/Linux (Tauri)
 │   ├── mobile/         # Aplicativo mobile (Tauri com React para Android/iOS)
 │   └── web/            # PWA web (Vite + React + service worker)
-├── .claude/            # Configurações ECC
 └── docs/               # Documentação
 ```
 

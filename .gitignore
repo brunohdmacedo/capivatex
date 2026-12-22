@@ -12,7 +12,6 @@ playwright-report/
 _legacy/
 apps/web/public/busytex/
 apps/desktop/src-tauri/tauri.windows.conf.json
-.claude/
 apps/web/public/ocr/
 apps/desktop/public/ocr/
 .gallery-check/
