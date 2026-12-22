@@ -2,6 +2,15 @@
   "project": "CapivaTeX",
   "entries": [
     {
+      "version": "v1.13.1",
+      "date": "2026-12-22",
+      "title": "Indicador de versão não cobre mais o editor",
+      "scope": ["app"],
+      "items": [
+        "Corrigido: no editor, o indicador de versão flutuante cobria o fim da lista de estrutura e bloqueava cliques. Agora ele fica dentro da barra de status, no canto inferior esquerdo; na tela inicial continua flutuante."
+      ]
+    },
+    {
       "version": "v1.13.0",
       "date": "2026-12-22",
       "title": "Indicador de versão e atualização assinada",

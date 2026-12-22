@@ -1,6 +1,6 @@
 import { Check, Loader2, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import type { AppUpdates, DesktopUpdate } from 'capivatex-core';
+import type { DesktopUpdate } from 'capivatex-core';
 import { useApp, useT } from '../context';
 import { CHANGELOG } from '../data/changelog';
 
@@ -15,11 +15,12 @@ type State =
 const clean = (v: string) => v.replace(/^v/, '');
 
 /**
- * Pastilha no canto inferior esquerdo: verde com a versão quando está atualizado, vermelha quando há
+ * Pastilha no canto inferior esquerdo (flutuante na tela inicial; dentro da barra de status no editor, para não cobrir o conteúdo): verde com a versão quando está atualizado, vermelha quando há
  * versão nova. No aplicativo de computador consulta o Release do GitHub; na web, o service worker.
  */
-export function VersionChip({ updates }: { updates?: AppUpdates }) {
+export function VersionChip({ inline = false }: { inline?: boolean }) {
   const t = useT();
+  const updates = useApp((s) => s.appUpdates);
   const installer = useApp((s) => s.installer);
   const openExternal = useApp((s) => s.openExternal);
   const [version, setVersion] = useState(clean(CHANGELOG[0]?.version ?? ''));
@@ -101,7 +102,7 @@ export function VersionChip({ updates }: { updates?: AppUpdates }) {
 
   return (
     <div
-      className={`fixed bottom-12 left-3 z-40 flex max-w-[min(26rem,calc(100vw-1.5rem))] items-center gap-1 rounded-full border text-xs shadow-sm backdrop-blur ${color}`}
+      className={`${inline ? 'relative' : 'fixed bottom-12 left-3 z-40 shadow-sm backdrop-blur'} flex max-w-[min(26rem,calc(100vw-1.5rem))] items-center gap-1 rounded-full border text-xs ${color}`}
       data-testid="version-chip"
       data-state={state.kind}
     >

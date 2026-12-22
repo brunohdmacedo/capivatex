@@ -213,6 +213,8 @@ export interface AppState
   openBrumare: () => Promise<void>;
   /** Atualização do aplicativo de computador (ausente na web, que se atualiza pelo service worker). */
   installer?: Platform['installer'];
+  /** Atualizações da PWA (só web): alimentam o indicador de versão. */
+  appUpdates?: Platform['updates'];
   /** Muda quando arquivos abertos são recarregados do disco (Git, Drive): o editor reabre. */
   docsEpoch: number;
 
@@ -386,6 +388,7 @@ export function createAppStore(platform: Platform): AppStore {
         await get().openExternal('https://brunohdmacedo.tech/brumare/');
       },
       installer: platform.installer,
+      appUpdates: platform.updates,
       docsEpoch: 0,
       ...createFileActions(platform, set, get, fail, serial, writeDirty),
       ...createPackageActions(platform, set, get, fail),
