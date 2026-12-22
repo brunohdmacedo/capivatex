@@ -1,3 +1,4 @@
+import { UpdatePopup, VersionChip } from './VersionChip';
 import { SiteMenu } from './SiteMenu';
 import logo from '../assets/logo.svg';
 import { BookOpen, Home as HomeIcon, Info, Lock, LockOpen, Search, UserRound } from 'lucide-react';
@@ -115,6 +116,7 @@ export function Home() {
         </span>
       </header>
 
+      <UpdatePopup />
       <main className="relative z-10 min-h-0 flex-1 overflow-auto p-4 sm:p-8">
         <div className="mx-auto w-full max-w-6xl animate-fade-in">
           {page === 'home' ? (
@@ -173,6 +175,8 @@ export function Home() {
         className="relative z-10 flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border bg-panel/70 px-4 py-2 text-center text-xs text-muted-foreground backdrop-blur"
         data-testid="home-credits"
       >
+        <VersionChip />
+        <span aria-hidden="true">·</span>
         <span>
           © {new Date().getFullYear()}{' '}
           <ExternalLink href="https://capivatech.github.io/" open={openExternal}>

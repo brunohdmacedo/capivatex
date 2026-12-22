@@ -4,7 +4,7 @@ import type { AppUpdates, Platform } from 'capivatex-core';
 import { AppStoreProvider, useApp, useResolvedDark, useT } from './context';
 import { Home } from './components/Home';
 import { Workspace } from './components/Workspace';
-import { VersionChip } from './components/VersionChip';
+import { VersionProvider } from './components/VersionChip';
 
 function Shell({ updates }: { updates?: AppUpdates }) {
   const t = useT();
@@ -57,7 +57,6 @@ function Shell({ updates }: { updates?: AppUpdates }) {
   return (
     <>
       {project ? <Workspace dark={dark} /> : <Home />}
-      {!project && <VersionChip />}
       <Toaster theme={dark ? 'dark' : 'light'} position="bottom-right" richColors />
     </>
   );
@@ -66,7 +65,9 @@ function Shell({ updates }: { updates?: AppUpdates }) {
 export function CapivaTeXApp({ platform }: { platform: Platform }) {
   return (
     <AppStoreProvider platform={platform}>
-      <Shell updates={platform.updates} />
+      <VersionProvider>
+        <Shell updates={platform.updates} />
+      </VersionProvider>
     </AppStoreProvider>
   );
 }

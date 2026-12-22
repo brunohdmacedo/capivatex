@@ -9,6 +9,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.14.0',
+    date: '2026-12-22',
+    title: 'Versão no rodapé e pop-up de atualização na tela inicial',
+    scope: ['app'],
+    items: [
+      'Rodapé da tela inicial e barra de status do editor mostram a versão instalada: verde ("atualizado") ou vermelho com a versão nova e o botão para instalar. O botão de seta confere de novo.',
+      'Tela inicial: quando a versão instalada não é a mais nova, aparece um pop-up com a versão instalada e a nova, com "Baixar e instalar" (ou "Recarregar" na web) e "Agora não". Ele não volta na mesma sessão para a mesma versão.',
+    ],
+  },
+  {
     version: 'v1.13.1',
     date: '2026-12-22',
     title: 'Indicador de versão não cobre mais o editor',
