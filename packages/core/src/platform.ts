@@ -133,6 +133,8 @@ export interface DesktopUpdate {
   sha256: string;
   /** Dá para baixar e instalar daqui; senão o aviso leva à página de download. */
   installable: boolean;
+  /** Atualização assinada pelo atualizador oficial do Tauri (a instalação não usa url/sha256). */
+  signed?: boolean;
 }
 
 /** Atualização do aplicativo de computador: consulta, baixa (conferindo o SHA-256) e instala. */

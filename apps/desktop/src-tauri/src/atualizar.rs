@@ -26,6 +26,8 @@ pub struct UpdateInfo {
     pub sha256: String,
     /// Dá para baixar e instalar daqui (senão o aviso leva à página de download).
     pub installable: bool,
+    /// Atualização assinada (atualizador oficial do Tauri, com o latest.json do Release).
+    pub signed: bool,
 }
 
 pub fn version_tuple(v: &str) -> Vec<u64> {
@@ -93,6 +95,7 @@ pub fn parse_release(rel: &Value, current: &str, os: &str, arch: &str, appimage:
         url: if installable { url } else { String::new() },
         sha256: sha,
         installable,
+        signed: false,
     })
 }
 
@@ -100,8 +103,82 @@ fn is_appimage() -> bool {
     cfg!(target_os = "linux") && std::env::var_os("APPIMAGE").is_some()
 }
 
+/// O atualizador oficial só vale no Windows, no macOS e no AppImage (no .deb/.rpm o aviso leva ao download).
+#[cfg(desktop)]
+fn signed_supported() -> bool {
+    !cfg!(target_os = "linux") || is_appimage()
+}
+
+#[cfg(desktop)]
+async fn signed_check(app: &AppHandle) -> Result<Option<UpdateInfo>, tauri_plugin_updater::Error> {
+    use tauri_plugin_updater::UpdaterExt;
+    Ok(app.updater()?.check().await?.map(|u| UpdateInfo {
+        page: format!("https://github.com/brunohdmacedo/capivatex/releases/tag/v{}", u.version),
+        version: u.version.clone(),
+        notes: u.body.clone().unwrap_or_default().chars().take(600).collect(),
+        name: String::new(),
+        url: String::new(),
+        sha256: String::new(),
+        installable: true,
+        signed: true,
+    }))
+}
+
+/// Baixa e instala a atualização assinada; a assinatura é conferida com a chave pública do tauri.conf.json.
+#[tauri::command]
+pub async fn install_signed_update(app: AppHandle) -> AppResult<()> {
+    #[cfg(desktop)]
+    {
+        use tauri_plugin_updater::UpdaterExt;
+        let fail = |e: tauri_plugin_updater::Error| AppError::Other(format!("Falha na atualização: {e}"));
+        let update = app
+            .updater()
+            .map_err(fail)?
+            .check()
+            .await
+            .map_err(fail)?
+            .ok_or_else(|| AppError::Other("Nenhuma atualização disponível.".into()))?;
+        let (mut received, mut last): (u64, u8) = (0, 255);
+        let handle = app.clone();
+        update
+            .download_and_install(
+                move |chunk, total| {
+                    received += chunk as u64;
+                    if let Some(total) = total.filter(|t| *t > 0) {
+                        let percent = (received * 100 / total).min(100) as u8;
+                        if percent != last {
+                            last = percent;
+                            let _ = handle.emit("update-progress", percent);
+                        }
+                    }
+                },
+                || {},
+            )
+            .await
+            .map_err(fail)?;
+        // No Windows o instalador já fecha o app; nos outros, reabre na versão nova.
+        app.restart()
+    }
+    #[cfg(not(desktop))]
+    {
+        let _ = app;
+        Err(AppError::Other("Neste sistema a atualização é manual.".into()))
+    }
+}
+
 #[tauri::command]
 pub async fn check_update(app: AppHandle) -> AppResult<Option<UpdateInfo>> {
+    // Releases assinados trazem o latest.json; enquanto não existir (ou sem rede), cai no caminho antigo.
+    #[cfg(desktop)]
+    if signed_supported() {
+        if let Ok(found) = signed_check(&app).await {
+            return Ok(found);
+        }
+    }
+    legacy_check(&app).await
+}
+
+async fn legacy_check(app: &AppHandle) -> AppResult<Option<UpdateInfo>> {
     let client = reqwest::Client::builder()
         .user_agent("CapivaTeX")
         .timeout(std::time::Duration::from_secs(8))
@@ -293,7 +370,7 @@ mod tests {
         let r = release("v9.0.0");
         let w = parse_release(&r, "1.11.0", "windows", "x86_64", false).unwrap();
         assert_eq!(w.name, "CapivaTeX_9.0.0_x64-setup.exe");
-        assert!(w.installable && w.sha256 == "a".repeat(64));
+        assert!(w.installable && w.sha256 == "a".repeat(64) && !w.signed);
         assert!(parse_release(&r, "1.11.0", "macos", "aarch64", false).unwrap().name.ends_with("_aarch64.dmg"));
         assert!(parse_release(&r, "1.11.0", "macos", "x86_64", false).unwrap().name.ends_with("_x64.dmg"));
         assert!(parse_release(&r, "1.11.0", "linux", "x86_64", true).unwrap().name.ends_with(".AppImage"));

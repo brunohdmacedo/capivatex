@@ -183,7 +183,10 @@ export function createTauriPlatform(): Platform {
     openBrumare: () => invoke<boolean>('open_brumare'),
     installer: {
       check: () => invoke<DesktopUpdate | null>('check_update'),
-      install: (u) => invoke('install_update', { url: u.url, sha256: u.sha256, name: u.name }),
+      install: (u) =>
+        u.signed
+          ? invoke('install_signed_update')
+          : invoke('install_update', { url: u.url, sha256: u.sha256, name: u.name }),
       onProgress: (cb) => listen<number>('update-progress', (e) => cb(e.payload)),
     },
     oauth: {

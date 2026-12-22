@@ -19,10 +19,14 @@ pub fn run() {
     envpath::fix_path_for_gui_apps();
     let ponte_estado = ponte::Estado::default();
     let ponte_setup = ponte_estado.clone();
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_http::init())
-        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_opener::init());
+    // Atualizador oficial do Tauri: confere a assinatura (minisign) de cada atualização.
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    builder
         .setup(move |app| {
             tinytex::init(app.handle());
             ponte::iniciar(app.handle(), ponte_setup.clone());
@@ -64,6 +68,7 @@ pub fn run() {
             ponte::ponte_publicar,
             atualizar::check_update,
             atualizar::install_update,
+            atualizar::install_signed_update,
             atualizar::open_brumare,
             oauth::oauth_bind,
             oauth::oauth_wait,
