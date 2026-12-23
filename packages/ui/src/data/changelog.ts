@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.14.1',
+    date: '2026-12-23',
+    title: 'Documentação atualizada',
+    scope: ['app'],
+    items: [
+      'README e guia técnico atualizados: instaladores de Windows, macOS e Linux nas Releases, atualização assinada e indicador de versão, integração com o BrUMaRe, botão Corrigir e o menu Site.',
+    ],
+  },
+  {
     version: 'v1.14.0',
     date: '2026-12-22',
     title: 'Versão no rodapé e pop-up de atualização na tela inicial',

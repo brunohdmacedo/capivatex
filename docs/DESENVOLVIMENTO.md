@@ -103,8 +103,10 @@ pnpm --filter capivatex-web build; pnpm e2e:web       # E2E da PWA (inclui o tes
 - **Armazenamento:** os projetos ficam no Origin Private File System. Se o navegador não permitir gravar nele,
   vão para o IndexedDB, e sem nenhum dos dois ficam só em memória (aviso no console). O app pede armazenamento
   persistente (`navigator.storage.persist()`).
-- **Atualizações:** quando há uma versão nova, um aviso oferece "Recarregar". Nada recarrega sozinho no meio da
-  edição.
+- **Atualizações:** quando há uma versão nova, o indicador de versão fica vermelho e o pop-up da tela inicial oferece "Recarregar". Nada recarrega sozinho no meio da
+  edição. No aplicativo de computador o mesmo indicador usa o atualizador oficial do Tauri (assinado): o `release.yml` gera os
+  `.sig` e o `latest.json` com os segredos `TAURI_SIGNING_PRIVATE_KEY` e `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, e a chave pública fica em
+  `tauri.conf.json`. No `.deb`/`.rpm` o aviso leva à página do Release. Sem rede, o indicador só mostra a versão instalada.
 - **Deploy:** sirva `apps/web/dist` inteiro. Os assets do motor ficam em `busytex/<versão>/`, e só o índice
   `busytex/capivatex-index.json` tem nome fixo. Assim, um service worker antigo nunca mistura arquivos de versões
   diferentes do motor. O motor precisa estar na **mesma origem**, porque o worker não pode
@@ -222,7 +224,7 @@ O botão **GitHub / Overleaf** (ao lado de "Novo projeto") baixa projetos para o
 ## macOS
 
 - **Web:** a PWA funciona no Safari e no Chrome do Mac sem instalar nada.
-- **Aplicativo:** o workflow `release.yml` gera o `.dmg` para Apple Silicon e Intel (precisa de runner macOS: o GitHub Actions fornece, esta máquina Windows não). Requer macOS 11 ou mais novo.
+- **Aplicativo:** o workflow `release.yml` gera o `.dmg` para Apple Silicon e Intel e o publica nas Releases (precisa de runner macOS: o GitHub Actions fornece). Requer macOS 11 ou mais novo.
 - **TeX do sistema:** aplicativos abertos pelo Finder não herdam o PATH do terminal; por isso o app acrescenta `/Library/TeX/texbin` (MacTeX/BasicTeX), `/opt/homebrew/bin` e `/usr/local/bin` ao PATH ao iniciar. O Tectonic embarcado funciona sem instalar nada.
 - **Atalhos:** o editor usa ⌘ no lugar de Ctrl (⌘S salvar, ⌘Enter compilar, ⌘B negrito…); os rótulos mudam sozinhos.
 - **Sem assinatura/notarização:** enquanto você não cadastrar os segredos da Apple (veja `release.yml`), o macOS bloqueia o app baixado ("desenvolvedor não identificado" ou, em Mac com chip Apple, "está danificado"). Para abrir mesmo assim: `xattr -cr /Applications/CapivaTeX.app` e abra de novo. Só uma conta Apple Developer (paga) com notarização elimina o aviso.
@@ -277,7 +279,7 @@ O CI roda formato, typecheck, testes, build, **E2E no Chromium (Playwright) cont
   `.capivatex` (um `.git/config` alheio poderia apontar seu token para outro servidor); o host que receberá o token
   aparece no painel antes do push/pull.
 - Git: sem SSH, sem submódulos/LFS, sem resolução visual de conflitos; o histórico mostra os 50 commits mais recentes.
-- Instaladores (`release.yml`) ainda não foram gerados nem assinados; isso é feito na Fase 6.
+- Os instaladores são gerados pelo `release.yml` e as atualizações são assinadas para o atualizador do Tauri; falta a assinatura do sistema (certificado do Windows e conta Apple Developer com notarização).
 
 ## Licença
 
