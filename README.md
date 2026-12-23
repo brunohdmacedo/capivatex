@@ -43,6 +43,9 @@ O **CapivaTeX** é um editor de documentos LaTeX com a comodidade do Overleaf (e
 - **Colaboração em tempo real** ponto a ponto (Yjs + WebRTC), com cursores dos colegas.
 - **Importar Word (.docx):** converte títulos, formatação, listas, tabelas, figuras, links, notas de rodapé e equações em um projeto LaTeX, igual no Windows, macOS e web. A conversão é um ponto de partida: revise o resultado.
 - **Foto → LaTeX (OCR local):** lê uma foto de caderno ou página impressa com o Tesseract em WebAssembly e cria um rascunho LaTeX para revisar. A imagem não sai do aparelho. Aceita imagens e PDF. Funciona com texto impresso; **manuscrito e equações à mão não são lidos de forma útil** (testado com um caderno de física real).
+- **Corrigir erros:** o painel de log explica cada erro ou aviso em português e oferece o botão **Corrigir** quando há conserto automático.
+- **Integração com o BrUMaRe:** figuras do BrUMaRe chegam ao projeto como ambiente `figure` completo (legenda, rótulo e fonte) e `\brumare{nome}` usa os ajustes do BrUMaRe; o envio ao CapivaTeX instalado passa por uma ponte local (`127.0.0.1`, portas 47831–47835). O menu **Site** da tela inicial abre o site, o GitHub e o BrUMaRe (o aplicativo instalado, se houver).
+- **Atualização com um clique:** o rodapé da tela inicial e a barra de status do editor mostram a versão: verde, "atualizado"; vermelho, a versão nova com **Baixar e instalar**. Na tela inicial, um pop-up avisa quando a versão instalada não é a mais nova. No Windows, no macOS e no AppImage do Linux a atualização é assinada (Tauri updater, `latest.json` no Release); no `.deb` e no `.rpm` o aviso leva à página de download; na web, pede para recarregar.
 - **Sobre e novidades:** o rodapé da página inicial abre a janela com o autor e o histórico de atualizações. A mesma lista aparece em `docs/novidades.html`; a fonte única é `docs/changelog.json` (depois de editar, rode `pnpm sync:changelog`).
 - **Leitura de manuscrito por IA (opcional, desligada por padrão):** marque a caixa ao lado de _Foto → LaTeX_ e informe a **sua** chave da API da Anthropic. Aí as páginas **são enviadas** à API para transcrição; a chave fica só na memória e some ao fechar o app. Sem a opção, nada sai do aparelho.
 - **Sincronização:** Git (isomorphic-git), Google Drive, exportação ZIP/PDF, Overleaf (ZIP e Git).
@@ -55,8 +58,9 @@ O **CapivaTeX** é um editor de documentos LaTeX com a comodidade do Overleaf (e
 
 ### Usar
 
-- **Windows:** instale o `.exe` ou o `.msi` da aba [**Releases**](https://github.com/brunohdmacedo/capivatex/releases) (sem assinatura digital: o Windows pode mostrar um aviso do SmartScreen).
-- **macOS:** gere o `.dmg` na sua máquina (veja [macOS](docs/DESENVOLVIMENTO.md#macos)) ou pelo workflow `release.yml`.
+- **Windows:** instale o `.exe` ou o `.msi` da aba [**Releases**](https://github.com/brunohdmacedo/capivatex/releases) (sem assinatura digital do Windows: o SmartScreen pode mostrar um aviso).
+- **macOS:** baixe o `.dmg` das [Releases](https://github.com/brunohdmacedo/capivatex/releases) (`aarch64` para Apple Silicon, `x64` para Intel). Sem assinatura da Apple, se o macOS disser que o app está danificado, rode `xattr -cr /Applications/CapivaTeX.app` e abra de novo (veja [macOS](docs/DESENVOLVIMENTO.md#macos)).
+- **Linux:** `.AppImage`, `.deb` ou `.rpm` nas Releases.
 - **Web:** `pnpm --filter capivatex-web build` e sirva `apps/web/dist` (precisa do motor, veja o guia técnico).
 
 Abra o app, clique em **Novo projeto**, escolha um modelo e aperte `Ctrl+Enter` para compilar. Passo a passo completo em [`docs/index.html`](docs/index.html).
