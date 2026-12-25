@@ -32,6 +32,7 @@ import {
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import {
   isProjectFile,
+  ensureBrumareDefinition,
   parseLatexLog,
   parseSynctexGz,
   forwardSearch,
@@ -235,6 +236,8 @@ export interface AppState
   openFile(path: string): Promise<void>;
   editActive(content: string): void;
   saveAll(): Promise<void>;
+  /** Atualiza a definição de \\brumare para seguir o .tex enviado pelo BrUMaRe; true se mudou algo. */
+  ensureBrumare(): Promise<boolean>;
   setMainFile(path: string): void;
   detectEngines(): Promise<void>;
   compile(): Promise<void>;
@@ -530,6 +533,38 @@ export function createAppStore(platform: Platform): AppStore {
         }
       },
 
+      async ensureBrumare() {
+        const { project, tree, mainFile } = get();
+        if (!project || !mainFile) return false;
+        const paths: string[] = [];
+        const walk = (nodes: FileNode[]) =>
+          nodes.forEach((n) => (n.kind === 'dir' ? walk(n.children ?? []) : paths.push(n.path)));
+        walk(tree);
+        try {
+          const files = await Promise.all(
+            paths
+              .filter((p) => /\.(tex|sty|cls)$/i.test(p))
+              .slice(0, INDEX_FILE_LIMIT)
+              .map(async (path) => ({
+                path,
+                content: await platform.fs.readText(project.root, path),
+              })),
+          );
+          const changed = ensureBrumareDefinition(files, mainFile);
+          if (!changed.length) return false;
+          for (const f of changed) await platform.fs.writeText(project.root, f.path, f.content);
+          await get().reloadFromDisk();
+          await get().refreshProjectIndex();
+          set({
+            lastNotice: `\\brumare atualizado em ${changed.map((c) => c.path).join(', ')}: agora segue o .tex enviado pelo BrUMaRe.`,
+          });
+          return true;
+        } catch (err) {
+          fail(err);
+          return false;
+        }
+      },
+
       async refreshProjectIndex() {
         const { project, tree, docs } = get();
         if (!project) return;
@@ -610,6 +645,7 @@ export function createAppStore(platform: Platform): AppStore {
         const stillCurrent = () => get().project?.root === project.root;
         try {
           await get().saveAll();
+          await get().ensureBrumare();
           void get().historyAutoSnapshot();
           const result = await platform.compiler.compile(
             {

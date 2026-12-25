@@ -85,7 +85,15 @@ export async function drainInbox(
     const items = (await req(
       db.transaction('items', 'readonly').objectStore('items').getAll(),
     )) as InboxItem[];
+    // Mesmo nome enviado mais de uma vez: vale o mais novo (os anteriores são descartados).
+    items.sort((a, b) => a.criadoMs - b.criadoMs || (a.id ?? 0) - (b.id ?? 0));
+    const newest = new Map<string, InboxItem>();
+    for (const item of items) newest.set(`${item.projeto ?? ''}\u0000${item.nome}`, item);
     for (const item of items) {
+      if (newest.get(`${item.projeto ?? ''}\u0000${item.nome}`) !== item) {
+        await req(db.transaction('items', 'readwrite').objectStore('items').delete(item.id!));
+        continue;
+      }
       const texRuim =
         /\.tex$/i.test(item.nome) &&
         item.dados instanceof Uint8Array &&
