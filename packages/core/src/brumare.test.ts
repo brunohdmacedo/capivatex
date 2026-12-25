@@ -69,3 +69,45 @@ describe('integração com o BrUMaRe', () => {
     expect(isBrumareFigureTex('\\begin{figure}x\\end{figure}\\input{/etc/passwd}')).toBe(false);
   });
 });
+
+import { ensureBrumareDefinition, BRUMARE_DEFINITION as DEF } from './brumare';
+
+describe('ensureBrumareDefinition', () => {
+  const velha =
+    '\\newcommand{\\brumare}[2][width=0.9\\linewidth]{\\includegraphics[#1]{figuras/brumare/#2}}';
+  it('troca a definição antiga pela atual', () => {
+    const r = ensureBrumareDefinition(
+      [
+        {
+          path: 'main.tex',
+          content: `\\documentclass{article}\n${velha}\n\\begin{document}\\brumare{a}\\end{document}`,
+        },
+      ],
+      'main.tex',
+    );
+    expect(r).toHaveLength(1);
+    expect(r[0]!.content).toContain('IfFileExists');
+    expect(r[0]!.content).not.toContain(velha);
+  });
+  it('acrescenta a definição quando falta e há citação em outro arquivo', () => {
+    const r = ensureBrumareDefinition(
+      [
+        {
+          path: 'main.tex',
+          content: '\\documentclass{article}\n\\begin{document}\\input{cap}\\end{document}',
+        },
+        { path: 'cap.tex', content: 'Veja \\brumare{fig-dos}.' },
+      ],
+      'main.tex',
+    );
+    expect(r.map((x) => x.path)).toEqual(['main.tex']);
+    expect(r[0]!.content).toContain('\\usepackage{graphicx}');
+    expect(r[0]!.content).toContain(DEF);
+  });
+  it('não mexe quando já está atual ou sem citação', () => {
+    const ok = `\\documentclass{article}\n\\usepackage{graphicx}\n${DEF}\n\\begin{document}\\brumare{a}\\end{document}`;
+    expect(ensureBrumareDefinition([{ path: 'main.tex', content: ok }], 'main.tex')).toEqual([]);
+    const sem = '\\documentclass{article}\n\\begin{document}x\\end{document}';
+    expect(ensureBrumareDefinition([{ path: 'main.tex', content: sem }], 'main.tex')).toEqual([]);
+  });
+});

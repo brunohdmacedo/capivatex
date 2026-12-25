@@ -54,3 +54,36 @@ export function brumareIdForFile(fileName: string, cited: readonly string[]): st
   const base = fileName.replace(/\.(png|jpe?g|pdf)$/i, '');
   return cited.find((c) => c === base || c === fileName) ?? null;
 }
+
+/**
+ * Deixa o projeto pronto para `\brumare{nome}` seguir o `.tex` enviado pelo BrUMaRe: troca a definição
+ * antiga (só a imagem) pela atual e, se há citações sem definição em nenhum arquivo, acrescenta a
+ * definição (e o graphicx) no preâmbulo do arquivo principal. Devolve só os arquivos que mudaram.
+ */
+export function ensureBrumareDefinition(
+  files: readonly { path: string; content: string }[],
+  mainFile: string,
+): { path: string; content: string }[] {
+  const out = new Map<string, string>();
+  for (const f of files) {
+    if (!/\.(tex|sty|cls)$/i.test(f.path)) continue;
+    const old = outdatedBrumareDefinition(f.content);
+    if (old)
+      out.set(
+        f.path,
+        f.content.replace(old, () => BRUMARE_DEFINITION),
+      );
+  }
+  const cited = files.some((f) => /\.tex$/i.test(f.path) && findBrumareCitations(f.content).length);
+  const defined = files.some((f) => /\.(tex|sty|cls)$/i.test(f.path) && definesBrumare(f.content));
+  const main = files.find((f) => f.path === mainFile);
+  if (cited && !defined && main && !out.has(main.path)) {
+    const begin = main.content.indexOf('\\begin{document}');
+    if (begin >= 0) {
+      const hasGraphicx = /\\usepackage(\[[^\]]*\])?\{[^}]*\bgraphicx\b/.test(main.content);
+      const add = `${hasGraphicx ? '' : '\\usepackage{graphicx}\n'}${BRUMARE_DEFINITION}\n`;
+      out.set(main.path, `${main.content.slice(0, begin)}${add}${main.content.slice(begin)}`);
+    }
+  }
+  return [...out].map(([path, content]) => ({ path, content }));
+}

@@ -30,6 +30,7 @@ function setup() {
     lastNotice: null,
     loadProjects: vi.fn(),
     refreshTree: vi.fn(async () => undefined),
+    reloadFromDisk: vi.fn(async () => undefined),
     refreshProjectIndex: vi.fn(async () => undefined),
   } as unknown as AppState;
   const set = (p: Partial<AppState>) => Object.assign(state, p);
@@ -58,7 +59,7 @@ describe('ponte do BrUMaRe no desktop', () => {
     await new Promise((r) => setTimeout(r, 0));
     fire({ project: 'Tese', root: '/p/Tese', name: 'fig-dos.png' });
     await new Promise((r) => setTimeout(r, 0));
-    expect(state.refreshTree).toHaveBeenCalled();
+    expect(state.reloadFromDisk).toHaveBeenCalled();
     expect(state.lastNotice).toBe('BrUMaRe → fig-dos.png');
     off();
   });

@@ -2,6 +2,18 @@
   "project": "CapivaTeX",
   "entries": [
     {
+      "version": "v1.14.2",
+      "date": "2026-12-25",
+      "title": "\\brumare segue o .tex do BrUMaRe; pastas atualizam e exclusão de verdade",
+      "scope": ["app"],
+      "items": [
+        "A figura citada com \\brumare{nome} agora aparece como o BrUMaRe a montou (largura, legenda, rótulo e fonte do arquivo .tex enviado). Ao compilar, o CapivaTeX troca a definição antiga de \\brumare (só a imagem) pela atual e, se o projeto cita \\brumare sem defini-lo, acrescenta a definição e o graphicx no arquivo principal.",
+        "A árvore de pastas se atualiza sozinha ao voltar para a janela do CapivaTeX, e arquivos abertos são recarregados quando o BrUMaRe envia uma figura de mesmo nome.",
+        "Quando o BrUMaRe envia dois arquivos com o mesmo nome, vale o mais novo.",
+        "Apagar no CapivaTeX remove o arquivo da pasta do projeto: vai para a lixeira do sistema e, se o sistema não tiver lixeira, é apagado de vez."
+      ]
+    },
+    {
       "version": "v1.14.1",
       "date": "2026-12-23",
       "title": "Documentação atualizada",

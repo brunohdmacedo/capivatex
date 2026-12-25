@@ -25,7 +25,7 @@ export function createBrumareActions(
   /** Desktop: o Rust já gravou a figura; aqui só atualiza a árvore e avisa. */
   const received = async (e: { project: string; root: string; name: string }): Promise<void> => {
     if (get().project?.root === e.root) {
-      await get().refreshTree();
+      await get().reloadFromDisk();
       await get().refreshProjectIndex();
     }
     set({ lastNotice: `BrUMaRe → ${e.name}` });
@@ -65,7 +65,7 @@ export function createBrumareActions(
       const { saved, roots } = await drainInbox(platform, projects, get().project?.root ?? null);
       if (saved.length) {
         if (get().project && roots.has(get().project!.root)) {
-          await get().refreshTree();
+          await get().reloadFromDisk();
           await get().refreshProjectIndex();
         }
         set({
@@ -87,7 +87,10 @@ export function createBrumareActions(
     brumareSync: sync,
     brumareWatch() {
       if (bridge) {
-        const on = (): void => void sync();
+        const on = (): void => {
+          void sync();
+          void get().refreshTree();
+        };
         window.addEventListener('focus', on);
         let off: (() => void) | undefined;
         let closed = false;
@@ -101,7 +104,10 @@ export function createBrumareActions(
       }
       if (!web() || typeof BroadcastChannel === 'undefined') return () => undefined;
       const channel = new BroadcastChannel(INBOX_CHANNEL);
-      const on = (): void => void sync();
+      const on = (): void => {
+        void sync();
+        void get().refreshTree();
+      };
       channel.onmessage = on;
       window.addEventListener('focus', on);
       void sync();

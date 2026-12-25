@@ -72,7 +72,8 @@ pub fn rename_inside(root: &Path, from: &str, to: &str) -> AppResult<()> {
     Ok(())
 }
 
-/// Exclui movendo para a lixeira do sistema (recuperável), exceto no Android.
+/// Exclui movendo para a lixeira do sistema (recuperável); se o sistema não tiver lixeira (ou ela
+/// falhar), apaga de vez da pasta, para o arquivo não continuar lá.
 #[tauri::command(async)]
 pub fn delete_path(roots: State<'_, Roots>, root: String, rel_path: String) -> AppResult<()> {
     let root = roots.check_root(&root)?;
@@ -82,13 +83,19 @@ pub fn delete_path(roots: State<'_, Roots>, root: String, rel_path: String) -> A
 
 #[cfg(not(target_os = "android"))]
 fn discard(path: &std::path::Path) -> AppResult<()> {
-    trash::delete(path)
-        .map_err(|e| AppError::Other(format!("Não foi possível mover para a lixeira: {e}")))
+    if trash::delete(path).is_ok() && !path.exists() {
+        return Ok(());
+    }
+    remove_for_good(path)
 }
 
 /// O Android não tem lixeira do sistema acessível ao app: a exclusão é definitiva.
 #[cfg(target_os = "android")]
 fn discard(path: &std::path::Path) -> AppResult<()> {
+    remove_for_good(path)
+}
+
+fn remove_for_good(path: &std::path::Path) -> AppResult<()> {
     if path.is_dir() {
         std::fs::remove_dir_all(path)?;
     } else {
