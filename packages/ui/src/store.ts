@@ -223,6 +223,8 @@ export interface AppState
   appUpdates?: Platform['updates'];
   /** Muda quando arquivos abertos são recarregados do disco (Git, Drive): o editor reabre. */
   docsEpoch: number;
+  /** Sobe a cada leitura do disco (figuras abertas se relêem); `docsEpoch` só sobe se o texto mudou. */
+  diskEpoch: number;
 
   updateSettings(patch: Partial<Settings>, fromRemote?: boolean): void;
   loadProjects(): Promise<void>;
@@ -400,6 +402,7 @@ export function createAppStore(platform: Platform): AppStore {
       installer: platform.installer,
       appUpdates: platform.updates,
       docsEpoch: 0,
+      diskEpoch: 0,
       ...createFileActions(platform, set, get, fail, serial, writeDirty),
       ...createPackageActions(platform, set, get, fail),
       ...createExportActions(platform, set, get, fail, () => get().saveAll()),
@@ -819,22 +822,29 @@ export function createAppStore(platform: Platform): AppStore {
         if (!project) return;
         await get().refreshTree();
         const docs: Record<string, OpenDoc> = {};
+        let textChanged = false;
         for (const [path, doc] of Object.entries(get().docs)) {
           if (doc.dirty) {
             docs[path] = doc;
             continue;
           }
           try {
-            docs[path] = { content: await platform.fs.readText(project.root, path), dirty: false };
+            const content = await platform.fs.readText(project.root, path);
+            if (content !== doc.content) textChanged = true;
+            docs[path] = { content, dirty: false };
           } catch {
-            // O arquivo deixou de existir: fecha.
+            textChanged = true; // O arquivo deixou de existir: fecha.
           }
         }
         const activePath = get().activePath;
+        // Figura/PDF aberto não está em `docs`: continua aberto se o arquivo ainda existe na árvore.
+        const inTree = (nodes: FileNode[]): boolean =>
+          nodes.some((n) => (n.kind === 'dir' ? inTree(n.children ?? []) : n.path === activePath));
         set({
           docs,
-          activePath: activePath && docs[activePath] ? activePath : null,
-          docsEpoch: get().docsEpoch + 1,
+          activePath: activePath && (docs[activePath] || inTree(get().tree)) ? activePath : null,
+          docsEpoch: textChanged ? get().docsEpoch + 1 : get().docsEpoch,
+          diskEpoch: get().diskEpoch + 1,
         });
       },
     };

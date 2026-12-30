@@ -40,6 +40,8 @@ const sizeLabel = (n: number): string =>
 export function ImageViewer({ path }: { path: string }) {
   const t = useT();
   const readProjectFile = useApp((s) => s.readProjectFile);
+  // Muda quando o disco é relido (arquivo substituído pelo BrUMaRe): a figura é lida de novo.
+  const diskEpoch = useApp((s) => s.diskEpoch);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [fit, setFit] = useState(true);
   const tRef = useRef(t);
@@ -86,7 +88,7 @@ export function ImageViewer({ path }: { path: string }) {
       alive = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [path, readProjectFile]);
+  }, [path, readProjectFile, diskEpoch]);
 
   const header = (info: string) => (
     <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border px-3 text-xs">

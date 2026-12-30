@@ -43,7 +43,12 @@ export async function readFiles(list: FileList | File[]): Promise<UploadItem[]> 
 export function FileTree() {
   const t = useT();
   const tree = useApp((s) => s.tree);
-  const refreshTree = useApp((s) => s.refreshTree);
+  const reloadFromDisk = useApp((s) => s.reloadFromDisk);
+  const refreshProjectIndex = useApp((s) => s.refreshProjectIndex);
+  const refreshAll = async (): Promise<void> => {
+    await reloadFromDisk();
+    await refreshProjectIndex();
+  };
   const renamePath = useApp((s) => s.renamePath);
   const deletePath = useApp((s) => s.deletePath);
   const uploadFiles = useApp((s) => s.uploadFiles);
@@ -189,7 +194,7 @@ export function FileTree() {
             size="icon-sm"
             title={t('refresh')}
             aria-label={t('refresh')}
-            onClick={() => void refreshTree()}
+            onClick={() => void refreshAll()}
           >
             <RefreshCw />
           </Button>
