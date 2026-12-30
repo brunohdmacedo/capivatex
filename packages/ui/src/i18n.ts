@@ -356,6 +356,12 @@ const dict = {
     noMainFile: 'Nenhum arquivo .tex encontrado no projeto.',
     selectFile: 'Selecione um arquivo para editar.',
     binaryFile: 'Arquivo binário — não editável no editor de texto.',
+    imageLoading: 'Abrindo a imagem…',
+    imageFit: 'Ajustar à janela',
+    imageActual: 'Tamanho real',
+    imageCopyCode: 'Copiar \\includegraphics',
+    imageNote:
+      'O LaTeX só inclui PNG, JPG e PDF direto; os outros formatos têm uma cópia .png criada ao enviar.',
   },
   en: {
     projects: 'Projects',
@@ -710,6 +716,12 @@ const dict = {
     noMainFile: 'No .tex file found in this project.',
     selectFile: 'Select a file to edit.',
     binaryFile: 'Binary file — not editable in the text editor.',
+    imageLoading: 'Opening the image…',
+    imageFit: 'Fit to window',
+    imageActual: 'Actual size',
+    imageCopyCode: 'Copy \\includegraphics',
+    imageNote:
+      'LaTeX includes only PNG, JPG and PDF directly; other formats get a .png copy created on upload.',
   },
 } as const;
 

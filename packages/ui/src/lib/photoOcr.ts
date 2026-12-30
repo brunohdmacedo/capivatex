@@ -1,3 +1,5 @@
+import { decodeImage } from './imageDecode';
+
 /** OCR local (Tesseract em WebAssembly): a foto nunca sai do aparelho. */
 export interface OcrProgress {
   status: string;
@@ -73,14 +75,12 @@ function binarize(source: CanvasImageSource, width: number, height: number): Pro
   );
 }
 
-export async function preparePhoto(bytes: Uint8Array, mime: string): Promise<Blob> {
-  const bitmap = await createImageBitmap(new Blob([bytes as BlobPart], { type: mime }), {
-    imageOrientation: 'from-image',
-  });
+export async function preparePhoto(bytes: Uint8Array, name = ''): Promise<Blob> {
+  const image = await decodeImage(bytes, name);
   try {
-    return await binarize(bitmap, bitmap.width, bitmap.height);
+    return await binarize(image.source, image.width, image.height);
   } finally {
-    bitmap.close();
+    image.close();
   }
 }
 
@@ -119,14 +119,12 @@ function colorJpeg(source: CanvasImageSource, width: number, height: number): Pr
   );
 }
 
-export async function preparePhotoColor(bytes: Uint8Array, mime: string): Promise<string> {
-  const bitmap = await createImageBitmap(new Blob([bytes as BlobPart], { type: mime }), {
-    imageOrientation: 'from-image',
-  });
+export async function preparePhotoColor(bytes: Uint8Array, name = ''): Promise<string> {
+  const image = await decodeImage(bytes, name);
   try {
-    return await colorJpeg(bitmap, bitmap.width, bitmap.height);
+    return await colorJpeg(image.source, image.width, image.height);
   } finally {
-    bitmap.close();
+    image.close();
   }
 }
 

@@ -1,6 +1,6 @@
 import { Camera, FileArchive, FileText, FolderOpen, GitBranch, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import type { ProjectSummary } from 'capivatex-core';
+import { IMAGE_ACCEPT, type ProjectSummary } from 'capivatex-core';
 import { useApp, useT } from '../context';
 import type { ProjectOverview } from '../lib/overview';
 import { searchProjects } from '../lib/search';
@@ -159,7 +159,7 @@ export function ProjectPicker({
     await importPhoto(
       projectNameFromZip(file.name),
       new Uint8Array(await file.arrayBuffer()),
-      file.type,
+      file.name,
     );
   };
 
@@ -193,7 +193,7 @@ export function ProjectPicker({
           <input
             ref={photoInput}
             type="file"
-            accept="image/png,image/jpeg,image/webp,application/pdf"
+            accept={`image/*,${IMAGE_ACCEPT}`}
             hidden
             data-testid="photo-input"
             onChange={(e) => {

@@ -1,4 +1,14 @@
-import { isWithin, joinPath, remapPath, validateFileName, type Platform } from 'capivatex-core';
+import {
+  isLatexNative,
+  isWithin,
+  joinPath,
+  latexImageName,
+  remapPath,
+  sniffImageFormat,
+  validateFileName,
+  type Platform,
+} from 'capivatex-core';
+import { convertToPng } from './lib/imageDecode';
 import type { AppState, OpenDoc } from './store';
 import { isTextFile } from './lib/files';
 import type { Serial } from './lib/serial';
@@ -137,6 +147,21 @@ export function createFileActions(
         try {
           await platform.fs.writeBinary(project.root, joinPath(dir, item.name), item.data);
           written += 1;
+          // Figura que o LaTeX não inclui (WebP, SVG, JPEG XL, GIF, TIFF…): guarda também uma cópia .png.
+          const format = sniffImageFormat(item.data, item.name);
+          if (format && !isLatexNative(format) && format !== 'heic') {
+            const pngName = latexImageName(item.name, format);
+            try {
+              const png = await convertToPng(item.data, item.name);
+              await platform.fs.writeBinary(project.root, joinPath(dir, pngName), png);
+              written += 1;
+              set({ lastNotice: `${item.name} → ${pngName} (cópia em PNG para o LaTeX)` });
+            } catch (convErr) {
+              set({
+                lastNotice: `${item.name} enviado, mas a cópia PNG não foi criada: ${convErr instanceof Error ? convErr.message : String(convErr)}`,
+              });
+            }
+          }
         } catch (err) {
           fail(err);
         }

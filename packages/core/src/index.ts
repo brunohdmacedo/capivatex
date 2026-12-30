@@ -23,3 +23,4 @@ export * from './projectIndex';
 export * from './tikz';
 export * from './dropPlan';
 export * from './brumare';
+export * from './imageFormat';
