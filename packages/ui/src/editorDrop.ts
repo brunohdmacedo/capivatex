@@ -1,7 +1,7 @@
 import type { EditorDropHandler, LatexEditorHandle } from 'capivatex-editor';
 import {
   brumareIdForFile,
-  BRUMARE_DIR,
+  BRUMARE_FIGURE_DIR,
   dropKind,
   dropTarget,
   figureEnvironment,
@@ -72,13 +72,13 @@ export function useEditorDrop(editor: RefObject<LatexEditorHandle | null>): Edit
           let needsGraphicx = false;
           for (const item of items) {
             if (dropKind(item.name) === 'other') continue;
-            // Figura do BrUMaRe: se o texto já cita \\brumare{nome}, vai para figuras/brumare e a citação a usa.
+            // Figura do BrUMaRe: se o texto já cita \\brumare{nome}, vai para brumare/figure e a citação a usa.
             const brumareId =
               dropKind(item.name) === 'image'
                 ? brumareIdForFile(item.name, citedRef.current)
                 : null;
             if (brumareId) {
-              await uploadFiles(BRUMARE_DIR, [{ name: item.name, data: item.data }]);
+              await uploadFiles(BRUMARE_FIGURE_DIR, [{ name: item.name, data: item.data }]);
               continue;
             }
             const target = dropTarget(item.name);

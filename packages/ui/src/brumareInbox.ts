@@ -2,12 +2,12 @@
 //
 // Banco `capivatex-inbox` (versão 1):
 //   - `items`    (chave automática): { projeto?: string, nome: string, dados: Uint8Array, mime: string, criadoMs: number }
-//                gravado pelo BrUMaRe; o CapivaTeX importa para `figuras/brumare/<nome>` e apaga o item.
+//                gravado pelo BrUMaRe; o CapivaTeX importa a imagem para `brumare/figure/<nome>` e o .tex para `brumare/tex/<nome>` e apaga o item.
 //   - `projetos` (chave "lista"):    { projetos: { nome: string; citados: string[] }[], atualizadoMs: number }
 //                gravado pelo CapivaTeX para o BrUMaRe oferecer os projetos e os nomes já citados com \brumare{…}.
 // O aviso de novidade vai por BroadcastChannel("capivatex-inbox"). Item sem projeto vai para o projeto aberto.
 import {
-  BRUMARE_DIR,
+  brumareFolderFor,
   isBrumareFigureTex,
   isBrumareId,
   joinPath,
@@ -70,7 +70,7 @@ export async function publishProjects(
 }
 
 /**
- * Importa o que o BrUMaRe enviou. Devolve os nomes gravados (`projeto/figuras/brumare/nome`).
+ * Importa o que o BrUMaRe enviou. Devolve os nomes gravados (`projeto: nome`).
  * Itens de um projeto que não existe aqui, ou sem projeto quando nada está aberto, ficam na caixa.
  */
 export async function drainInbox(
@@ -108,7 +108,7 @@ export async function drainInbox(
       if (!target) continue;
       await platform.fs.writeBinary(
         target.root,
-        joinPath(BRUMARE_DIR, item.nome),
+        joinPath(brumareFolderFor(item.nome), item.nome),
         item.dados,
         true,
       );

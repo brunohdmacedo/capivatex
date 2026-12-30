@@ -1,23 +1,33 @@
 // Integração com o BrUMaRe: `\brumare{fig-dos}` no texto vira a figura exportada pelo BrUMaRe com esse nome.
-// O BrUMaRe grava `figuras/brumare/fig-dos.png`; o comando abaixo inclui o arquivo no lugar da citação.
+// O BrUMaRe grava `brumare/figure/fig-dos.png` e `brumare/tex/fig-dos.tex`; o comando abaixo inclui a figura no lugar da citação.
 
-/** Pasta do projeto onde ficam as figuras enviadas pelo BrUMaRe. */
-export const BRUMARE_DIR = 'figuras/brumare';
+/** Pasta do projeto que guarda o que o BrUMaRe envia: `figure/` (imagens) e `tex/` (o ambiente figure de cada uma). */
+export const BRUMARE_DIR = 'brumare';
+/** Imagens (PNG, JPG, PDF) enviadas pelo BrUMaRe. */
+export const BRUMARE_FIGURE_DIR = 'brumare/figure';
+/** Arquivos .tex (ambiente figure com largura, legenda, rótulo e fonte) enviados pelo BrUMaRe. */
+export const BRUMARE_TEX_DIR = 'brumare/tex';
+/** Pasta usada até a versão 1.15: os projetos antigos são migrados para as pastas acima. */
+export const BRUMARE_LEGACY_DIR = 'figuras/brumare';
+
+/** Pasta de destino de um arquivo enviado: `.tex` em brumare/tex, o resto (PNG, JPG, PDF) em brumare/figure. */
+export const brumareFolderFor = (fileName: string): string =>
+  /\.tex$/i.test(fileName) ? BRUMARE_TEX_DIR : BRUMARE_FIGURE_DIR;
 
 /**
- * Define `\brumare[opções]{nome}`. Se o BrUMaRe enviou `figuras/brumare/nome.tex` (o ambiente figure com
- * largura, legenda, rótulo e fonte escolhidos no BrUMaRe), ele é usado; senão entra só a imagem.
+ * Define `\brumare[opções]{nome}`. Se o BrUMaRe enviou `brumare/tex/nome.tex` (o ambiente figure com largura,
+ * legenda, rótulo e fonte escolhidos no BrUMaRe, que lê a imagem de `brumare/figure/`), ele é usado; senão entra só a imagem.
  */
 export const BRUMARE_DEFINITION =
-  '\\newcommand{\\brumare}[2][width=0.9\\linewidth]{\\IfFileExists{figuras/brumare/#2.tex}{\\input{figuras/brumare/#2.tex}}{\\includegraphics[#1]{figuras/brumare/#2}}}';
+  '\\newcommand{\\brumare}[2][width=0.9\\linewidth]{\\IfFileExists{brumare/tex/#2.tex}{\\input{brumare/tex/#2.tex}}{\\includegraphics[#1]{brumare/figure/#2}}}';
 
 /** Preâmbulo que define `\brumare[opções]{nome}` (largura 0,9 da linha por padrão). */
 export const BRUMARE_PREAMBLE = ['\\usepackage{graphicx}', BRUMARE_DEFINITION];
 
-/** Linha da definição antiga (sem o arquivo .tex do BrUMaRe), ou null se não há ou já está atual. */
+/** Linha da definição antiga (só a imagem, ou com as pastas figuras/brumare), ou null se não há ou já está atual. */
 export function outdatedBrumareDefinition(text: string): string | null {
   const m = /^[^\n%]*\\newcommand\*?\s*\{?\\brumare\b.*$/m.exec(text);
-  return m && !m[0].includes('IfFileExists') ? m[0] : null;
+  return m && !m[0].includes('brumare/tex/') ? m[0] : null;
 }
 
 /** Figura enviada pelo BrUMaRe: o `.tex` precisa ser só um ambiente figure, de tamanho pequeno. */
@@ -87,3 +97,30 @@ export function ensureBrumareDefinition(
   }
   return [...out].map(([path, content]) => ({ path, content }));
 }
+
+export interface BrumareMove {
+  from: string;
+  to: string;
+  /** `.tex`: trocar `figuras/brumare/` por `brumare/figure/` dentro do arquivo. */
+  rewriteTex: boolean;
+}
+
+/** O que mover de `figuras/brumare/` para `brumare/figure/` e `brumare/tex/` (não sobrescreve o que já existe lá). */
+export function planBrumareMigration(paths: readonly string[]): BrumareMove[] {
+  const have = new Set(paths);
+  const prefix = `${BRUMARE_LEGACY_DIR}/`;
+  const moves: BrumareMove[] = [];
+  for (const p of paths) {
+    if (!p.startsWith(prefix)) continue;
+    const name = p.slice(prefix.length);
+    if (!name || name.includes('/') || !isBrumareId(name.replace(/\.[^.]+$/, ''))) continue;
+    const to = `${brumareFolderFor(name)}/${name}`;
+    if (have.has(to)) continue;
+    moves.push({ from: p, to, rewriteTex: /\.tex$/i.test(name) });
+  }
+  return moves;
+}
+
+/** Texto do `.tex` de uma figura antiga com o caminho da imagem nas pastas novas. */
+export const migrateBrumareTex = (source: string): string =>
+  source.split(`${BRUMARE_LEGACY_DIR}/`).join(`${BRUMARE_FIGURE_DIR}/`);

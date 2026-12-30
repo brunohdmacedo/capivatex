@@ -1,4 +1,4 @@
-import { BRUMARE_DIR, findBrumareCitations } from './brumare';
+import { BRUMARE_FIGURE_DIR, BRUMARE_LEGACY_DIR, findBrumareCitations } from './brumare';
 import type { FileNode } from './types';
 
 export interface ProjectFileText {
@@ -37,7 +37,7 @@ export interface ProjectIndex {
   environments: string[];
   /** Nomes citados com \brumare{…} no projeto. */
   brumareCited: string[];
-  /** Figuras já enviadas pelo BrUMaRe (arquivos em figuras/brumare). */
+  /** Figuras já enviadas pelo BrUMaRe (arquivos em brumare/figure). */
   brumareFiles: string[];
   /** Endereços conhecidos: campos url/doi do .bib e \url/\href dos textos, para \href e \url. */
   urls: UrlEntry[];
@@ -160,7 +160,9 @@ export function buildProjectIndex(
     urls: [...urls].map(([url, detail]) => ({ url, detail })),
     brumareCited: [...cited].sort(),
     brumareFiles: paths
-      .filter((p) => p.startsWith(`${BRUMARE_DIR}/`))
-      .map((p) => p.slice(BRUMARE_DIR.length + 1)),
+      .filter(
+        (p) => p.startsWith(`${BRUMARE_FIGURE_DIR}/`) || p.startsWith(`${BRUMARE_LEGACY_DIR}/`),
+      )
+      .map((p) => p.slice(p.lastIndexOf('/') + 1)),
   };
 }

@@ -128,7 +128,7 @@ const RULES: Rule[] = [
     test: /File [`']([^']+)' not found/i,
     build: (m) => ({
       why: `O arquivo "${m[1]}" não está no projeto.`,
-      fix: 'Confira o nome (maiúsculas importam) e a pasta; em figuras, o caminho é relativo à raiz do projeto, por exemplo figuras/brumare/fig-dos.png. Se for um pacote, instale-o na aba Pacotes.',
+      fix: 'Confira o nome (maiúsculas importam) e a pasta; em figuras, o caminho é relativo à raiz do projeto, por exemplo brumare/figure/fig-dos.png. Se for um pacote, instale-o na aba Pacotes.',
     }),
   },
   {

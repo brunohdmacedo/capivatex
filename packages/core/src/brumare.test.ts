@@ -40,17 +40,15 @@ describe('integração com o BrUMaRe', () => {
       [
         { name: 'main.tex', path: 'main.tex', kind: 'file' },
         {
-          name: 'figuras',
-          path: 'figuras',
+          name: 'brumare',
+          path: 'brumare',
           kind: 'dir',
           children: [
             {
-              name: 'brumare',
-              path: 'figuras/brumare',
+              name: 'figure',
+              path: 'brumare/figure',
               kind: 'dir',
-              children: [
-                { name: 'fig-dos.png', path: 'figuras/brumare/fig-dos.png', kind: 'file' },
-              ],
+              children: [{ name: 'fig-dos.png', path: 'brumare/figure/fig-dos.png', kind: 'file' }],
             },
           ],
         },
@@ -109,5 +107,51 @@ describe('ensureBrumareDefinition', () => {
     expect(ensureBrumareDefinition([{ path: 'main.tex', content: ok }], 'main.tex')).toEqual([]);
     const sem = '\\documentclass{article}\n\\begin{document}x\\end{document}';
     expect(ensureBrumareDefinition([{ path: 'main.tex', content: sem }], 'main.tex')).toEqual([]);
+  });
+});
+
+import {
+  BRUMARE_DEFINITION as DEF2,
+  brumareFolderFor,
+  migrateBrumareTex,
+  planBrumareMigration,
+} from './brumare';
+
+describe('pastas brumare/figure e brumare/tex', () => {
+  it('imagem vai para figure e .tex para tex', () => {
+    expect(brumareFolderFor('fig-dos.png')).toBe('brumare/figure');
+    expect(brumareFolderFor('fig-dos.JPG')).toBe('brumare/figure');
+    expect(brumareFolderFor('fig-dos.pdf')).toBe('brumare/figure');
+    expect(brumareFolderFor('fig-dos.tex')).toBe('brumare/tex');
+  });
+  it('a definição lê o .tex de brumare/tex e a imagem de brumare/figure', () => {
+    expect(DEF2).toContain('brumare/tex/#2.tex');
+    expect(DEF2).toContain('brumare/figure/#2');
+    expect(DEF2).not.toContain('figuras/brumare');
+  });
+  it('a definição da 1.14 (figuras/brumare) é tratada como antiga', () => {
+    const v114 =
+      '\\newcommand{\\brumare}[2][width=0.9\\linewidth]{\\IfFileExists{figuras/brumare/#2.tex}{\\input{figuras/brumare/#2.tex}}{\\includegraphics[#1]{figuras/brumare/#2}}}';
+    expect(outdatedBrumareDefinition(`\\usepackage{graphicx}\n${v114}\n`)).toBe(v114);
+    expect(outdatedBrumareDefinition(`${DEF2}\n`)).toBeNull();
+  });
+  it('planeja a migração de figuras/brumare sem sobrescrever o que já existe', () => {
+    const moves = planBrumareMigration([
+      'main.tex',
+      'figuras/brumare/a.png',
+      'figuras/brumare/a.tex',
+      'figuras/brumare/b.png',
+      'brumare/figure/b.png',
+      'figuras/brumare/sub/x.png',
+      'figuras/outra.png',
+    ]);
+    expect(moves).toEqual([
+      { from: 'figuras/brumare/a.png', to: 'brumare/figure/a.png', rewriteTex: false },
+      { from: 'figuras/brumare/a.tex', to: 'brumare/tex/a.tex', rewriteTex: true },
+    ]);
+  });
+  it('o .tex migrado lê a imagem de brumare/figure', () => {
+    const antigo = '\\begin{figure}\n\\includegraphics{figuras/brumare/a.png}\n\\end{figure}';
+    expect(migrateBrumareTex(antigo)).toContain('{brumare/figure/a.png}');
   });
 });

@@ -32,7 +32,11 @@ import {
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import {
   isProjectFile,
+  BRUMARE_LEGACY_DIR,
+  BRUMARE_TEX_DIR,
   ensureBrumareDefinition,
+  migrateBrumareTex,
+  planBrumareMigration,
   absolutePath,
   parseLatexLog,
   parseSynctexGz,
@@ -543,15 +547,52 @@ export function createAppStore(platform: Platform): AppStore {
       },
 
       async ensureBrumare() {
-        const { project, tree, mainFile } = get();
+        const { project, mainFile } = get();
         if (!project || !mainFile) return false;
-        const paths: string[] = [];
-        const walk = (nodes: FileNode[]) =>
-          nodes.forEach((n) => (n.kind === 'dir' ? walk(n.children ?? []) : paths.push(n.path)));
-        walk(tree);
+        const listPaths = (): string[] => {
+          const out: string[] = [];
+          const walk = (nodes: FileNode[]) =>
+            nodes.forEach((n) => (n.kind === 'dir' ? walk(n.children ?? []) : out.push(n.path)));
+          walk(get().tree);
+          return out;
+        };
         try {
+          // Projetos antigos: figuras/brumare/* → brumare/figure (imagens) e brumare/tex (.tex, com o caminho corrigido).
+          const moves = planBrumareMigration(listPaths());
+          for (const m of moves) {
+            if (m.rewriteTex) {
+              const text = await platform.fs.readText(project.root, m.from);
+              await platform.fs.writeText(project.root, m.to, migrateBrumareTex(text));
+              await platform.fs.remove(project.root, m.from);
+            } else {
+              await platform.fs.rename(project.root, m.from, m.to);
+            }
+          }
+          if (moves.length) {
+            await get().refreshTree();
+            try {
+              // pasta antiga vazia: remove (se ainda restar algo nela, o erro é ignorado)
+              if (!listPaths().some((p) => p.startsWith(`${BRUMARE_LEGACY_DIR}/`)))
+                await platform.fs.remove(project.root, BRUMARE_LEGACY_DIR);
+            } catch {
+              /* a pasta antiga fica, sem prejuízo */
+            }
+            await get().refreshTree();
+          }
+          // .tex enviado por um BrUMaRe antigo (aponta para figuras/brumare/): lê a imagem de brumare/figure.
+          let fixedTex = 0;
+          for (const path of listPaths().filter(
+            (p) => p.startsWith(`${BRUMARE_TEX_DIR}/`) && /\.tex$/i.test(p),
+          )) {
+            const text = await platform.fs.readText(project.root, path);
+            const fixed = migrateBrumareTex(text);
+            if (fixed !== text) {
+              await platform.fs.writeText(project.root, path, fixed);
+              fixedTex += 1;
+            }
+          }
           const files = await Promise.all(
-            paths
+            listPaths()
               .filter((p) => /\.(tex|sty|cls)$/i.test(p))
               .slice(0, INDEX_FILE_LIMIT)
               .map(async (path) => ({
@@ -560,12 +601,24 @@ export function createAppStore(platform: Platform): AppStore {
               })),
           );
           const changed = ensureBrumareDefinition(files, mainFile);
-          if (!changed.length) return false;
           for (const f of changed) await platform.fs.writeText(project.root, f.path, f.content);
+          if (!changed.length && !moves.length && !fixedTex) return false;
           await get().reloadFromDisk();
           await get().refreshProjectIndex();
           set({
-            lastNotice: `\\brumare atualizado em ${changed.map((c) => c.path).join(', ')}: agora segue o .tex enviado pelo BrUMaRe.`,
+            lastNotice: [
+              moves.length
+                ? `BrUMaRe: ${moves.length} arquivo(s) de figuras/brumare movidos para brumare/figure e brumare/tex.`
+                : '',
+              fixedTex
+                ? `BrUMaRe: caminho da imagem corrigido em ${fixedTex} arquivo(s) .tex.`
+                : '',
+              changed.length
+                ? `\\brumare atualizado em ${changed.map((c) => c.path).join(', ')}: segue o .tex enviado pelo BrUMaRe.`
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' '),
           });
           return true;
         } catch (err) {
