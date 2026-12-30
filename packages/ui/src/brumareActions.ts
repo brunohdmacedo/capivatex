@@ -30,6 +30,12 @@ export function createBrumareActions(
     }
     set({ lastNotice: `BrUMaRe → ${e.name}` });
   };
+  /** Relê do disco a árvore, os arquivos abertos sem edição e o índice (\brumare{…} citados). */
+  const refreshAll = async (): Promise<void> => {
+    if (!get().project) return;
+    await get().reloadFromDisk();
+    await get().refreshProjectIndex();
+  };
   const publishDesktop = async (): Promise<void> => {
     if (!bridge) return;
     if (get().projects.length === 0) await get().loadProjects();
@@ -89,7 +95,7 @@ export function createBrumareActions(
       if (bridge) {
         const on = (): void => {
           void sync();
-          void get().refreshTree();
+          void refreshAll();
         };
         window.addEventListener('focus', on);
         let off: (() => void) | undefined;
@@ -106,7 +112,7 @@ export function createBrumareActions(
       const channel = new BroadcastChannel(INBOX_CHANNEL);
       const on = (): void => {
         void sync();
-        void get().refreshTree();
+        void refreshAll();
       };
       channel.onmessage = on;
       window.addEventListener('focus', on);

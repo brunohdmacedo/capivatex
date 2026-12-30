@@ -9,6 +9,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.16.1',
+    date: '2026-12-30',
+    title: 'Figura e .tex do BrUMaRe atualizam sozinhos',
+    scope: ['app'],
+    items: [
+      'Quando o BrUMaRe envia de novo uma figura com o mesmo nome, a figura aberta no CapivaTeX é lida outra vez na hora (antes continuava mostrando a antiga) e o .tex aberto também é atualizado sozinho.',
+      'A figura aberta não fecha mais quando a pasta é relida.',
+      'O botão Atualizar da árvore agora relê do disco a árvore, os arquivos abertos sem edição e a lista de \\brumare{…} citados (antes só refazia os nomes da árvore). O mesmo vale ao voltar para a janela do CapivaTeX.',
+      'O editor só é recarregado se o texto do arquivo mudou, então voltar para a janela não faz perder o cursor nem a posição de rolagem.',
+    ],
+  },
+  {
     version: 'v1.16.0',
     date: '2026-12-30',
     title: 'BrUMaRe: figura em brumare/figure e .tex em brumare/tex',

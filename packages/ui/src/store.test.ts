@@ -194,3 +194,44 @@ describe('SyncTeX', () => {
     expect(store.getState().pdfHighlight).toBeNull();
   });
 });
+
+describe('reloadFromDisk (figura substituída pelo BrUMaRe)', () => {
+  const withImage = [
+    { name: 'main.tex', path: 'main.tex', kind: 'file' as const },
+    {
+      name: 'brumare',
+      path: 'brumare',
+      kind: 'dir' as const,
+      children: [
+        {
+          name: 'figure',
+          path: 'brumare/figure',
+          kind: 'dir' as const,
+          children: [{ name: 'a.png', path: 'brumare/figure/a.png', kind: 'file' as const }],
+        },
+      ],
+    },
+  ];
+
+  test('mantém a figura aberta, sobe diskEpoch e não remonta o editor se o texto não mudou', async () => {
+    const fake = fakePlatform();
+    fake.platform.fs.listTree = async () => withImage;
+    const store = createAppStore(fake.platform);
+    await openWithoutAutoCompile(store, A);
+    store.setState({ activePath: 'brumare/figure/a.png' });
+    const { docsEpoch, diskEpoch } = store.getState();
+    await store.getState().reloadFromDisk();
+    expect(store.getState().activePath).toBe('brumare/figure/a.png');
+    expect(store.getState().diskEpoch).toBe(diskEpoch + 1);
+    expect(store.getState().docsEpoch).toBe(docsEpoch);
+  });
+
+  test('fecha a figura se o arquivo deixou de existir', async () => {
+    const fake = fakePlatform();
+    const store = createAppStore(fake.platform);
+    await openWithoutAutoCompile(store, A);
+    store.setState({ activePath: 'brumare/figure/a.png' });
+    await store.getState().reloadFromDisk();
+    expect(store.getState().activePath).toBeNull();
+  });
+});
