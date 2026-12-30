@@ -17,11 +17,11 @@ describe('dropPlan', () => {
   });
   it('gera os trechos', () => {
     expect(snippetForFile('figuras/a.png')).toBe(figureEnvironment('figuras/a.png'));
-    expect(snippetForFile('figuras/brumare/fig-dos.png')).toBe(
+    expect(snippetForFile('brumare/figure/fig-dos.png')).toBe(
       [
         '\\begin{figure}[htbp]',
         '  \\centering',
-        '  \\includegraphics[width=0.9\\linewidth]{figuras/brumare/fig-dos.png}',
+        '  \\includegraphics[width=0.9\\linewidth]{brumare/figure/fig-dos.png}',
         '  \\caption{Título}',
         '  \\label{fig:fig-dos}',
         '  \\par\\footnotesize Fonte: …',

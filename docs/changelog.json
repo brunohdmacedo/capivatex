@@ -2,6 +2,18 @@
   "project": "CapivaTeX",
   "entries": [
     {
+      "version": "v1.16.0",
+      "date": "2026-12-30",
+      "title": "BrUMaRe: figura em brumare/figure e .tex em brumare/tex",
+      "scope": ["app"],
+      "items": [
+        "O que o BrUMaRe envia agora fica em duas pastas: a imagem em brumare/figure e o .tex (ambiente figure com legenda, rótulo, fonte e largura) em brumare/tex. O .tex lê a imagem de brumare/figure e \\brumare{nome} usa o .tex de brumare/tex.",
+        "Se o BrUMaRe enviar de novo um arquivo com o mesmo nome, o mais novo substitui o anterior.",
+        "Projetos que já tinham a pasta figuras/brumare são migrados sozinhos na próxima compilação: imagens para brumare/figure, .tex para brumare/tex (com o caminho da imagem corrigido) e a definição antiga de \\brumare é atualizada.",
+        "Funciona também com o BrUMaRe antigo: se um .tex chegar apontando para figuras/brumare, o CapivaTeX corrige o caminho da imagem para brumare/figure antes de compilar."
+      ]
+    },
+    {
       "version": "v1.15.0",
       "date": "2026-12-30",
       "title": "Leitura de figuras: PNG, JPG, WebP, SVG, PDF, JPEG XL e mais",

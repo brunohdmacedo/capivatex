@@ -1,9 +1,9 @@
 //! Ponte local com o BrUMaRe: um servidor HTTP mínimo em 127.0.0.1 (só esta máquina) que recebe
-//! figuras e as grava em `figuras/brumare/` do projeto aberto, para `\brumare{nome}` achar o arquivo.
+//! figuras e as grava em `brumare/figure/` (imagens) e `brumare/tex/` (.tex) do projeto aberto, para `\brumare{nome}` achar o arquivo.
 //!
 //! Segurança: escuta só em 127.0.0.1; só responde a origens do BrUMaRe (brunohdmacedo.tech e o
 //! programa instalado, em localhost); só grava imagem/PDF com nome simples dentro de
-//! `figuras/brumare/` de projetos que o próprio app publicou; corpo limitado a 40 MB.
+//! `brumare/figure/` e `brumare/tex/` de projetos que o próprio app publicou; corpo limitado a 40 MB.
 use crate::project::Roots;
 use serde::{Deserialize, Serialize};
 use std::io::{Read, Write};
@@ -16,7 +16,17 @@ use tauri::{AppHandle, Emitter, State};
 pub const PORTAS: [u16; 5] = [47831, 47832, 47833, 47834, 47835];
 const MAX_CORPO: usize = 40 * 1024 * 1024;
 const MAX_CABECALHO: usize = 16 * 1024;
-const PASTA: &str = "figuras/brumare";
+const PASTA_FIGURA: &str = "brumare/figure";
+const PASTA_TEX: &str = "brumare/tex";
+
+/// Imagem vai para `brumare/figure/`; o `.tex` (ambiente figure que lê a imagem dali) para `brumare/tex/`.
+fn pasta_de(nome: &str) -> &'static str {
+    if nome.to_ascii_lowercase().ends_with(".tex") {
+        PASTA_TEX
+    } else {
+        PASTA_FIGURA
+    }
+}
 const EXTENSOES: [&str; 7] = ["png", "jpg", "jpeg", "svg", "pdf", "webp", "tex"];
 const MAX_TEX: usize = 20_000;
 
@@ -166,7 +176,7 @@ pub fn tratar(estado: &Estado, metodo: &str, alvo: &str, corpo: &[u8]) -> Respos
                     None => return erro(404, "projeto não está aberto no CapivaTeX"),
                 }
             };
-            let pasta = raiz.join(PASTA);
+            let pasta = raiz.join(pasta_de(&nome));
             if let Err(e) = std::fs::create_dir_all(&pasta) {
                 return erro(500, &format!("não consegui criar a pasta: {e}"));
             }
@@ -175,7 +185,7 @@ pub fn tratar(estado: &Estado, metodo: &str, alvo: &str, corpo: &[u8]) -> Respos
             }
             Resposta {
                 status: 200,
-                json: serde_json::json!({ "ok": true, "caminho": format!("{PASTA}/{nome}") })
+                json: serde_json::json!({ "ok": true, "caminho": format!("{}/{nome}", pasta_de(&nome)) })
                     .to_string(),
                 recebido: Some(Recebido {
                     projeto,
@@ -399,7 +409,7 @@ mod tests {
         );
         assert_eq!(r.status, 200);
         assert_eq!(r.recebido.as_ref().unwrap().nome, "fig-dos.png");
-        let f = d.path().join("figuras/brumare/fig-dos.png");
+        let f = d.path().join("brumare/figure/fig-dos.png");
         assert_eq!(std::fs::read(f).unwrap(), vec![137, 80, 78, 71]);
         assert_eq!(
             tratar(
@@ -411,6 +421,9 @@ mod tests {
             .status,
             200
         );
+        // o .tex vai para brumare/tex e a imagem fica em brumare/figure
+        assert!(d.path().join("brumare/tex/a.tex").exists());
+        assert!(!d.path().join("brumare/figure/a.tex").exists());
     }
 
     #[test]
@@ -457,11 +470,11 @@ mod tests {
         );
         assert!(ruim.starts_with("HTTP/1.1 403") && !ruim.contains("Allow-Origin"));
         let ok = pedir("POST /brumare/enviar?projeto=Tese&nome=a.png HTTP/1.1\r\nHost: x\r\nOrigin: https://brunohdmacedo.tech\r\nContent-Length: 3\r\n\r\nabc".into());
-        assert!(ok.starts_with("HTTP/1.1 200") && ok.contains("figuras/brumare/a.png"));
+        assert!(ok.starts_with("HTTP/1.1 200") && ok.contains("brumare/figure/a.png"));
         std::thread::sleep(Duration::from_millis(200));
         assert_eq!(visto.lock().unwrap().as_slice(), ["a.png"]);
         assert_eq!(
-            std::fs::read(d.path().join("figuras/brumare/a.png")).unwrap(),
+            std::fs::read(d.path().join("brumare/figure/a.png")).unwrap(),
             b"abc"
         );
     }
