@@ -15,11 +15,12 @@ import { useApp, useT } from '../../context';
 import { cn } from '../../lib/cn';
 import { acceptsDrag, TREE_MIME, useTree } from './context';
 import { NameInput } from './NameInput';
+import { isImageFile } from '../../lib/files';
 
 function iconFor(name: string) {
   if (name.endsWith('.tex')) return FileCode2;
   if (name.endsWith('.bib')) return Library;
-  if (/\.(png|jpe?g|pdf|svg|eps)$/i.test(name)) return FileImage;
+  if (isImageFile(name)) return FileImage;
   return File;
 }
 

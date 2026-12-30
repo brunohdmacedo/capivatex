@@ -1,4 +1,4 @@
-import type { FileNode } from 'capivatex-core';
+import { formatFromName, type FileNode } from 'capivatex-core';
 
 export function flattenFiles(nodes: FileNode[]): FileNode[] {
   return nodes.flatMap((n) => (n.kind === 'dir' ? flattenFiles(n.children ?? []) : [n]));
@@ -15,3 +15,6 @@ export function guessMainFile(nodes: FileNode[]): string | null {
 export function isTextFile(path: string): boolean {
   return /\.(tex|bib|sty|cls|bst|txt|md|cfg|def|ltx|dtx|ins|csv|lua|json|bbx|cbx)$/i.test(path);
 }
+
+/** Figura ou PDF que o visualizador do editor abre (qualquer formato de imagem aceito). */
+export const isImageFile = (path: string): boolean => formatFromName(path) !== null;

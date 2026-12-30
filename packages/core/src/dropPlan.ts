@@ -1,11 +1,13 @@
 // Decide o que fazer com um arquivo solto no editor: que trecho de LaTeX gerar e onde guardar o arquivo.
 
+import { IMAGE_EXTENSIONS } from './imageFormat';
+
 export type DropKind = 'image' | 'tex' | 'bib' | 'other';
 
 /** Pasta do projeto que recebe as figuras vindas do computador. */
 export const FIGURES_DIR = 'figuras';
 
-const IMAGE_EXT = ['png', 'jpg', 'jpeg', 'pdf', 'eps', 'svg', 'webp'];
+const IMAGE_EXT = IMAGE_EXTENSIONS;
 
 const extOf = (name: string): string => {
   const i = name.lastIndexOf('.');

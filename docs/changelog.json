@@ -2,6 +2,19 @@
   "project": "CapivaTeX",
   "entries": [
     {
+      "version": "v1.15.0",
+      "date": "2026-12-30",
+      "title": "Leitura de figuras: PNG, JPG, WebP, SVG, PDF, JPEG XL e mais",
+      "scope": ["app"],
+      "items": [
+        "Ao clicar numa figura no painel de arquivos, o editor agora mostra a imagem (antes aparecia \"Arquivo binário\"): PNG, JPG/JPEG, WebP, SVG, GIF, BMP, AVIF, TIFF e o novo JPEG XL (.jxl). PDFs abrem no leitor do próprio CapivaTeX. O cabeçalho mostra formato, dimensões e tamanho, com Tamanho real/Ajustar e um botão que copia o \\includegraphics.",
+        "O formato é reconhecido pelo conteúdo do arquivo, não só pela extensão: foto sem extensão ou com extensão errada também abre.",
+        "Enviar ou soltar uma figura que o LaTeX não inclui direto (WebP, SVG, JPEG XL, GIF, BMP, TIFF, AVIF) guarda o original e cria uma cópia .png ao lado; o trecho inserido no texto já aponta para o .png.",
+        "\"Foto → LaTeX\" lê os mesmos formatos (inclusive SVG, JPEG XL e TIFF); a foto original entra no projeto como PNG quando o LaTeX não aceita o formato.",
+        "HEIC/HEIF só abre em navegadores que o leem (Safari); nos outros o programa avisa para exportar como JPG ou PNG."
+      ]
+    },
+    {
       "version": "v1.14.2",
       "date": "2026-12-25",
       "title": "\\brumare segue o .tex do BrUMaRe; pastas atualizam e exclusão de verdade",

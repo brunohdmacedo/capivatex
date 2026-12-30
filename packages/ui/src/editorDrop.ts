@@ -9,7 +9,9 @@ import {
   galleryById,
   galleryInsertion,
   insertionPoint,
+  latexImageName,
   missingPreamble,
+  sniffImageFormat,
   snippetForFile,
   TREE_PATH_MIME,
 } from 'capivatex-core';
@@ -83,7 +85,9 @@ export function useEditorDrop(editor: RefObject<LatexEditorHandle | null>): Edit
             await uploadFiles(target.dir, [{ name: target.name, data: item.data }]);
             const path = target.dir ? `${target.dir}/${target.name}` : target.name;
             if (dropKind(item.name) === 'image') {
-              snippets.push(figureEnvironment(path));
+              // WebP, SVG, JPEG XL etc.: o texto usa a cópia .png que o envio criou.
+              const format = item.data ? sniffImageFormat(item.data, item.name) : null;
+              snippets.push(figureEnvironment(latexImageName(path, format)));
               needsGraphicx = true;
             } else if (dropKind(item.name) === 'tex' && item.data) {
               // Documento completo é só guardado; trecho vira \input.

@@ -11,7 +11,8 @@ import { useEffect, useRef } from 'react';
 import { insertionPoint, locateItem, missingPreamble } from 'capivatex-core';
 import { LatexEditor, type LatexEditorHandle } from 'capivatex-editor';
 import { useApp, useT } from '../context';
-import { isTextFile } from '../lib/files';
+import { isImageFile, isTextFile } from '../lib/files';
+import { ImageViewer } from './ImageViewer';
 import { shortcutLabel } from '../lib/shortcut';
 import { collabBinding } from '../collabActions';
 import { useEditorDrop } from '../editorDrop';
@@ -125,6 +126,7 @@ export function EditorPane({ dark }: Props) {
     return <Empty text={t('selectFile')} />;
   }
   if (!isTextFile(activePath)) {
+    if (isImageFile(activePath)) return <ImageViewer key={activePath} path={activePath} />;
     return <Empty text={t('binaryFile')} />;
   }
   if (!doc) return null;

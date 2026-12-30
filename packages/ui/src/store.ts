@@ -33,6 +33,7 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import {
   isProjectFile,
   ensureBrumareDefinition,
+  absolutePath,
   parseLatexLog,
   parseSynctexGz,
   forwardSearch,
@@ -238,6 +239,8 @@ export interface AppState
   saveAll(): Promise<void>;
   /** Atualiza a definição de \\brumare para seguir o .tex enviado pelo BrUMaRe; true se mudou algo. */
   ensureBrumare(): Promise<boolean>;
+  /** Lê os bytes de um arquivo do projeto (para visualizar imagens e PDFs). */
+  readProjectFile(path: string): Promise<Uint8Array>;
   setMainFile(path: string): void;
   detectEngines(): Promise<void>;
   compile(): Promise<void>;
@@ -531,6 +534,12 @@ export function createAppStore(platform: Platform): AppStore {
         } catch (err) {
           fail(err);
         }
+      },
+
+      async readProjectFile(path) {
+        const { project } = get();
+        if (!project) throw new Error('Nenhum projeto aberto.');
+        return platform.fs.readBinaryAbsolute(absolutePath(project.root, path));
       },
 
       async ensureBrumare() {

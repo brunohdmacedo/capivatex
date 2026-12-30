@@ -1,4 +1,12 @@
-import { ocrToProjectZip, transcribePage, visionToProjectZip, type Platform } from 'capivatex-core';
+import {
+  ocrToProjectZip,
+  isLatexNative,
+  sniffImageFormat,
+  transcribePage,
+  visionToProjectZip,
+  type Platform,
+} from 'capivatex-core';
+import { convertToPng } from './lib/imageDecode';
 import { createOcr, pdfPageImages, preparePhoto, preparePhotoColor } from './lib/photoOcr';
 import { getVisionKey } from './lib/visionKey';
 import type { AppState } from './store';
@@ -16,15 +24,9 @@ export const INITIAL_PHOTO: PhotoState = { busy: false, status: '', progress: 0 
 
 export interface PhotoActions {
   /** Foto de caderno/página → rascunho LaTeX (OCR local) num projeto novo. */
-  importPhoto(name: string, bytes: Uint8Array, mime: string): Promise<void>;
+  importPhoto(name: string, bytes: Uint8Array, fileName?: string): Promise<void>;
 }
 
-const EXT: Record<string, string> = {
-  'image/png': 'png',
-  'image/jpeg': 'jpg',
-  'image/webp': 'webp',
-  'application/pdf': 'pdf',
-};
 /** Marca de fim de página: o conversor a trata como quebra de parágrafo. */
 const PAGE_BREAK = '\f';
 
@@ -36,13 +38,23 @@ export function createPhotoActions(
 ): PhotoActions {
   const patch = (p: Partial<PhotoState>) => set({ photo: { ...get().photo, ...p } });
   return {
-    async importPhoto(name, bytes, mime) {
+    async importPhoto(name, bytes, fileName = '') {
       if (get().photo.busy) return;
-      const ext = EXT[mime];
-      if (!ext) {
-        fail(new Error('Formato não suportado. Use PNG, JPG, WebP ou PDF.'));
+      const format = sniffImageFormat(bytes, fileName);
+      if (!format || format === 'eps') {
+        fail(
+          new Error(
+            'Formato não suportado. Use PNG, JPG, WebP, SVG, GIF, BMP, TIFF, AVIF, JPEG XL ou PDF.',
+          ),
+        );
         return;
       }
+      const ext = format === 'jpeg' ? 'jpg' : format;
+      /** A foto original entra no projeto; formatos que o LaTeX não inclui (WebP, SVG, JXL…) vão como PNG. */
+      const original = async (): Promise<{ bytes: Uint8Array; ext: string }> =>
+        isLatexNative(format)
+          ? { bytes, ext }
+          : { bytes: await convertToPng(bytes, fileName), ext: 'png' };
       const portuguese = get().settings.locale.startsWith('pt');
       const babel = portuguese ? 'brazilian' : 'english';
       if (get().settings.cloudVision) {
@@ -57,7 +69,7 @@ export function createPhotoActions(
           if (ext === 'pdf') {
             for await (const page of pdfPageImages(bytes, true)) jpegs.push(page.jpeg ?? '');
           } else {
-            jpegs.push(await preparePhotoColor(bytes, mime));
+            jpegs.push(await preparePhotoColor(bytes, fileName));
           }
           const pages: string[] = [];
           for (const [i, base64] of jpegs.entries()) {
@@ -69,7 +81,7 @@ export function createPhotoActions(
               ),
             );
           }
-          await get().importZip(name, visionToProjectZip(pages, { bytes, ext }, babel));
+          await get().importZip(name, visionToProjectZip(pages, await original(), babel));
           fail(new Error('Leitura por IA concluída: revise o LaTeX (marcas % REVISAR).'));
         } catch (err) {
           fail(err);
@@ -96,12 +108,12 @@ export function createPhotoActions(
             }
             text = pages.join(PAGE_BREAK);
           } else {
-            text = await ocr.recognize(await preparePhoto(bytes, mime));
+            text = await ocr.recognize(await preparePhoto(bytes, fileName));
           }
         } finally {
           await ocr.terminate();
         }
-        const { zip, warnings } = ocrToProjectZip(text, { bytes, ext }, babel);
+        const { zip, warnings } = ocrToProjectZip(text, await original(), babel);
         await get().importZip(name, zip);
         if (warnings.length) fail(new Error(`Foto → LaTeX, revise: ${warnings.join(' ')}`));
       } catch (err) {
