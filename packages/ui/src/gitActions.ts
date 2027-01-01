@@ -180,7 +180,7 @@ export function createGitActions(
         await r.setRemoteUrl(overleafGitUrl(id));
         await r.commitAll('Vínculo com o Overleaf', author());
         if (!(await r.hasCommits())) throw new Error('O projeto está vazio: nada para enviar.');
-        await r.push(await needCredentials(r), { force: replace });
+        await r.push(await needCredentials(r), { replace });
         set({ lastNotice: '✓ Overleaf' });
       }),
     gitPush: async () => {

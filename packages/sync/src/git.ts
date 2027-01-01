@@ -66,6 +66,8 @@ export function describeGitError(err: unknown): string {
     case 'UserCanceledError':
       return 'Acesso negado pelo servidor Git. Confira o usuário e o token.';
     default:
+      if (/wrong branch/i.test(message))
+        return 'O Overleaf recusou o envio: o histórico daqui não continua o do projeto dele. Ao vincular, marque "Substituir o conteúdo…" ou puxe (pull) antes de enviar.';
       return /Failed to fetch|NetworkError|Load failed/i.test(message)
         ? 'Não foi possível contatar o servidor Git (rede, CORS ou proxy).'
         : message;
@@ -272,17 +274,46 @@ export class GitRepo {
     }
   }
 
-  /** `force` substitui o conteúdo do remoto pelo local (só com confirmação do usuário). */
-  async push(credentials: GitCredentials, options: { force?: boolean } = {}): Promise<void> {
+  /**
+   * `replace`: o conteúdo local passa a ser o do remoto, SEM push forçado (o Overleaf recusa `force`
+   * com "wrong branch"). Busca o remoto e cria um commit novo, com a árvore local, por cima do
+   * histórico dele; o envio seguinte é um avanço normal. O histórico local anterior não vai junto.
+   */
+  async push(credentials: GitCredentials, options: { replace?: boolean } = {}): Promise<void> {
     await this.checkedRemote();
     const ref = await this.branch();
+    const remoteRef = await this.remoteBranch();
+    if (options.replace) {
+      const fetched = await git.fetch({
+        ...this.base,
+        ...this.auth(credentials),
+        remote: REMOTE,
+        ref: remoteRef,
+        singleBranch: true,
+      });
+      const theirs = fetched.fetchHead;
+      const mine = await git.resolveRef({ ...this.base, ref });
+      const ahead = theirs
+        ? await git.isDescendent({ ...this.base, oid: mine, ancestor: theirs })
+        : true;
+      if (theirs && !ahead) {
+        const { commit } = await git.readCommit({ ...this.base, oid: mine });
+        await git.commit({
+          ...this.base,
+          ref,
+          tree: commit.tree,
+          parent: [theirs],
+          message: 'Substitui pelo conteúdo do CapivaTeX',
+          author: { name: commit.author.name, email: commit.author.email },
+        });
+      }
+    }
     const result = await git.push({
       ...this.base,
       ...this.auth(credentials),
       remote: REMOTE,
       ref,
-      remoteRef: await this.remoteBranch(),
-      force: options.force === true,
+      remoteRef,
     });
     if (!result.ok) throw new Error(result.error ?? 'O servidor recusou o envio.');
   }

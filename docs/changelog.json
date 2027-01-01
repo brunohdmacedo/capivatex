@@ -2,6 +2,16 @@
   "project": "CapivaTeX",
   "entries": [
     {
+      "version": "v1.17.1",
+      "date": "2027-01-01",
+      "title": "Vincular ao Overleaf sem envio forçado",
+      "scope": ["app"],
+      "items": [
+        "Corrigido o erro 'refs/heads/master: wrong branch' ao vincular com a caixa Substituir marcada: o Overleaf não aceita envio forçado. Agora o CapivaTeX busca o projeto do Overleaf e cria um commit novo, com o conteúdo daqui, por cima do histórico dele; o envio passa a ser um avanço normal e é aceito.",
+        "Se o Overleaf recusar um envio por histórico diferente, a mensagem agora explica o que fazer (marcar Substituir ao vincular ou puxar antes)."
+      ]
+    },
+    {
       "version": "v1.17.0",
       "date": "2027-01-01",
       "title": "Vincular o projeto local ao Overleaf",
