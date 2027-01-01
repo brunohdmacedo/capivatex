@@ -213,7 +213,7 @@ describe.skipIf(!hasGit)('GitRepo (servidor git http-backend)', () => {
     expect(await git(clone, 'log', '--format=%s', '-1')).toMatch(/Mescla/);
   });
 
-  test('push with force replaces unrelated remote history; without it, refuses', async () => {
+  test('push with replace puts the local content on top of unrelated remote history; without it, refuses', async () => {
     const own = await startGitServer(credentials.username, credentials.token);
     try {
       const addOwn = (raw: StoreRawFs) =>
@@ -238,7 +238,7 @@ describe.skipIf(!hasGit)('GitRepo (servidor git http-backend)', () => {
       await expect(b.repo.push(credentials)).rejects.toSatisfy((e) =>
         /Puxe|pull|recus/i.test(describeGitError(e)),
       );
-      await b.repo.push(credentials, { force: true });
+      await b.repo.push(credentials, { replace: true });
 
       const work = mkdtempSync(join(tmpdir(), 'capivatex-force-'));
       await git(work, 'clone', own.url.replace('http://', 'http://u:segredo@'), 'c');
