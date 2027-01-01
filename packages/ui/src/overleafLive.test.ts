@@ -58,4 +58,28 @@ describe('sincronização contínua com o Overleaf', () => {
     expect(s.getState().overleafLive.status).toBe('error');
     expect(s.getState().overleafLive.message).toMatch(/Overleaf/);
   });
+
+  test('vincular: ativa o Git, usa master, registra tudo e aponta para o Overleaf', async () => {
+    const { platform, raw } = setup();
+    const refused = async () => new Response('denied', { status: 401 });
+    const s = createAppStore({ ...platform, kind: 'desktop', httpFetch: refused });
+    const project = await platform.fs.createProject('Tese', [{ path: 'main.tex', content: 'x' }]);
+    await s.getState().openProject(project);
+    s.getState().updateSettings({ gitName: 'Eu', gitEmail: 'eu@example.invalid' });
+    s.getState().setGitCredentials({ token: 't' });
+
+    // Endereço inválido: recusa sem tocar no projeto.
+    expect(await s.getState().gitLinkOverleaf('https://exemplo.com/x', false)).toBe(false);
+    expect(s.getState().lastError).toMatch(/Overleaf/);
+    expect(s.getState().git.isRepo).toBe(false);
+
+    // Válido: o servidor (simulado) nega o token, mas o vínculo local já está feito.
+    const id = '5f1c2b3a4d5e6f7a8b9c0d1e';
+    await s.getState().gitLinkOverleaf(`https://www.overleaf.com/project/${id}`, false);
+    const repo = new GitRepo({ raw, http: httpClient(refused) }, project.root);
+    expect(await repo.remoteUrl()).toBe(`https://git.overleaf.com/${id}`);
+    expect(await repo.branch()).toBe('master');
+    expect((await repo.log()).map((c) => c.message)).toEqual(['Vínculo com o Overleaf']);
+    expect(s.getState().lastError).toMatch(/token|Acesso/i);
+  });
 });

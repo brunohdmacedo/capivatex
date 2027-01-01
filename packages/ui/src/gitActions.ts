@@ -1,6 +1,8 @@
 import type { Platform } from 'capivatex-core';
 import {
   describeGitError,
+  overleafGitUrl,
+  parseOverleafProject,
   GitRepo,
   httpClient,
   type GitChange,
@@ -12,7 +14,7 @@ import type { AppState } from './store';
 type Set = (partial: Partial<AppState>) => void;
 type Get = () => AppState;
 
-export type GitBusy = 'load' | 'init' | 'commit' | 'push' | 'pull' | 'restore' | 'remote';
+export type GitBusy = 'load' | 'init' | 'commit' | 'push' | 'pull' | 'restore' | 'remote' | 'link';
 
 export interface GitState {
   isRepo: boolean;
@@ -41,6 +43,11 @@ export interface GitActions {
   gitCommit(message: string): Promise<boolean>;
   gitSetRemote(url: string): Promise<void>;
   setGitCredentials(credentials: GitCredentials | null): void;
+  /**
+   * Vincula o projeto local a um projeto do Overleaf (endereço ou código): ativa o Git se preciso,
+   * usa o ramo `master`, registra o que houver e envia. `replace` troca o conteúdo que já existe no Overleaf.
+   */
+  gitLinkOverleaf(project: string, replace: boolean): Promise<boolean>;
   gitPush(): Promise<void>;
   gitPull(): Promise<void>;
   gitRestore(oid: string, path: string): Promise<void>;
@@ -161,6 +168,21 @@ export function createGitActions(
       credentials = next && next.token.trim() ? { ...next, token: next.token.trim() } : null;
       patch({ hasCredentials: credentials !== null });
     },
+    gitLinkOverleaf: (input, replace) =>
+      run('link', async (r) => {
+        const id = parseOverleafProject(input);
+        if (!id)
+          throw new Error(
+            'Cole o endereço do projeto do Overleaf (…/project/código) ou só o código.',
+          );
+        if (!(await r.isRepo())) await r.init();
+        await r.useMasterBranch();
+        await r.setRemoteUrl(overleafGitUrl(id));
+        await r.commitAll('Vínculo com o Overleaf', author());
+        if (!(await r.hasCommits())) throw new Error('O projeto está vazio: nada para enviar.');
+        await r.push(await needCredentials(r), { force: replace });
+        set({ lastNotice: '✓ Overleaf' });
+      }),
     gitPush: async () => {
       await run('push', async (r) => {
         await r.push(await needCredentials(r));
