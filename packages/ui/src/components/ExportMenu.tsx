@@ -1,8 +1,9 @@
-import { Download, ExternalLink, FileArchive, FileText } from 'lucide-react';
+import { Download, ExternalLink, FileArchive, FileText, Link2 } from 'lucide-react';
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { useApp, useT } from '../context';
 import { cn } from '../lib/cn';
 import { Button } from './ui/button';
+import { OverleafLinkDialog } from './OverleafLinkDialog';
 
 interface Item {
   icon: ComponentType<{ className?: string }>;
@@ -16,6 +17,7 @@ interface Item {
 export function ExportMenu() {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const [linkOpen, setLinkOpen] = useState<null | 'existing' | 'created'>(null);
   const root = useRef<HTMLDivElement>(null);
   const hasPdf = useApp((s) => s.pdfData !== null);
   const exportZip = useApp((s) => s.exportZip);
@@ -50,8 +52,15 @@ export function ExportMenu() {
     {
       icon: ExternalLink,
       label: t('openOverleaf'),
-      run: () => void openInOverleaf(),
+      // Cria o projeto no Overleaf e oferece vincular a ele (cola o endereço do projeto criado).
+      run: () => void openInOverleaf().then(() => setLinkOpen('created')),
       testId: 'open-overleaf',
+    },
+    {
+      icon: Link2,
+      label: t('overleafLinkMenu'),
+      run: () => setLinkOpen('existing'),
+      testId: 'link-overleaf',
     },
   ];
 
@@ -97,6 +106,12 @@ export function ExportMenu() {
           ))}
         </ul>
       )}
+      <OverleafLinkDialog
+        key={linkOpen ?? 'closed'}
+        open={linkOpen !== null}
+        created={linkOpen === 'created'}
+        onClose={() => setLinkOpen(null)}
+      />
     </div>
   );
 }

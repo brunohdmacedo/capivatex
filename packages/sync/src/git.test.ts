@@ -85,6 +85,23 @@ describe('GitRepo (local)', () => {
     await expect(repo.setRemoteUrl('https://a:b@h.example/r.git')).rejects.toThrow(/token/);
   });
 
+  test('useMasterBranch: o ramo do Overleaf, com ou sem commits', async () => {
+    const { repo } = await project();
+    await repo.init();
+    await repo.useMasterBranch(); // sem commits: só aponta o HEAD
+    expect(await repo.branch()).toBe('master');
+    await repo.commitAll('Primeira', author);
+    expect(await repo.log()).toHaveLength(1);
+
+    const other = await project();
+    await other.repo.init();
+    await other.repo.commitAll('Primeira', author); // commit em main
+    expect(await other.repo.branch()).toBe('main');
+    await other.repo.useMasterBranch(); // com commits: renomeia e mantém o histórico
+    expect(await other.repo.branch()).toBe('master');
+    expect((await other.repo.log()).map((c) => c.message)).toEqual(['Primeira']);
+  });
+
   test('only HTTPS remotes are accepted', async () => {
     const { repo } = await project();
     await repo.init();
@@ -194,6 +211,41 @@ describe.skipIf(!hasGit)('GitRepo (servidor git http-backend)', () => {
     await git(clone, 'pull', 'origin', 'main');
     expect(readFileSync(join(clone, 'main.tex'), 'utf8')).toBe('v2');
     expect(await git(clone, 'log', '--format=%s', '-1')).toMatch(/Mescla/);
+  });
+
+  test('push with force replaces unrelated remote history; without it, refuses', async () => {
+    const own = await startGitServer(credentials.username, credentials.token);
+    try {
+      const addOwn = (raw: StoreRawFs) =>
+        raw.write(
+          'P',
+          '.git/config',
+          new TextEncoder().encode(
+            `[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote "origin"]\n\turl = ${own.url}\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n`,
+          ),
+        );
+      const a = await project([{ path: 'a.tex', content: 'A' }], true);
+      await a.repo.init();
+      await addOwn(a.raw);
+      await a.repo.commitAll('A', author);
+      await a.repo.push(credentials);
+
+      // Outro projeto local, com histórico sem relação: o envio comum é recusado.
+      const b = await project([{ path: 'b.tex', content: 'B' }], true);
+      await b.repo.init();
+      await addOwn(b.raw);
+      await b.repo.commitAll('B', author);
+      await expect(b.repo.push(credentials)).rejects.toSatisfy((e) =>
+        /Puxe|pull|recus/i.test(describeGitError(e)),
+      );
+      await b.repo.push(credentials, { force: true });
+
+      const work = mkdtempSync(join(tmpdir(), 'capivatex-force-'));
+      await git(work, 'clone', own.url.replace('http://', 'http://u:segredo@'), 'c');
+      expect(readFileSync(join(work, 'c', 'b.tex'), 'utf8')).toBe('B');
+    } finally {
+      await own.close();
+    }
   });
 
   test('pulling into a project without commits downloads the remote', async () => {

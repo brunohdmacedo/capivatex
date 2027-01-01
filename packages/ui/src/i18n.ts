@@ -306,6 +306,20 @@ const dict = {
     exportZip: 'Baixar projeto (.zip)',
     exportPdf: 'Baixar PDF',
     openOverleaf: 'Abrir no Overleaf',
+    overleafLinkMenu: 'Vincular ao Overleaf…',
+    overleafLinkTitle: 'Vincular ao Overleaf',
+    overleafLinkIntro:
+      'Liga este projeto a um projeto do Overleaf pela integração Git dele (planos com Git Integration). Depois disso, as alterações são enviadas e trazidas automaticamente.',
+    overleafLinkCreated:
+      'O Overleaf abriu o projeto novo. Cole aqui o endereço dele para manter os dois ligados: o que mudar aqui passa a ir para lá, e vice-versa.',
+    overleafLinkProject: 'Endereço ou código do projeto do Overleaf',
+    overleafLinkInvalid: 'Use o endereço do projeto (…/project/código) ou só o código.',
+    overleafLinkAccountOk: 'Usando o token da conta do Overleaf já conectada.',
+    overleafLinkTokenHint: 'Token do Overleaf (Conta → Configurações → Git Integration)',
+    overleafLinkReplace: 'Substituir o conteúdo que já está no projeto do Overleaf pelo daqui',
+    overleafLinkReplaceNote:
+      'Deixe desmarcado para não sobrescrever nada: se o Overleaf já tiver conteúdo próprio, o envio será recusado.',
+    overleafLinkGo: 'Vincular e enviar',
     git: 'Versões (Git)',
     gitIntro:
       'Guarde versões do projeto com Git: registre alterações, veja o histórico e sincronize com GitHub, GitLab ou o Git do Overleaf.',
@@ -666,6 +680,20 @@ const dict = {
     exportZip: 'Download project (.zip)',
     exportPdf: 'Download PDF',
     openOverleaf: 'Open in Overleaf',
+    overleafLinkMenu: 'Link to Overleaf…',
+    overleafLinkTitle: 'Link to Overleaf',
+    overleafLinkIntro:
+      'Links this project to an Overleaf project through its Git integration (plans with Git Integration). After that, changes are sent and fetched automatically.',
+    overleafLinkCreated:
+      'Overleaf opened the new project. Paste its address here to keep both linked: what changes here goes there, and vice versa.',
+    overleafLinkProject: 'Overleaf project address or ID',
+    overleafLinkInvalid: 'Use the project address (…/project/id) or just the ID.',
+    overleafLinkAccountOk: 'Using the token of the connected Overleaf account.',
+    overleafLinkTokenHint: 'Overleaf token (Account → Settings → Git Integration)',
+    overleafLinkReplace: 'Replace the content already in the Overleaf project with this one',
+    overleafLinkReplaceNote:
+      'Leave unchecked to overwrite nothing: if Overleaf already has its own content, the upload is refused.',
+    overleafLinkGo: 'Link and upload',
     git: 'Versions (Git)',
     gitIntro:
       'Keep project versions with Git: record changes, browse history and sync with GitHub, GitLab or Overleaf Git.',

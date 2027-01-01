@@ -2,6 +2,18 @@
   "project": "CapivaTeX",
   "entries": [
     {
+      "version": "v1.17.0",
+      "date": "2027-01-01",
+      "title": "Vincular o projeto local ao Overleaf",
+      "scope": ["app"],
+      "items": [
+        "Vincular ao Overleaf: no menu Exportar, 'Vincular ao Overleaf…' liga o projeto local a um projeto do Overleaf (endereço ou código). Ativa o Git, passa para o ramo master (o único que o Overleaf sincroniza), registra tudo e envia. Se a conta do Overleaf estiver conectada, usa o token dela; senão, você informa o token na hora.",
+        "Enviar como novo e manter ligado: 'Abrir no Overleaf' cria o projeto lá e em seguida pergunta o endereço dele para vincular. Como os arquivos são os mesmos, o envio já pode substituir o conteúdo criado (caixa marcada); nos demais casos ela vem desmarcada e, se o Overleaf já tiver conteúdo próprio, o envio é recusado em vez de sobrescrever.",
+        "Depois de vinculado, o selo 'Overleaf' no editor mostra o estado (sincronizando, sincronizado ou erro) e a sincronização automática continua a cada poucos segundos; o botão Versões (Git) mostra as alterações pendentes e permite enviar e puxar.",
+        "Puxar e enviar num projeto do Overleaf agora usam o ramo master do servidor mesmo quando o ramo local tem outro nome."
+      ]
+    },
+    {
       "version": "v1.16.1",
       "date": "2026-12-30",
       "title": "Figura e .tex do BrUMaRe atualizam sozinhos",

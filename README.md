@@ -49,7 +49,7 @@ O **CapivaTeX** é um editor de documentos LaTeX com a comodidade do Overleaf (e
 - **Atualização com um clique:** o rodapé da tela inicial e a barra de status do editor mostram a versão: verde, "atualizado"; vermelho, a versão nova com **Baixar e instalar**. Na tela inicial, um pop-up avisa quando a versão instalada não é a mais nova. No Windows, no macOS e no AppImage do Linux a atualização é assinada (Tauri updater, `latest.json` no Release); no `.deb` e no `.rpm` o aviso leva à página de download; na web, pede para recarregar.
 - **Sobre e novidades:** o rodapé da página inicial abre a janela com o autor e o histórico de atualizações. A mesma lista aparece em `docs/novidades.html`; a fonte única é `docs/changelog.json` (depois de editar, rode `pnpm sync:changelog`).
 - **Leitura de manuscrito por IA (opcional, desligada por padrão):** marque a caixa ao lado de _Foto → LaTeX_ e informe a **sua** chave da API da Anthropic. Aí as páginas **são enviadas** à API para transcrição; a chave fica só na memória e some ao fechar o app. Sem a opção, nada sai do aparelho.
-- **Sincronização:** Git (isomorphic-git), Google Drive, exportação ZIP/PDF, Overleaf (ZIP e Git).
+- **Sincronização:** Git (isomorphic-git), Google Drive, exportação ZIP/PDF, Overleaf (ZIP e Git). Um projeto local pode ser **vinculado a um projeto do Overleaf** pelo menu Exportar (Vincular ao Overleaf…), ou enviado como novo com "Abrir no Overleaf" e vinculado em seguida; o vínculo usa o Git Integration do Overleaf.
 - **Contas** com cofre criptografado (Google Drive, GitHub, OneDrive\*, Overleaf) e **página inicial** com projetos, modelos e busca.
 - **Português e inglês**, temas claro/escuro.
 

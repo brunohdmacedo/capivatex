@@ -248,10 +248,42 @@ export class GitRepo {
     await this.excludeInternal();
   }
 
-  async push(credentials: GitCredentials): Promise<void> {
+  /** O Overleaf só sincroniza o ramo `master`; nos demais remotos o ramo remoto tem o nome do local. */
+  async remoteBranch(): Promise<string> {
+    return remoteHost(await this.remoteUrl()) === 'git.overleaf.com'
+      ? 'master'
+      : await this.branch();
+  }
+
+  /** Usa `master` como ramo local (o ramo do Overleaf), renomeando o atual se já houver commits. */
+  async useMasterBranch(): Promise<void> {
+    const current = await this.branch();
+    if (current === 'master') return;
+    if (await this.hasCommits()) {
+      await git.renameBranch({ ...this.base, oldref: current, ref: 'master', checkout: true });
+    } else {
+      await git.writeRef({
+        ...this.base,
+        ref: 'HEAD',
+        value: 'refs/heads/master',
+        symbolic: true,
+        force: true,
+      });
+    }
+  }
+
+  /** `force` substitui o conteúdo do remoto pelo local (só com confirmação do usuário). */
+  async push(credentials: GitCredentials, options: { force?: boolean } = {}): Promise<void> {
     await this.checkedRemote();
     const ref = await this.branch();
-    const result = await git.push({ ...this.base, ...this.auth(credentials), remote: REMOTE, ref });
+    const result = await git.push({
+      ...this.base,
+      ...this.auth(credentials),
+      remote: REMOTE,
+      ref,
+      remoteRef: await this.remoteBranch(),
+      force: options.force === true,
+    });
     if (!result.ok) throw new Error(result.error ?? 'O servidor recusou o envio.');
   }
 
@@ -268,7 +300,13 @@ export class GitRepo {
       throw new Error('Há alterações sem commit. Faça um commit antes de puxar.');
     }
     const options = { ...this.base, ...this.auth(credentials) };
-    const fetched = await git.fetch({ ...options, remote: REMOTE, ref, singleBranch: true });
+    const theirsBranch = await this.remoteBranch();
+    const fetched = await git.fetch({
+      ...options,
+      remote: REMOTE,
+      ref: theirsBranch,
+      singleBranch: true,
+    });
     if (!fetched.fetchHead) return; // remoto vazio
     if (!hasLocal) {
       await git.writeRef({
@@ -283,9 +321,9 @@ export class GitRepo {
     await git.merge({
       ...this.base,
       ours: ref,
-      theirs: `${REMOTE}/${ref}`,
+      theirs: `${REMOTE}/${theirsBranch}`,
       author,
-      message: `Mescla ${REMOTE}/${ref}`,
+      message: `Mescla ${REMOTE}/${theirsBranch}`,
     });
     await git.checkout({ ...this.base, ref });
   }
