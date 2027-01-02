@@ -248,6 +248,29 @@ describe.skipIf(!hasGit)('GitRepo (servidor git http-backend)', () => {
     }
   });
 
+  test('remoto vazio (projeto novo): puxar não falha e substituir/enviar cria o ramo', async () => {
+    const own = await startGitServer(credentials.username, credentials.token);
+    try {
+      const { raw, repo } = await project([{ path: 'n.tex', content: 'N' }], true);
+      await repo.init();
+      await raw.write(
+        'P',
+        '.git/config',
+        new TextEncoder().encode(
+          `[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote "origin"]\n\turl = ${own.url}\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n`,
+        ),
+      );
+      await repo.commitAll('N', author);
+      await repo.pull(credentials, author); // não pode lançar "Could not find"
+      await repo.push(credentials, { replace: true });
+      const work = mkdtempSync(join(tmpdir(), 'capivatex-vazio-'));
+      await git(work, 'clone', own.url.replace('http://', 'http://u:segredo@'), 'c');
+      expect(readFileSync(join(work, 'c', 'n.tex'), 'utf8')).toBe('N');
+    } finally {
+      await own.close();
+    }
+  });
+
   test('pulling into a project without commits downloads the remote', async () => {
     const { fs, raw, repo } = await project([{ path: 'outro.tex', content: 'x' }], true);
     await repo.init();

@@ -175,12 +175,25 @@ export function createGitActions(
           throw new Error(
             'Cole o endereço do projeto do Overleaf (…/project/código) ou só o código.',
           );
-        if (!(await r.isRepo())) await r.init();
-        await r.useMasterBranch();
-        await r.setRemoteUrl(overleafGitUrl(id));
-        await r.commitAll('Vínculo com o Overleaf', author());
+        // Cada etapa diz onde falhou (ex.: "ao enviar: …"), para o erro não ficar solto.
+        const step = async <T>(name: string, fn: () => Promise<T>): Promise<T> => {
+          try {
+            return await fn();
+          } catch (err) {
+            throw new Error(`${name}: ${describeGitError(err)}`);
+          }
+        };
+        await step('ao preparar o Git', async () => {
+          if (!(await r.isRepo())) await r.init();
+          await r.useMasterBranch();
+          await r.setRemoteUrl(overleafGitUrl(id));
+        });
+        await step('ao registrar os arquivos', () =>
+          r.commitAll('Vínculo com o Overleaf', author()),
+        );
         if (!(await r.hasCommits())) throw new Error('O projeto está vazio: nada para enviar.');
-        await r.push(await needCredentials(r), { replace });
+        const credentials = await needCredentials(r);
+        await step('ao enviar ao Overleaf', () => r.push(credentials, { replace }));
         set({ lastNotice: '✓ Overleaf' });
       }),
     gitPush: async () => {

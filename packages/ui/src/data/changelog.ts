@@ -9,6 +9,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.17.2',
+    date: '2027-01-02',
+    title: 'Vincular ao Overleaf: projeto vazio e mensagens por etapa',
+    scope: ['app'],
+    items: [
+      "Vincular ao Overleaf: projeto novo ou vazio no Overleaf (sem o ramo master ainda) não gera mais o erro 'Could not find master'; o CapivaTeX cria o ramo no primeiro envio. O mesmo vale para puxar.",
+      'Se o vínculo falhar, a mensagem agora diz a etapa (ao preparar o Git, ao registrar os arquivos ou ao enviar ao Overleaf).',
+    ],
+  },
+  {
     version: 'v1.17.1',
     date: '2027-01-01',
     title: 'Vincular ao Overleaf sem envio forçado',
