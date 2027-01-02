@@ -274,6 +274,27 @@ export class GitRepo {
     }
   }
 
+  /** Busca um ramo do remoto. Devolve null se o remoto estiver vazio ou não tiver o ramo (projeto novo). */
+  private async fetchHead(credentials: GitCredentials, ref: string): Promise<string | null> {
+    try {
+      const fetched = await git.fetch({
+        ...this.base,
+        ...this.auth(credentials),
+        remote: REMOTE,
+        ref,
+        singleBranch: true,
+      });
+      return fetched.fetchHead ?? null;
+    } catch (err) {
+      if (
+        (err as { code?: string }).code === 'NotFoundError' ||
+        /Could not find/i.test(String(err))
+      )
+        return null;
+      throw err;
+    }
+  }
+
   /**
    * `replace`: o conteúdo local passa a ser o do remoto, SEM push forçado (o Overleaf recusa `force`
    * com "wrong branch"). Busca o remoto e cria um commit novo, com a árvore local, por cima do
@@ -284,14 +305,7 @@ export class GitRepo {
     const ref = await this.branch();
     const remoteRef = await this.remoteBranch();
     if (options.replace) {
-      const fetched = await git.fetch({
-        ...this.base,
-        ...this.auth(credentials),
-        remote: REMOTE,
-        ref: remoteRef,
-        singleBranch: true,
-      });
-      const theirs = fetched.fetchHead;
+      const theirs = await this.fetchHead(credentials, remoteRef); // null: o remoto ainda não tem esse ramo
       const mine = await git.resolveRef({ ...this.base, ref });
       const ahead = theirs
         ? await git.isDescendent({ ...this.base, oid: mine, ancestor: theirs })
@@ -330,20 +344,14 @@ export class GitRepo {
     if (hasLocal && (await this.status()).length > 0) {
       throw new Error('Há alterações sem commit. Faça um commit antes de puxar.');
     }
-    const options = { ...this.base, ...this.auth(credentials) };
     const theirsBranch = await this.remoteBranch();
-    const fetched = await git.fetch({
-      ...options,
-      remote: REMOTE,
-      ref: theirsBranch,
-      singleBranch: true,
-    });
-    if (!fetched.fetchHead) return; // remoto vazio
+    const fetchHead = await this.fetchHead(credentials, theirsBranch);
+    if (!fetchHead) return; // remoto vazio ou ainda sem o ramo
     if (!hasLocal) {
       await git.writeRef({
         ...this.base,
         ref: `refs/heads/${ref}`,
-        value: fetched.fetchHead,
+        value: fetchHead,
         force: true,
       });
       await git.checkout({ ...this.base, ref });
