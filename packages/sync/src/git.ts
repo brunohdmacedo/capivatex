@@ -288,10 +288,18 @@ export class GitRepo {
         ...this.auth(credentials),
         remote: REMOTE,
         ref,
+        remoteRef: ref, // nome do ramo NO remoto (sem isso o isomorphic-git procura o HEAD do remoto)
         singleBranch: true,
       });
       return fetched.fetchHead ?? null;
     } catch (err) {
+      // Servidores que não anunciam o HEAD (ex.: Overleaf) fazem o isomorphic-git falhar com
+      // "Could not find HEAD" DEPOIS de baixar e registrar o ramo pedido: lê o ramo remoto gravado.
+      try {
+        return await git.resolveRef({ ...this.base, ref: `refs/remotes/${REMOTE}/${ref}` });
+      } catch {
+        // não há o ramo: o remoto está vazio (projeto novo)
+      }
       if (
         (err as { code?: string }).code === 'NotFoundError' ||
         /Could not find/i.test(String(err))
