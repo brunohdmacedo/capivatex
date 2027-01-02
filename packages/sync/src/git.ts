@@ -48,6 +48,12 @@ export interface GitEnvironment {
 
 /** Mensagens legíveis para os erros esperados do isomorphic-git. */
 export function describeGitError(err: unknown): string {
+  const text = describeCore(err);
+  const detail = (err instanceof Error ? err.message : '').match(/\[local [^\]]*\]/)?.[0];
+  return detail && !text.includes(detail) ? `${text} ${detail}` : text;
+}
+
+function describeCore(err: unknown): string {
   const code = (err as { code?: string })?.code;
   const message = err instanceof Error ? err.message : String(err);
   switch (code) {
@@ -304,32 +310,44 @@ export class GitRepo {
     await this.checkedRemote();
     const ref = await this.branch();
     const remoteRef = await this.remoteBranch();
-    if (options.replace) {
-      const theirs = await this.fetchHead(credentials, remoteRef); // null: o remoto ainda não tem esse ramo
-      const mine = await git.resolveRef({ ...this.base, ref });
-      const ahead = theirs
-        ? await git.isDescendent({ ...this.base, oid: mine, ancestor: theirs })
-        : true;
-      if (theirs && !ahead) {
-        const { commit } = await git.readCommit({ ...this.base, oid: mine });
-        await git.commit({
-          ...this.base,
-          ref,
-          tree: commit.tree,
-          parent: [theirs],
-          message: 'Substitui pelo conteúdo do CapivaTeX',
-          author: { name: commit.author.name, email: commit.author.email },
-        });
+    const short = (oid: string | null | undefined) => (oid ? oid.slice(0, 7) : 'nenhum');
+    let theirs: string | null = null;
+    let sent = '';
+    try {
+      // Sempre busca antes: assim o envio parte do que o servidor tem agora (e o diagnóstico é real).
+      theirs = await this.fetchHead(credentials, remoteRef);
+      let mine = await git.resolveRef({ ...this.base, ref });
+      if (options.replace && theirs) {
+        const ahead = await git.isDescendent({ ...this.base, oid: mine, ancestor: theirs });
+        if (!ahead) {
+          const { commit } = await git.readCommit({ ...this.base, oid: mine });
+          mine = await git.commit({
+            ...this.base,
+            ref,
+            tree: commit.tree,
+            parent: [theirs],
+            message: 'Substitui pelo conteúdo do CapivaTeX',
+            author: { name: commit.author.name, email: commit.author.email },
+          });
+        }
       }
+      sent = mine;
+      const result = await git.push({
+        ...this.base,
+        ...this.auth(credentials),
+        remote: REMOTE,
+        ref,
+        remoteRef,
+      });
+      if (!result.ok) throw new Error(result.error ?? 'O servidor recusou o envio.');
+    } catch (err) {
+      // Anexa o estado do envio: ajuda a entender recusas do servidor (ex.: Overleaf).
+      const detail = `[local ${ref} ${short(sent)} → remoto ${remoteRef} ${short(theirs)}; substituir: ${options.replace ? 'sim' : 'não'}]`;
+      const wrapped = new Error(`${(err as Error).message} ${detail}`);
+      wrapped.name = (err as Error).name;
+      (wrapped as { code?: string }).code = (err as { code?: string }).code;
+      throw wrapped;
     }
-    const result = await git.push({
-      ...this.base,
-      ...this.auth(credentials),
-      remote: REMOTE,
-      ref,
-      remoteRef,
-    });
-    if (!result.ok) throw new Error(result.error ?? 'O servidor recusou o envio.');
   }
 
   /**
