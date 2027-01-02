@@ -3,6 +3,7 @@ import {
   describeGitError,
   overleafGitUrl,
   parseOverleafProject,
+  remoteHost,
   GitRepo,
   httpClient,
   type GitChange,
@@ -140,8 +141,12 @@ export function createGitActions(
    * desde a última atualização da tela) e a conta salva só vale para o host dele.
    */
   const needCredentials = async (r: GitRepo): Promise<GitCredentials> => {
-    const found = credentials ?? get().accountGitCredentials(await r.remoteUrl());
+    const remote = await r.remoteUrl();
+    let found = credentials ?? get().accountGitCredentials(remote);
     if (!found) throw new Error('Informe o token de acesso do repositório remoto.');
+    // O Git do Overleaf exige o usuário "git" e o token como senha; sem isso ele trata o acesso
+    // como anônimo (vê o projeto vazio e recusa o envio com "wrong branch").
+    if (remoteHost(remote) === 'git.overleaf.com') found = { ...found, username: 'git' };
     const proxy = platform.kind === 'web' ? get().settings.gitCorsProxy.trim() : '';
     if (!credentials && proxy && !/^https:\/\//i.test(proxy)) {
       throw new Error('O proxy CORS precisa ser HTTPS para usar uma conta salva.');

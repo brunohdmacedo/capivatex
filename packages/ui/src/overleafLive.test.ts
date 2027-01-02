@@ -61,7 +61,11 @@ describe('sincronização contínua com o Overleaf', () => {
 
   test('vincular: ativa o Git, usa master, registra tudo e aponta para o Overleaf', async () => {
     const { platform, raw } = setup();
-    const refused = async () => new Response('denied', { status: 401 });
+    const auths: string[] = [];
+    const refused = async (_url: string, init?: RequestInit) => {
+      auths.push(new Headers(init?.headers).get('authorization') ?? '');
+      return new Response('denied', { status: 401 });
+    };
     const s = createAppStore({ ...platform, kind: 'desktop', httpFetch: refused });
     const project = await platform.fs.createProject('Tese', [{ path: 'main.tex', content: 'x' }]);
     await s.getState().openProject(project);
@@ -81,5 +85,9 @@ describe('sincronização contínua com o Overleaf', () => {
     expect(await repo.branch()).toBe('master');
     expect((await repo.log()).map((c) => c.message)).toEqual(['Vínculo com o Overleaf']);
     expect(s.getState().lastError).toMatch(/token|Acesso/i);
+    // O Overleaf só aceita usuário "git" com o token como senha (senão trata como anônimo).
+    const basic = auths.filter(Boolean).map((h) => atob(h.replace(/^Basic /, '')));
+    expect(basic.length).toBeGreaterThan(0);
+    expect(basic.every((b) => b === 'git:t')).toBe(true);
   });
 });
