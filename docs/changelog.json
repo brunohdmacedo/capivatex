@@ -2,6 +2,17 @@
   "project": "CapivaTeX",
   "entries": [
     {
+      "version": "v1.17.5",
+      "date": "2027-01-02",
+      "title": "Vincular ao Overleaf: correção do wrong branch",
+      "scope": ["app"],
+      "items": [
+        "Vincular ao Overleaf: corrigido o 'wrong branch' na raiz. Ao buscar o projeto, o Git falhava com 'Could not find HEAD' porque o servidor não anuncia o HEAD; o CapivaTeX entendia isso como 'projeto sem master' e tentava criar um master novo, que o Overleaf recusa. Agora ele lê o ramo master que a busca já trouxe e envia por cima do histórico dele.",
+        "Testado de ponta a ponta com um servidor Git real que exige o usuário 'git': projeto com conteúdo (recusa sem Substituir; com Substituir o artigo chega), projeto vazio (o primeiro envio cria o ramo) e token errado.",
+        "Puxar e a sincronização automática do Overleaf também passam a enxergar o master nesses servidores."
+      ]
+    },
+    {
       "version": "v1.17.4",
       "date": "2027-01-02",
       "title": "Vincular ao Overleaf: usuário git no envio",
