@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.17.4',
+    date: '2027-01-02',
+    title: 'Vincular ao Overleaf: usuário git no envio',
+    scope: ['app'],
+    items: [
+      "Vincular ao Overleaf: corrigido o erro 'wrong branch' ao enviar com o token digitado no diálogo. O Git do Overleaf exige o usuário 'git' com o token como senha; sem isso ele tratava o acesso como anônimo, via o projeto vazio e recusava o envio. Agora o usuário 'git' é usado sempre que o remoto é git.overleaf.com.",
+    ],
+  },
+  {
     version: 'v1.17.3',
     date: '2027-01-02',
     title: 'Vincular ao Overleaf: diagnóstico do envio',
