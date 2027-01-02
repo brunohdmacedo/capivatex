@@ -1,5 +1,5 @@
 import { Link2, Loader2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { parseOverleafProject } from 'capivatex-sync';
 import { useApp, useT } from '../context';
 import { Button } from './ui/button';
@@ -33,6 +33,11 @@ export function OverleafLinkDialog({
   const [project, setProject] = useState('');
   const [token, setToken] = useState('');
   const [replace, setReplace] = useState(created);
+  const lastError = useApp((s) => s.lastError);
+  // Envio recusado por histórico diferente: deixa "Substituir" marcada para a próxima tentativa.
+  useEffect(() => {
+    if (open && /wrong branch|Puxe|Substituir/i.test(lastError ?? '')) setReplace(true);
+  }, [open, lastError]);
   const id = parseOverleafProject(project);
   const needAuthor = !settings.gitName.trim() || !settings.gitEmail.trim();
   const ready = !!id && (hasAccount || token.trim() !== '') && !needAuthor && canSync;

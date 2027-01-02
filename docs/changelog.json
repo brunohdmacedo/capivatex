@@ -2,6 +2,17 @@
   "project": "CapivaTeX",
   "entries": [
     {
+      "version": "v1.17.3",
+      "date": "2027-01-02",
+      "title": "Vincular ao Overleaf: diagnóstico do envio",
+      "scope": ["app"],
+      "items": [
+        "Vincular ao Overleaf: se o envio for recusado, a mensagem agora traz o estado do envio entre colchetes (ramo local, ramo do Overleaf, se 'substituir' estava ligado), o que permite achar a causa.",
+        "O envio sempre busca o projeto do Overleaf antes de enviar e, com 'Substituir' marcado, coloca o conteúdo daqui por cima do histórico dele.",
+        "Quando o Overleaf recusa por histórico diferente, a caixa 'Substituir' fica marcada sozinha para a próxima tentativa."
+      ]
+    },
+    {
       "version": "v1.17.2",
       "date": "2027-01-02",
       "title": "Vincular ao Overleaf: projeto vazio e mensagens por etapa",
